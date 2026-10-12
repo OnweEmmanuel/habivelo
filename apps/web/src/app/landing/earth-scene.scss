@@ -1,0 +1,259 @@
+.earth-scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 22rem;
+  width: 100%;
+}
+
+.orbit {
+  position: absolute;
+  width: min(100%, 22rem);
+  aspect-ratio: 1;
+  border: 1px solid rgb(15 39 68 / 0.16);
+  border-radius: 999px;
+}
+
+.orbit-marker {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.65rem;
+  height: 0.65rem;
+  margin: -0.325rem;
+  border-radius: 999px;
+  background: var(--color-ocean);
+  box-shadow: 0 0 0 4px rgb(37 99 235 / 0.12);
+  animation: orbit 14s linear infinite;
+}
+
+.globe {
+  position: relative;
+  z-index: 1;
+  width: 11.5rem;
+  height: 11.5rem;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 30% 28%, #60a5fa 0%, #2563eb 42%, #0f2744 100%);
+  box-shadow:
+    0 28px 70px -24px rgb(15 39 68 / 0.45),
+    inset -16px -18px 36px rgb(12 26 43 / 0.35);
+  overflow: hidden;
+  animation: globe-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.continent {
+  position: absolute;
+  border-radius: 999px;
+  background: rgb(220 232 223 / 0.88);
+}
+
+.continent-a {
+  top: 28%;
+  left: 18%;
+  width: 3.4rem;
+  height: 2rem;
+  transform: rotate(-18deg);
+}
+
+.continent-b {
+  top: 48%;
+  right: 18%;
+  width: 2.6rem;
+  height: 1.5rem;
+  transform: rotate(22deg);
+  background: rgb(147 197 253 / 0.55);
+}
+
+.continent-c {
+  bottom: 22%;
+  left: 34%;
+  width: 2rem;
+  height: 1.2rem;
+  transform: rotate(-8deg);
+}
+
+.globe-shine {
+  position: absolute;
+  inset: 12% auto auto 14%;
+  width: 35%;
+  height: 14%;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.28);
+  filter: blur(1px);
+}
+
+.float-card {
+  position: absolute;
+  z-index: 2;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lift);
+  animation: float-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.float-paid {
+  top: 10%;
+  right: 4%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: calc(100% - 1rem);
+  padding: 0.55rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  transform: rotate(2deg);
+  animation-delay: 0.35s;
+}
+
+.float-paid .dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--color-success);
+}
+
+.float-due {
+  left: 2%;
+  bottom: 6%;
+  max-width: calc(100% - 1rem);
+  padding: 0.9rem 1rem;
+  border-radius: 1rem;
+  transform: rotate(-3deg);
+  animation-delay: 0.5s;
+}
+
+.float-due .label {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.float-due .amount {
+  margin: 0.25rem 0 0;
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.float-due .meta {
+  margin: 0.2rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+}
+
+@keyframes orbit {
+  from {
+    transform: rotate(0deg) translateX(11rem) rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg) translateX(11rem) rotate(-360deg);
+  }
+}
+
+@keyframes globe-in {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes float-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (min-width: 768px) {
+  .earth-scene {
+    min-height: 24rem;
+  }
+
+  .globe {
+    width: 11.75rem;
+    height: 11.75rem;
+  }
+
+  .orbit {
+    width: min(92%, 20rem);
+  }
+
+  .float-paid,
+  .float-due {
+    font-size: 0.75rem;
+  }
+
+  @keyframes orbit {
+    from {
+      transform: rotate(0deg) translateX(10rem) rotate(0deg);
+    }
+
+    to {
+      transform: rotate(360deg) translateX(10rem) rotate(-360deg);
+    }
+  }
+}
+
+@media (min-width: 1024px) {
+  .earth-scene {
+    min-height: 26rem;
+  }
+
+  .globe {
+    width: 13.5rem;
+    height: 13.5rem;
+  }
+
+  .orbit {
+    width: min(100%, 26rem);
+  }
+
+  .float-paid {
+    right: 0;
+    font-size: 0.8rem;
+  }
+
+  .float-due {
+    left: 0;
+  }
+
+  @keyframes orbit {
+    from {
+      transform: rotate(0deg) translateX(13rem) rotate(0deg);
+    }
+
+    to {
+      transform: rotate(360deg) translateX(13rem) rotate(-360deg);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-marker,
+  .globe,
+  .float-card {
+    animation: none;
+  }
+
+  .float-paid {
+    transform: rotate(2deg);
+  }
+
+  .float-due {
+    transform: rotate(-3deg);
+  }
+}

@@ -1,0 +1,63 @@
+<header class="site-header" [class.is-scrolled]="scrolled()" [class.is-open]="menuOpen()">
+  <div class="header-inner">
+    <a class="brand" href="#top" (click)="scrollTo('top', $event)" aria-label="Habivelo home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="16" cy="16" r="14" fill="#0f2744" />
+          <circle cx="16" cy="16" r="10.5" fill="#2563eb" />
+          <path
+            d="M8.5 14.5c2.2-1.4 4.1-.4 5.8.6 1.8 1.1 3.5 2.2 5.7.8 1.5-.9 2.8-2.6 4.5-2.1"
+            stroke="#dce8df"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+          <path
+            d="M9 19.5c1.8.9 3.4.3 5-.4 1.8-.8 3.6-1.6 5.6-.4 1.4.8 2.6 2 4.4 1.7"
+            stroke="#93c5fd"
+            stroke-width="1.4"
+            stroke-linecap="round"
+            opacity="0.9"
+          />
+        </svg>
+      </span>
+      <span class="brand-wordmark font-display">Habivelo</span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Primary">
+      <a href="#features" (click)="scrollTo('features', $event)">Features</a>
+      <a href="#product" (click)="scrollTo('product', $event)">Product</a>
+      <a href="#how" (click)="scrollTo('how', $event)">How it works</a>
+    </nav>
+
+    <div class="desktop-actions">
+      <a class="btn-ghost" href="#cta" (click)="scrollTo('cta', $event)">Sign in</a>
+      <a class="btn-primary" href="#cta" (click)="scrollTo('cta', $event)">Start free</a>
+    </div>
+
+    <button
+      type="button"
+      class="menu-toggle"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="mobile-nav"
+      [attr.aria-label]="menuOpen() ? 'Close menu' : 'Open menu'"
+      (click)="toggleMenu()"
+    >
+      <span class="menu-bar" aria-hidden="true"></span>
+      <span class="menu-bar" aria-hidden="true"></span>
+    </button>
+  </div>
+
+  @if (menuOpen()) {
+    <div id="mobile-nav" class="mobile-panel">
+      <nav aria-label="Mobile">
+        <a href="#features" (click)="scrollTo('features', $event)">Features</a>
+        <a href="#product" (click)="scrollTo('product', $event)">Product</a>
+        <a href="#how" (click)="scrollTo('how', $event)">How it works</a>
+      </nav>
+      <div class="mobile-actions">
+        <a class="btn-ghost" href="#cta" (click)="scrollTo('cta', $event)">Sign in</a>
+        <a class="btn-primary" href="#cta" (click)="scrollTo('cta', $event)">Start free</a>
+      </div>
+    </div>
+  }
+</header>

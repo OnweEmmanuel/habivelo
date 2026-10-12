@@ -1,5 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { Title } from '@angular/platform-browser';
 import { catchError, map, of, startWith } from 'rxjs';
 
 import { HealthService } from './health.service';
@@ -14,8 +15,13 @@ type HealthView =
   templateUrl: './health.html',
   styleUrl: './health.scss',
 })
-export class Health {
+export class Health implements OnInit {
   private readonly healthService = inject(HealthService);
+  private readonly title = inject(Title);
+
+  ngOnInit(): void {
+    this.title.setTitle('Habivelo — Development health');
+  }
 
   protected readonly view = toSignal(
     this.healthService.getHealth().pipe(
