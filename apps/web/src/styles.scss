@@ -1,0 +1,20 @@
+:root {
+  --color-background: #f4f4f5;
+  --color-surface: #ffffff;
+  --color-text: #18181b;
+  --color-text-muted: #52525b;
+  --color-border: #e4e4e7;
+  --color-primary: #1e3a8a;
+  --color-success: #166534;
+  --color-warning: #a16207;
+  --color-danger: #b91c1c;
+  --radius: 0.75rem;
+  --shadow: 0 1px 2px rgb(24 24 27 / 0.08);
+}
+
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: system-ui, sans-serif;
+}

@@ -1,0 +1,21 @@
+<main class="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-4 py-8 sm:px-6 md:py-16">
+  <section class="health-panel" [attr.aria-busy]="view().state === 'loading'">
+    <h1>Habivelo</h1>
+    <p class="lede">Development stack is running.</p>
+
+    @let current = view();
+    @switch (current.state) {
+      @case ('loading') {
+        <p role="status">Checking API health.</p>
+      }
+      @case ('success') {
+        <p class="status-success" role="status">
+          API status: {{ current.status }} ({{ current.application }}).
+        </p>
+      }
+      @case ('error') {
+        <p class="status-danger" role="alert">API health check failed.</p>
+      }
+    }
+  </section>
+</main>

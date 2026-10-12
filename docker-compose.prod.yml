@@ -1,0 +1,41 @@
+# Intended production topology for Habivelo.
+# This file describes the target shape. It is not a finished deployment:
+# TLS, image hardening, release migrations, and the managed database are
+# supplied by the deployment environment. Production secrets always come
+# from that environment.
+
+name: habivelo
+
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+    # Future: infrastructure/nginx serves the compiled Angular assets and
+    # proxies /api to the Laravel service on the same origin.
+
+  api:
+    image: php:8.5-fpm
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY:-}
+      DB_CONNECTION: pgsql
+      DB_HOST: ${DB_HOST:-}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_DATABASE: ${DB_DATABASE:-}
+      DB_USERNAME: ${DB_USERNAME:-}
+      DB_PASSWORD: ${DB_PASSWORD:-}
+    # Future: a production PHP runtime image that contains the Laravel
+    # application. Production PostgreSQL is managed outside Compose, so
+    # this file has no database service.
+
+  web:
+    image: node:24-bookworm
+    profiles: ["build"]
+    # Future: compile Angular to static files and publish them for nginx.
+    # The production process serves those files; it does not run ng serve.
