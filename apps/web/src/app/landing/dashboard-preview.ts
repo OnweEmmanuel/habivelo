@@ -9,7 +9,7 @@ export class DashboardPreview {
   protected readonly summary = [
     { label: 'Properties', value: '6' },
     { label: 'Active tenants', value: '11' },
-    { label: 'Collected', value: 'R 64k' },
+    { label: 'Collected', value: '₦6.4M' },
     { label: 'Open requests', value: '3' },
   ] as const;
 
@@ -23,9 +23,9 @@ export class DashboardPreview {
   ] as const;
 
   protected readonly payments = [
-    { tenant: 'S. Naidoo', property: 'Flat 4B', amount: 'R 8,500', status: 'due' as const },
-    { tenant: 'M. Dlamini', property: 'Garden Cottage', amount: 'R 6,200', status: 'paid' as const },
-    { tenant: 'A. Pillay', property: 'Unit 12', amount: 'R 9,100', status: 'overdue' as const },
+    { tenant: 'S. Okonkwo', property: 'Flat 4B', amount: '₦850,000', status: 'due' as const },
+    { tenant: 'M. Adeyemi', property: 'Garden Cottage', amount: '₦620,000', status: 'paid' as const },
+    { tenant: 'A. Ibrahim', property: 'Unit 12', amount: '₦910,000', status: 'overdue' as const },
   ];
 
   protected readonly maintenance = [

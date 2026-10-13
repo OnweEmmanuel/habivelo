@@ -72,12 +72,24 @@
         <p class="status-message" role="status">{{ notice }}</p>
       }
 
+      @if (successNotice(); as notice) {
+        <p class="status-message is-success" role="status">{{ notice }}</p>
+      }
+
       <p class="form-note">Email and password are required to continue.</p>
 
-      <button class="submit" type="submit" [disabled]="form.invalid">Sign in</button>
+      <button class="submit" type="submit" [disabled]="form.invalid || submitting()">
+        {{ submitting() ? 'Signing in…' : 'Sign in' }}
+      </button>
 
       @if (submittedNotice(); as notice) {
-        <p class="status-message" role="status">{{ notice }}</p>
+        <p class="status-message is-error" role="alert">{{ notice }}</p>
+      }
+
+      @if (verificationEmail(); as email) {
+        <button type="button" class="text-button resend-link" (click)="resendVerification()">
+          Resend verification email to {{ email }}
+        </button>
       }
     </form>
 

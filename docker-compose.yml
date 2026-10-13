@@ -40,6 +40,7 @@ services:
       APP_ENV: local
       APP_DEBUG: "true"
       APP_URL: http://localhost:8000
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:4200}
       LOG_CHANNEL: stderr
       PHP_CLI_SERVER_WORKERS: "4"
       DB_CONNECTION: pgsql
@@ -53,6 +54,7 @@ services:
       MAIL_PORT: 1025
       MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-hello@habivelo.test}
       MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Habivelo}
+      EXCHANGE_RATE_API_URL: ${EXCHANGE_RATE_API_URL:-https://open.er-api.com/v6/latest}
     depends_on:
       db:
         condition: service_healthy

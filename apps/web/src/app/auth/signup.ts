@@ -7,8 +7,9 @@ import {
   Validators,
 } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
+import { AuthService } from '../core/auth.service';
 import { AuthShell } from './auth-shell';
 
 function passwordsMatch(group: AbstractControl): ValidationErrors | null {
@@ -20,6 +21,16 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   return password === confirmPassword ? null : { mismatch: true };
 }
 
+function securePassword(control: AbstractControl): ValidationErrors | null {
+  const value = String(control.value ?? '');
+  if (!value) {
+    return null;
+  }
+  const ok =
+    value.length >= 8 && /[a-z]/.test(value) && /[A-Z]/.test(value) && /\d/.test(value);
+  return ok ? null : { insecure: true };
+}
+
 @Component({
   selector: 'app-signup',
   imports: [AuthShell, ReactiveFormsModule, RouterLink],
@@ -29,16 +40,19 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
 export class Signup implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly title = inject(Title);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
   readonly showPassword = signal(false);
   readonly showConfirmPassword = signal(false);
   readonly submittedNotice = signal<string | null>(null);
+  readonly submitting = signal(false);
 
   readonly form = this.fb.nonNullable.group(
     {
       name: ['', [Validators.required]],
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(8)]],
+      password: ['', [Validators.required, securePassword]],
       confirmPassword: ['', [Validators.required]],
     },
     { validators: passwordsMatch },
@@ -60,13 +74,30 @@ export class Signup implements OnInit {
     this.submittedNotice.set(null);
     this.form.markAllAsTouched();
 
-    if (this.form.invalid) {
+    if (this.form.invalid || this.submitting()) {
       return;
     }
 
-    this.submittedNotice.set(
-      'Account creation will be connected in the next implementation phase.',
-    );
+    const { name, email, password, confirmPassword } = this.form.getRawValue();
+    this.submitting.set(true);
+
+    this.auth
+      .register({
+        name,
+        email,
+        password,
+        password_confirmation: confirmPassword,
+      })
+      .subscribe({
+        next: () => {
+          this.submitting.set(false);
+          void this.router.navigate(['/check-email'], { queryParams: { email } });
+        },
+        error: (error) => {
+          this.submitting.set(false);
+          this.submittedNotice.set(this.auth.extractErrorMessage(error));
+        },
+      });
   }
 
   nameError(): string | null {
@@ -102,8 +133,8 @@ export class Signup implements OnInit {
     if (control.hasError('required')) {
       return 'Password is required.';
     }
-    if (control.hasError('minlength')) {
-      return 'Password must be at least 8 characters.';
+    if (control.hasError('insecure')) {
+      return 'Use at least 8 characters with upper, lower, and a number.';
     }
     return null;
   }

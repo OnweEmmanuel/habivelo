@@ -1,19 +1,35 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { Login } from './login';
 
+@Component({ selector: 'app-test-stub', template: '' })
+class StubPage {}
+
 describe('Login', () => {
   let fixture: ComponentFixture<Login>;
+  let httpMock: HttpTestingController;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Login],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([{ path: 'app', component: StubPage }]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Login);
+    httpMock = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    httpMock.verify();
   });
 
   it('renders the sign-in page', () => {
@@ -55,21 +71,31 @@ describe('Login', () => {
     );
   });
 
-  it('shows the next-phase message on valid submit', () => {
+  it('posts credentials on valid submit', () => {
     const component = fixture.componentInstance;
     component.form.setValue({
       email: 'landlord@example.com',
-      password: 'secret',
+      password: 'SecurePass1',
     });
     component.onSubmit();
-    fixture.detectChanges();
 
-    expect(component.submittedNotice()).toBe(
-      'Sign-in will be connected in the next implementation phase.',
-    );
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
-      'Sign-in will be connected in the next implementation phase.',
-    );
+    const req = httpMock.expectOne('/api/login');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({
+      email: 'landlord@example.com',
+      password: 'SecurePass1',
+    });
+    req.flush({
+      token: 'test-token',
+      token_type: 'Bearer',
+      user: {
+        id: 1,
+        name: 'Landlord',
+        email: 'landlord@example.com',
+        email_verified_at: '2026-10-13T00:00:00Z',
+        preferred_currency: 'NGN',
+      },
+    });
   });
 
   it('shows a local forgot-password message without navigating', () => {
@@ -77,7 +103,7 @@ describe('Login', () => {
     fixture.detectChanges();
 
     expect((fixture.nativeElement as HTMLElement).textContent).toContain(
-      'Password reset will be available when authentication is connected.',
+      'Password reset will be available in a later release.',
     );
   });
 });

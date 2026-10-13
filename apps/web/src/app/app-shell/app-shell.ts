@@ -1,0 +1,73 @@
+import { DOCUMENT } from '@angular/common';
+import { Component, HostListener, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+
+import { AuthService } from '../core/auth.service';
+import { CurrencyService } from '../core/currency.service';
+import { Icon } from '../shared/icons';
+
+interface NavItem {
+  path: string;
+  label: string;
+  icon: string;
+}
+
+@Component({
+  selector: 'app-app-shell',
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon],
+  templateUrl: './app-shell.html',
+  styleUrl: './app-shell.scss',
+})
+export class AppShell implements OnInit, OnDestroy {
+  private readonly document = inject(DOCUMENT);
+  protected readonly auth = inject(AuthService);
+  protected readonly currency = inject(CurrencyService);
+
+  protected readonly menuOpen = signal(false);
+
+  protected readonly nav: NavItem[] = [
+    { path: '/app', label: 'Dashboard', icon: 'layout-dashboard' },
+    { path: '/app/properties', label: 'Properties', icon: 'building' },
+    { path: '/app/tenants', label: 'Tenants', icon: 'users' },
+    { path: '/app/rent', label: 'Rent', icon: 'hand-coins' },
+    { path: '/app/maintenance', label: 'Maintenance', icon: 'wrench' },
+    { path: '/app/settings', label: 'Settings', icon: 'settings' },
+  ];
+
+  ngOnInit(): void {
+    this.currency.loadRates().subscribe();
+    this.auth.refreshUser().subscribe();
+  }
+
+  ngOnDestroy(): void {
+    this.document.body.style.overflow = '';
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.closeMenu();
+  }
+
+  protected toggleMenu(): void {
+    this.menuOpen.update((open) => {
+      const next = !open;
+      this.document.body.style.overflow = next ? 'hidden' : '';
+      return next;
+    });
+  }
+
+  protected closeMenu(): void {
+    this.menuOpen.set(false);
+    this.document.body.style.overflow = '';
+  }
+
+  protected onCurrencyChange(event: Event): void {
+    const select = event.target as HTMLSelectElement;
+    this.currency.setDisplayCurrency(select.value);
+  }
+
+  protected logout(): void {
+    this.closeMenu();
+    this.auth.logout();
+  }
+}

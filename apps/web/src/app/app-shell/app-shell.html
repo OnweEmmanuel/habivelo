@@ -1,0 +1,68 @@
+<div class="shell" [class.menu-open]="menuOpen()">
+  <aside class="sidebar" aria-label="Workspace navigation">
+    <div class="sidebar-top">
+      <a routerLink="/app" class="brand" (click)="closeMenu()">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name font-display">Habivelo</span>
+      </a>
+      <button type="button" class="icon-btn close-mobile" aria-label="Close menu" (click)="closeMenu()">
+        <app-icon name="close" [size]="20" />
+      </button>
+    </div>
+
+    <nav class="nav">
+      @for (item of nav; track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: item.path === '/app' }"
+          (click)="closeMenu()"
+        >
+          <app-icon [name]="item.icon" />
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-foot">
+      @if (auth.user(); as user) {
+        <div class="user-block">
+          <p class="user-name">{{ user.name }}</p>
+          <p class="user-email">{{ user.email }}</p>
+        </div>
+      }
+      <button type="button" class="logout" (click)="logout()">
+        <app-icon name="logout" />
+        <span>Log out</span>
+      </button>
+    </div>
+  </aside>
+
+  @if (menuOpen()) {
+    <button type="button" class="backdrop" aria-label="Close menu" (click)="closeMenu()"></button>
+  }
+
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="icon-btn menu-btn" aria-label="Open menu" (click)="toggleMenu()">
+        <app-icon name="menu" [size]="20" />
+      </button>
+
+      <div class="topbar-end">
+        <label class="currency-select">
+          <span class="sr-only">Display currency</span>
+          <select [value]="currency.displayCurrency()" (change)="onCurrencyChange($event)">
+            @for (item of currency.currencies(); track item.code) {
+              <option [value]="item.code">{{ item.symbol }} {{ item.code }}</option>
+            }
+          </select>
+          <app-icon class="currency-chevron" name="chevron-down" [size]="16" />
+        </label>
+      </div>
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

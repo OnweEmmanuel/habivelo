@@ -1,0 +1,38 @@
+<app-auth-shell>
+  <section class="auth-panel" aria-labelledby="check-email-heading">
+    <p class="eyebrow font-data">Almost there</p>
+    <h1 id="check-email-heading" class="font-display">Verify your email</h1>
+    <p class="lede">
+      We sent a secure verification link
+      @if (email()) {
+        to <strong>{{ email() }}</strong>
+      } @else {
+        to your inbox
+      }
+      . Open it to activate your account, then sign in.
+    </p>
+
+    <div class="verify-steps">
+      <ol>
+        <li>Open the Habivelo message in your inbox.</li>
+        <li>Click the verification link — it expires in 60 minutes.</li>
+        <li>Return here and sign in to open your dashboard.</li>
+      </ol>
+    </div>
+
+    @if (email()) {
+      <button class="submit" type="button" [disabled]="resending()" (click)="resend()">
+        {{ resending() ? 'Sending…' : 'Resend verification email' }}
+      </button>
+    }
+
+    @if (status(); as notice) {
+      <p class="status-message" role="status">{{ notice }}</p>
+    }
+
+    <p class="switch-prompt">
+      Ready to continue?
+      <a routerLink="/login" [queryParams]="email() ? { email: email() } : null">Sign in</a>
+    </p>
+  </section>
+</app-auth-shell>

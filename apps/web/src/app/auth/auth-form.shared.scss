@@ -150,7 +150,7 @@ h1 {
   margin-top: 0.25rem;
   padding: 0.75rem 1rem;
   border: 1px solid var(--color-primary);
-  border-radius: 999px;
+  border-radius: 0.85rem;
   background: var(--color-primary);
   color: var(--color-primary-foreground);
   font: inherit;
@@ -187,6 +187,24 @@ h1 {
   color: var(--color-ocean);
   font-size: 0.9rem;
   line-height: 1.5;
+}
+
+.status-message.is-error {
+  border-color: color-mix(in srgb, var(--color-danger) 35%, white);
+  background: color-mix(in srgb, var(--color-danger) 10%, white);
+  color: var(--color-danger);
+}
+
+.status-message.is-success {
+  border-color: color-mix(in srgb, var(--color-success) 35%, white);
+  background: color-mix(in srgb, var(--color-success) 12%, white);
+  color: var(--color-success);
+}
+
+.resend-link {
+  display: inline-flex;
+  margin-top: 0.35rem;
+  text-align: left;
 }
 
 .switch-prompt {

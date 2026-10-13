@@ -53,7 +53,7 @@
             [type]="showPassword() ? 'text' : 'password'"
             formControlName="password"
             autocomplete="new-password"
-            placeholder="At least 8 characters"
+            placeholder="e.g. SecurePass1"
             [attr.aria-invalid]="passwordError() ? true : null"
             [attr.aria-describedby]="passwordError() ? 'signup-password-error' : 'signup-password-hint'"
             [class.is-invalid]="!!passwordError()"
@@ -71,7 +71,9 @@
         @if (passwordError(); as error) {
           <p id="signup-password-error" class="field-error" role="alert">{{ error }}</p>
         } @else {
-          <p id="signup-password-hint" class="field-hint">Use at least 8 characters.</p>
+          <p id="signup-password-hint" class="field-hint">
+            At least 8 characters with upper, lower, and a number.
+          </p>
         }
       </div>
 
@@ -117,10 +119,12 @@
 
       <p class="form-note">All fields are required. Passwords must match.</p>
 
-      <button class="submit" type="submit" [disabled]="form.invalid">Create your account</button>
+      <button class="submit" type="submit" [disabled]="form.invalid || submitting()">
+        {{ submitting() ? 'Creating account…' : 'Create your account' }}
+      </button>
 
       @if (submittedNotice(); as notice) {
-        <p class="status-message" role="status">{{ notice }}</p>
+        <p class="status-message is-error" role="alert">{{ notice }}</p>
       }
     </form>
 

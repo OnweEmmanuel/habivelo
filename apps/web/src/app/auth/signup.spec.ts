@@ -1,19 +1,35 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { Signup } from './signup';
 
+@Component({ selector: 'app-test-stub', template: '' })
+class StubPage {}
+
 describe('Signup', () => {
   let fixture: ComponentFixture<Signup>;
+  let httpMock: HttpTestingController;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Signup],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([{ path: 'check-email', component: StubPage }]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Signup);
+    httpMock = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    httpMock.verify();
   });
 
   it('renders the create-account page', () => {
@@ -31,8 +47,8 @@ describe('Signup', () => {
     fixture.componentInstance.form.setValue({
       name: 'Alex Landlord',
       email: 'landlord@example.com',
-      password: 'password1',
-      confirmPassword: 'password1',
+      password: 'SecurePass1',
+      confirmPassword: 'SecurePass1',
     });
     fixture.detectChanges();
     expect(button.disabled).toBe(false);
@@ -52,8 +68,8 @@ describe('Signup', () => {
     component.form.setValue({
       name: 'Alex Landlord',
       email: 'landlord@example.com',
-      password: 'password1',
-      confirmPassword: 'password2',
+      password: 'SecurePass1',
+      confirmPassword: 'SecurePass2',
     });
     component.form.markAllAsTouched();
     fixture.detectChanges();
@@ -65,22 +81,28 @@ describe('Signup', () => {
     );
   });
 
-  it('shows the next-phase message on valid submit', () => {
+  it('posts registration payload on valid submit', () => {
     const component = fixture.componentInstance;
     component.form.setValue({
       name: 'Alex Landlord',
       email: 'landlord@example.com',
-      password: 'password1',
-      confirmPassword: 'password1',
+      password: 'SecurePass1',
+      confirmPassword: 'SecurePass1',
     });
     component.onSubmit();
-    fixture.detectChanges();
 
-    expect(component.submittedNotice()).toBe(
-      'Account creation will be connected in the next implementation phase.',
-    );
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
-      'Account creation will be connected in the next implementation phase.',
-    );
+    const req = httpMock.expectOne('/api/register');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({
+      name: 'Alex Landlord',
+      email: 'landlord@example.com',
+      password: 'SecurePass1',
+      password_confirmation: 'SecurePass1',
+    });
+    req.flush({
+      message: 'Account created.',
+      email: 'landlord@example.com',
+      verification_required: true,
+    });
   });
 });

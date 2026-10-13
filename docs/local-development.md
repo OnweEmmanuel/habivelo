@@ -23,6 +23,10 @@ If a container stays in `created` or exits immediately, another process is alrea
 
 PostgreSQL can take longer than the API image on a cold start. `make setup` waits for `pg_isready` and then for `http://localhost:8000/api/health` before migrating. If that wait ends with an error, run `make logs` and `make status`. A slow first boot is normal. Run `make setup` again after Docker has finished starting; it will not recreate `.env` or wipe the database volume.
 
+## Auth and email verification
+
+Signup creates an account with a bcrypt-hashed password and sends a signed verification link. Open Mailpit at `http://localhost:8025`, click the Habivelo verification email, then sign in at `/login`. Unverified accounts cannot log in. After sign-in, the landlord dashboard is at `/app`. Display currency defaults to NGN; rates are loaded from a free exchange API via `GET /api/currency/rates`.
+
 ## Logs
 
 `make logs` follows logs from every service. Ctrl+C stops following and leaves the containers running. `make status` shows which services are up.
