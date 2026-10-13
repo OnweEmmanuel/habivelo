@@ -1,0 +1,66 @@
+<div class="picker" [class.is-open]="open()">
+  <button
+    type="button"
+    class="trigger"
+    [attr.aria-expanded]="open()"
+    aria-haspopup="listbox"
+    aria-controls="currency-listbox"
+    (click)="toggle()"
+    (keydown)="onTriggerKeydown($event)"
+  >
+    <span class="trigger-label">
+      <span class="symbol">{{ selected().symbol }}</span>
+      <span class="code">{{ selected().code }}</span>
+    </span>
+    <app-icon class="chevron" name="chevron-down" [size]="16" />
+  </button>
+
+  @if (open()) {
+    <div class="panel" role="presentation">
+      <label class="search">
+        <span class="sr-only">Search currencies</span>
+        <input
+          #searchInput
+          type="search"
+          placeholder="Search code or name"
+          autocomplete="off"
+          [value]="query()"
+          (input)="onQueryInput($event)"
+          (keydown)="onListKeydown($event)"
+        />
+      </label>
+
+      <ul
+        id="currency-listbox"
+        class="options"
+        role="listbox"
+        [attr.aria-activedescendant]="filtered().length ? optionId(activeIndex()) : null"
+      >
+        @for (item of filtered(); track item.code; let i = $index) {
+          <li
+            role="option"
+            [id]="optionId(i)"
+            [attr.aria-selected]="item.code === value()"
+          >
+            <button
+              type="button"
+              class="option"
+              [class.is-active]="i === activeIndex()"
+              [class.is-selected]="item.code === value()"
+              (click)="choose(item.code)"
+              (mouseenter)="activeIndex.set(i)"
+            >
+              <span class="option-main">
+                <span class="option-symbol">{{ item.symbol }}</span>
+                <span class="option-code">{{ item.code }}</span>
+              </span>
+              <span class="option-name">{{ item.name }}</span>
+            </button>
+          </li>
+        } @empty {
+          <li class="empty" role="presentation">No currencies match.</li>
+        }
+      </ul>
+    </div>
+  }
+</div>

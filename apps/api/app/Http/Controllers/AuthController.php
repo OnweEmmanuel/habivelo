@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\ExchangeRateService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
@@ -23,6 +25,7 @@ class AuthController extends Controller
             'email' => $validated['email'],
             'password' => $validated['password'],
             'preferred_currency' => 'NGN',
+            'plan' => 'free',
         ]);
 
         $user->sendEmailVerificationNotification();
@@ -82,10 +85,16 @@ class AuthController extends Controller
         ]);
     }
 
-    public function updateCurrency(Request $request): JsonResponse
+    public function updateCurrency(Request $request, ExchangeRateService $rates): JsonResponse
     {
         $validated = $request->validate([
-            'currency' => ['required', 'string', 'size:3', 'in:NGN,USD,EUR,GBP,ZAR,GHS,KES'],
+            'currency' => [
+                'required',
+                'string',
+                'size:3',
+                'regex:/^[A-Za-z]{3}$/',
+                Rule::in(array_keys($rates->getRates()['rates'])),
+            ],
         ]);
 
         $user = $request->user();
@@ -108,6 +117,7 @@ class AuthController extends Controller
             'email' => $user->email,
             'email_verified_at' => $user->email_verified_at,
             'preferred_currency' => $user->preferred_currency ?: 'NGN',
+            'plan' => $user->plan ?: 'free',
         ];
     }
 }

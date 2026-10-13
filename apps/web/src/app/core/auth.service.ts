@@ -9,6 +9,7 @@ export interface AuthUser {
   email: string;
   email_verified_at: string | null;
   preferred_currency: string;
+  plan?: string;
 }
 
 interface LoginResponse {

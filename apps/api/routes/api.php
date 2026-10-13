@@ -5,6 +5,9 @@ use App\Http\Controllers\CurrencyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\PropertyController;
+use App\Http\Controllers\TenancyController;
+use App\Http\Controllers\TenantController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthController::class);
@@ -23,4 +26,12 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::patch('/user/currency', [AuthController::class, 'updateCurrency']);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/dashboard', DashboardController::class);
+
+    Route::apiResource('properties', PropertyController::class);
+    Route::apiResource('tenants', TenantController::class);
+
+    Route::get('/tenancies', [TenancyController::class, 'index']);
+    Route::post('/tenancies', [TenancyController::class, 'store']);
+    Route::post('/tenancies/{tenancy}/renew', [TenancyController::class, 'renew']);
+    Route::post('/tenancies/{tenancy}/end', [TenancyController::class, 'end']);
 });

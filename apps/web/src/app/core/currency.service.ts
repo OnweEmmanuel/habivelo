@@ -41,6 +41,15 @@ export class CurrencyService {
     return this.currenciesSignal().find((c) => c.code === code)?.symbol ?? code;
   });
 
+  readonly displayLabel = computed(() => {
+    const code = this.displayCurrencySignal();
+    const meta = this.currenciesSignal().find((c) => c.code === code);
+    if (!meta) {
+      return code;
+    }
+    return `${meta.symbol} ${meta.code}`;
+  });
+
   loadRates(): Observable<ExchangeRatesResponse | null> {
     return this.http.get<ExchangeRatesResponse>('/api/currency/rates').pipe(
       tap((response) => {

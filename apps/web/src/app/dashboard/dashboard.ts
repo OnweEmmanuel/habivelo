@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 
@@ -7,8 +7,18 @@ import { AuthService } from '../core/auth.service';
 import { CurrencyService } from '../core/currency.service';
 import { Icon } from '../shared/icons';
 
+export interface AttentionRow {
+  id?: string | number;
+  title: string;
+  subtitle: string;
+  meta?: string;
+  amount?: number;
+  status?: string;
+}
+
 export interface DashboardStats {
   greeting_name: string;
+  month_label: string;
   currency: string;
   base_currency: string;
   property_count: number;
@@ -19,14 +29,28 @@ export interface DashboardStats {
   outstanding: number;
   overdue: number;
   overdue_count: number;
+  collected_count: number;
+  expected_count: number;
   series: { month: string; expected: number; collected: number }[];
   upcoming: {
     tenant: string;
     property: string;
     amount: number;
+    due_date?: string;
     status: 'due' | 'paid' | 'overdue';
   }[];
+  attention: {
+    overdue: AttentionRow[];
+    expiring: AttentionRow[];
+    repairs: AttentionRow[];
+  };
   empty: boolean;
+  setup: {
+    has_properties: boolean;
+    has_tenants: boolean;
+    has_rent: boolean;
+    has_active_tenancy: boolean;
+  };
   empty_cta: {
     title: string;
     body: string;
@@ -50,6 +74,21 @@ export class Dashboard implements OnInit {
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly stats = signal<DashboardStats | null>(null);
+
+  readonly amountsInLabel = computed(() => this.currency.displayLabel());
+
+  readonly hasAttention = computed(() => {
+    const data = this.stats();
+    if (!data) {
+      return false;
+    }
+    return (
+      data.attention.overdue.length +
+        data.attention.expiring.length +
+        data.attention.repairs.length >
+      0
+    );
+  });
 
   ngOnInit(): void {
     this.title.setTitle('Dashboard | Habivelo');
@@ -78,12 +117,30 @@ export class Dashboard implements OnInit {
     return Math.max(1, ...stats.series.flatMap((row) => [row.expected, row.collected]));
   }
 
+  protected seriesHasValues(stats: DashboardStats): boolean {
+    return stats.series.some((row) => row.expected > 0 || row.collected > 0);
+  }
+
   protected monthLabel(month: string): string {
     return new Date(`${month}-02`).toLocaleDateString('en-NG', { month: 'short' });
   }
 
   protected money(amountNgn: number): string {
     return this.currency.formatFromNgn(amountNgn);
+  }
+
+  protected collectedHint(data: DashboardStats): string {
+    if (data.expected_count <= 0) {
+      return 'No rent records due this month yet';
+    }
+    return `${data.collected_count} of ${data.expected_count} records paid`;
+  }
+
+  protected overdueHint(data: DashboardStats): string {
+    if (data.overdue_count > 0) {
+      return `${data.overdue_count} lease${data.overdue_count === 1 ? '' : 's'} past due`;
+    }
+    return 'Nothing overdue';
   }
 
   private load(): void {

@@ -1,0 +1,236 @@
+<div class="page-head">
+  <div>
+    <h1 class="font-display">Properties</h1>
+    <p>
+      Free plan: 1 property, up to 3 tenants and 3 active agreements. Multiple tenants can share one
+      property.
+    </p>
+  </div>
+  <button
+    type="button"
+    class="btn btn-primary"
+    [disabled]="limits() && !limits()!.can_add"
+    (click)="openCreate()"
+  >
+    <app-icon name="building" [size]="16" />
+    Add property
+  </button>
+</div>
+
+@if (limits(); as plan) {
+  @if (!plan.can_add || plan.can_add_tenancy === false) {
+    <p class="limit-banner" role="status">
+      @if (!plan.can_add) {
+        Free plan includes {{ plan.max_properties ?? 1 }} property.
+      }
+      @if (plan.can_add_tenancy === false) {
+        Free plan includes up to {{ plan.max_tenancies ?? 3 }} active tenancies
+        ({{ plan.active_tenancies ?? 0 }} in use).
+      }
+      Upgrade to Pro for more.
+    </p>
+  }
+}
+
+@if (error(); as message) {
+  <p class="status error" role="alert">{{ message }}</p>
+}
+@if (status(); as message) {
+  <p class="status ok" role="status">{{ message }}</p>
+}
+
+@if (loading()) {
+  <p class="card-meta">Loading properties…</p>
+} @else if (properties().length === 0) {
+  <section class="panel empty">
+    <div class="empty-icon" aria-hidden="true">
+      <app-icon name="building" [size]="22" />
+    </div>
+    <h2 class="font-display">Add your first property</h2>
+    <p>Properties are the anchor of Habivelo — tenants and agreements attach to them.</p>
+    <button type="button" class="btn btn-primary" style="margin-top: 1rem" (click)="openCreate()">
+      Add a property
+    </button>
+  </section>
+} @else {
+  <div class="table-wrap panel">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Property</th>
+          <th scope="col">Address</th>
+          <th scope="col">Active tenants</th>
+          <th scope="col">Agreements</th>
+          <th scope="col" class="col-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (property of properties(); track property.id) {
+          <tr>
+            <td>
+              <p class="cell-title">{{ property.name }}</p>
+            </td>
+            <td>{{ property.address || '—' }}</td>
+            <td>{{ tenantNames(property) }}</td>
+            <td>
+              <span class="chip" [class.active]="property.active_tenancies_count > 0">
+                {{ property.active_tenancies_count }} active
+              </span>
+            </td>
+            <td class="col-actions">
+              <div class="row-actions">
+                <button type="button" class="btn btn-secondary btn-sm" (click)="openEdit(property)">
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  [disabled]="!canStartTenancy()"
+                  (click)="openTenancy(property)"
+                >
+                  Add tenancy
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-danger btn-sm"
+                  (click)="deleteProperty(property)"
+                >
+                  Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+          @for (tenancy of property.active_tenancies; track tenancy.id) {
+            <tr class="sub-row">
+              <td colspan="2">
+                <p class="cell-meta">
+                  Agreement · {{ tenancy.tenant?.name || 'Tenant' }}
+                </p>
+              </td>
+              <td>
+                <p class="cell-meta font-data">{{ money(tenancy.rent_amount) }}/mo</p>
+              </td>
+              <td>
+                <p class="cell-meta">{{ tenancy.start_date }} → {{ tenancy.end_date }}</p>
+              </td>
+              <td class="col-actions">
+                <div class="row-actions">
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    (click)="openRenew(property, tenancy)"
+                  >
+                    Renew
+                  </button>
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="endTenancy(tenancy)">
+                    End
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+@if (panel() === 'create' || panel() === 'edit') {
+  <section class="panel drawer">
+    <h2 class="font-display">{{ panel() === 'edit' ? 'Edit property' : 'New property' }}</h2>
+    <form class="form-grid" [formGroup]="propertyForm" (ngSubmit)="saveProperty()" novalidate>
+      <div class="field">
+        <label for="property-name">Name</label>
+        <input id="property-name" type="text" formControlName="name" placeholder="Flat 4B" />
+      </div>
+      <div class="field">
+        <label for="property-address">Address</label>
+        <textarea
+          id="property-address"
+          formControlName="address"
+          placeholder="Optional street address"
+        ></textarea>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit" [disabled]="propertyForm.invalid || saving()">
+          {{ saving() ? 'Saving…' : 'Save property' }}
+        </button>
+        <button class="btn btn-secondary" type="button" (click)="closePanel()">Cancel</button>
+      </div>
+    </form>
+  </section>
+}
+
+@if (panel() === 'tenancy' && selected(); as property) {
+  <section class="panel drawer">
+    <h2 class="font-display">Add tenancy · {{ property.name }}</h2>
+    @if (availableTenants().length === 0) {
+      <p class="card-meta">
+        All tenants already have an active agreement, or you need to
+        <a routerLink="/app/tenants">add a tenant</a> first.
+      </p>
+    } @else {
+      <form class="form-grid two" [formGroup]="tenancyForm" (ngSubmit)="saveTenancy()" novalidate>
+        <div class="field">
+          <label for="tenancy-tenant">Tenant</label>
+          <select id="tenancy-tenant" formControlName="tenant_id">
+            <option value="" disabled>Select tenant</option>
+            @for (tenant of availableTenants(); track tenant.id) {
+              <option [value]="tenant.id">{{ tenant.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label for="tenancy-rent">Monthly rent (NGN)</label>
+          <input id="tenancy-rent" type="number" min="0" step="1000" formControlName="rent_amount" />
+        </div>
+        <div class="field">
+          <label for="tenancy-due">Rent due day</label>
+          <input id="tenancy-due" type="number" min="1" max="28" formControlName="rent_due_day" />
+        </div>
+        <div class="field">
+          <label for="tenancy-start">Start date</label>
+          <input id="tenancy-start" type="date" formControlName="start_date" />
+        </div>
+        <div class="field">
+          <label for="tenancy-end">End date</label>
+          <input id="tenancy-end" type="date" formControlName="end_date" />
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit" [disabled]="tenancyForm.invalid || saving()">
+            {{ saving() ? 'Saving…' : 'Start agreement' }}
+          </button>
+          <button class="btn btn-secondary" type="button" (click)="closePanel()">Cancel</button>
+        </div>
+      </form>
+    }
+  </section>
+}
+
+@if (panel() === 'renew' && selected(); as property) {
+  <section class="panel drawer">
+    <h2 class="font-display">
+      Renew · {{ selectedTenancy()?.tenant?.name || 'Agreement' }} · {{ property.name }}
+    </h2>
+    <p class="card-meta">
+      Creates a new agreement starting the day after the current one ends. The previous tenancy is marked
+      completed.
+    </p>
+    <form class="form-grid two" [formGroup]="renewForm" (ngSubmit)="saveRenew()" novalidate>
+      <div class="field">
+        <label for="renew-months">Duration (months)</label>
+        <input id="renew-months" type="number" min="1" max="120" formControlName="duration_months" />
+      </div>
+      <div class="field">
+        <label for="renew-rent">New monthly rent (NGN, optional)</label>
+        <input id="renew-rent" type="number" min="0" step="1000" formControlName="rent_amount" />
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit" [disabled]="renewForm.invalid || saving()">
+          {{ saving() ? 'Saving…' : 'Renew agreement' }}
+        </button>
+        <button class="btn btn-secondary" type="button" (click)="closePanel()">Cancel</button>
+      </div>
+    </form>
+  </section>
+}

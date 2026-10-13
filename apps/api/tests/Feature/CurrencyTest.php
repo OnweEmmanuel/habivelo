@@ -3,12 +3,19 @@
 namespace Tests\Feature;
 
 use App\Services\ExchangeRateService;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class CurrencyTest extends TestCase
 {
-    public function test_currency_rates_endpoint_returns_ngn_base_rates(): void
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Cache::flush();
+    }
+
+    public function test_currency_rates_endpoint_returns_full_ngn_base_catalog(): void
     {
         Http::fake([
             'open.er-api.com/*' => Http::response([
@@ -22,21 +29,32 @@ class CurrencyTest extends TestCase
                     'ZAR' => 0.012,
                     'GHS' => 0.01,
                     'KES' => 0.08,
+                    'CAD' => 0.0009,
+                    'JPY' => 0.1,
+                    'XOF' => 0.4,
                 ],
             ], 200),
         ]);
 
-        $this->getJson('/api/currency/rates')
-            ->assertOk()
+        $response = $this->getJson('/api/currency/rates');
+
+        $response->assertOk()
             ->assertJsonPath('base', ExchangeRateService::BASE_CURRENCY)
             ->assertJsonPath('rates.NGN', 1)
+            ->assertJsonPath('rates.CAD', 0.0009)
             ->assertJsonPath('source', 'open.er-api.com')
             ->assertJsonStructure([
                 'base',
-                'rates' => ['NGN', 'USD', 'EUR', 'GBP', 'ZAR', 'GHS', 'KES'],
+                'rates',
                 'currencies',
                 'updated_at',
                 'source',
             ]);
+
+        $currencies = $response->json('currencies');
+        $this->assertIsArray($currencies);
+        $this->assertGreaterThanOrEqual(10, count($currencies));
+        $this->assertSame('NGN', $currencies[0]['code']);
+        $this->assertSame('Nigerian Naira', $currencies[0]['name']);
     }
 }

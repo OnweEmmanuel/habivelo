@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\CurrencyCatalog;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -10,8 +11,7 @@ class ExchangeRateService
 {
     public const BASE_CURRENCY = 'NGN';
 
-    /** @var list<string> */
-    public const SUPPORTED = ['NGN', 'USD', 'EUR', 'GBP', 'ZAR', 'GHS', 'KES'];
+    private const CACHE_KEY = 'exchange_rates.ngn.v2';
 
     /**
      * Approximate NGN-base fallbacks used only when the live API is unavailable.
@@ -26,6 +26,14 @@ class ExchangeRateService
         'ZAR' => 0.0118,
         'GHS' => 0.0098,
         'KES' => 0.0835,
+        'CAD' => 0.00088,
+        'AUD' => 0.00098,
+        'CHF' => 0.00056,
+        'JPY' => 0.096,
+        'CNY' => 0.0046,
+        'INR' => 0.054,
+        'XOF' => 0.39,
+        'EGP' => 0.031,
     ];
 
     /**
@@ -39,7 +47,7 @@ class ExchangeRateService
      */
     public function getRates(): array
     {
-        $payload = Cache::remember('exchange_rates.ngn', now()->addHours(6), function () {
+        $payload = Cache::remember(self::CACHE_KEY, now()->addHours(6), function () {
             return $this->fetchLiveRates();
         });
 
@@ -48,8 +56,16 @@ class ExchangeRateService
             'rates' => $payload['rates'],
             'updated_at' => $payload['updated_at'],
             'source' => $payload['source'],
-            'currencies' => $this->currencyMeta(),
+            'currencies' => $this->currencyMeta(array_keys($payload['rates'])),
         ];
+    }
+
+    public function isSupported(string $code): bool
+    {
+        $code = strtoupper($code);
+        $rates = $this->getRates()['rates'];
+
+        return array_key_exists($code, $rates);
     }
 
     /**
@@ -68,16 +84,17 @@ class ExchangeRateService
                 $rawRates = $response->json('rates', []);
                 $rates = ['NGN' => 1.0];
 
-                foreach (self::SUPPORTED as $code) {
-                    if ($code === 'NGN') {
+                foreach ($rawRates as $code => $value) {
+                    if (! is_string($code) || ! preg_match('/^[A-Z]{3}$/', $code)) {
                         continue;
                     }
-                    if (isset($rawRates[$code]) && is_numeric($rawRates[$code])) {
-                        $rates[$code] = (float) $rawRates[$code];
-                    } else {
-                        $rates[$code] = self::FALLBACK_RATES[$code];
+                    if (! is_numeric($value) || (float) $value <= 0) {
+                        continue;
                     }
+                    $rates[$code] = (float) $value;
                 }
+
+                $rates['NGN'] = 1.0;
 
                 return [
                     'rates' => $rates,
@@ -104,18 +121,32 @@ class ExchangeRateService
     }
 
     /**
+     * @param  list<string>  $codes
      * @return list<array{code: string, symbol: string, name: string}>
      */
-    private function currencyMeta(): array
+    private function currencyMeta(array $codes): array
     {
-        return [
-            ['code' => 'NGN', 'symbol' => '₦', 'name' => 'Nigerian Naira'],
-            ['code' => 'USD', 'symbol' => '$', 'name' => 'US Dollar'],
-            ['code' => 'EUR', 'symbol' => '€', 'name' => 'Euro'],
-            ['code' => 'GBP', 'symbol' => '£', 'name' => 'British Pound'],
-            ['code' => 'ZAR', 'symbol' => 'R', 'name' => 'South African Rand'],
-            ['code' => 'GHS', 'symbol' => 'GH₵', 'name' => 'Ghanaian Cedi'],
-            ['code' => 'KES', 'symbol' => 'KSh', 'name' => 'Kenyan Shilling'],
-        ];
+        $codes = array_values(array_unique(array_map('strtoupper', $codes)));
+
+        usort($codes, function (string $a, string $b): int {
+            if ($a === self::BASE_CURRENCY) {
+                return -1;
+            }
+            if ($b === self::BASE_CURRENCY) {
+                return 1;
+            }
+
+            return $a <=> $b;
+        });
+
+        return array_map(function (string $code): array {
+            $meta = CurrencyCatalog::meta($code);
+
+            return [
+                'code' => $code,
+                'symbol' => $meta['symbol'],
+                'name' => $meta['name'],
+            ];
+        }, $codes);
     }
 }

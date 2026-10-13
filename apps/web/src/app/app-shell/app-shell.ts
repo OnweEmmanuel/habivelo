@@ -4,6 +4,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AuthService } from '../core/auth.service';
 import { CurrencyService } from '../core/currency.service';
+import { CurrencyPicker } from '../shared/currency-picker';
 import { Icon } from '../shared/icons';
 
 interface NavItem {
@@ -14,7 +15,7 @@ interface NavItem {
 
 @Component({
   selector: 'app-app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, CurrencyPicker],
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.scss',
 })
@@ -61,9 +62,8 @@ export class AppShell implements OnInit, OnDestroy {
     this.document.body.style.overflow = '';
   }
 
-  protected onCurrencyChange(event: Event): void {
-    const select = event.target as HTMLSelectElement;
-    this.currency.setDisplayCurrency(select.value);
+  protected onCurrencyChange(code: string): void {
+    this.currency.setDisplayCurrency(code);
   }
 
   protected logout(): void {

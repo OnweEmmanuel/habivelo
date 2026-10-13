@@ -30,8 +30,16 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'preferred_currency' => 'NGN',
+            'plan' => 'free',
             'remember_token' => Str::random(10),
         ];
+    }
+
+    public function pro(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'plan' => 'pro',
+        ]);
     }
 
     /**

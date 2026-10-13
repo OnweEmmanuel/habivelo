@@ -1,0 +1,136 @@
+<div class="page-head">
+  <div>
+    <h1 class="font-display">Tenants</h1>
+    <p>
+      Free plan includes up to 3 tenants. Link them to your property from
+      <a routerLink="/app/properties">Properties</a> with an agreement.
+    </p>
+  </div>
+  <button
+    type="button"
+    class="btn btn-primary"
+    [disabled]="limits() && !limits()!.can_add"
+    (click)="openCreate()"
+  >
+    <app-icon name="users" [size]="16" />
+    Add tenant
+  </button>
+</div>
+
+@if (limits(); as plan) {
+  @if (!plan.can_add) {
+    <p class="limit-banner" role="status">
+      Free plan includes up to {{ plan.max_tenants ?? 3 }} tenants. Upgrade to Pro to add more.
+    </p>
+  }
+}
+
+@if (error(); as message) {
+  <p class="status error" role="alert">{{ message }}</p>
+}
+@if (status(); as message) {
+  <p class="status ok" role="status">{{ message }}</p>
+}
+
+@if (loading()) {
+  <p class="card-meta">Loading tenants…</p>
+} @else if (tenants().length === 0) {
+  <section class="panel empty">
+    <div class="empty-icon" aria-hidden="true">
+      <app-icon name="users" [size]="22" />
+    </div>
+    <h2 class="font-display">Add your first tenant</h2>
+    <p>Create a tenant profile, then start a tenancy from a property.</p>
+    <button type="button" class="btn btn-primary" style="margin-top: 1rem" (click)="openCreate()">
+      Add a tenant
+    </button>
+  </section>
+} @else {
+  <div class="table-wrap panel">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Tenant</th>
+          <th scope="col">Contact</th>
+          <th scope="col">Property</th>
+          <th scope="col">Agreement</th>
+          <th scope="col" class="col-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (tenant of tenants(); track tenant.id) {
+          <tr>
+            <td>
+              <p class="cell-title">{{ tenant.name }}</p>
+            </td>
+            <td>
+              <p class="cell-meta">{{ tenant.email || 'No email' }}</p>
+              @if (tenant.phone) {
+                <p class="cell-meta">{{ tenant.phone }}</p>
+              }
+            </td>
+            <td>
+              @if (tenant.active_property; as property) {
+                {{ property.name }}
+              } @else {
+                —
+              }
+            </td>
+            <td>
+              @if (tenant.active_tenancy; as tenancy) {
+                <p class="cell-meta font-data">{{ money(tenancy.rent_amount) }}/mo</p>
+                <p class="cell-meta">Ends {{ tenancy.end_date }}</p>
+              } @else {
+                <span class="chip muted">Unassigned</span>
+              }
+            </td>
+            <td class="col-actions">
+              <div class="row-actions">
+                <button type="button" class="btn btn-secondary btn-sm" (click)="openEdit(tenant)">
+                  Edit
+                </button>
+                @if (!tenant.active_tenancy) {
+                  <a class="btn btn-secondary btn-sm" routerLink="/app/properties">Link</a>
+                }
+                <button type="button" class="btn btn-danger btn-sm" (click)="deleteTenant(tenant)">
+                  Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+@if (panel() !== 'closed') {
+  <section class="panel drawer">
+    <h2 class="font-display">{{ panel() === 'edit' ? 'Edit tenant' : 'New tenant' }}</h2>
+    <form class="form-grid two" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="field">
+        <label for="tenant-name">Full name</label>
+        <input id="tenant-name" type="text" formControlName="name" placeholder="Ada Okafor" />
+      </div>
+      <div class="field">
+        <label for="tenant-email">Email</label>
+        <input
+          id="tenant-email"
+          type="email"
+          formControlName="email"
+          placeholder="optional@email.com"
+        />
+      </div>
+      <div class="field">
+        <label for="tenant-phone">Phone</label>
+        <input id="tenant-phone" type="tel" formControlName="phone" placeholder="Optional" />
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit" [disabled]="form.invalid || saving()">
+          {{ saving() ? 'Saving…' : 'Save tenant' }}
+        </button>
+        <button class="btn btn-secondary" type="button" (click)="closePanel()">Cancel</button>
+      </div>
+    </form>
+  </section>
+}

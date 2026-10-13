@@ -9,6 +9,8 @@ import { authGuard, guestGuard } from './core/auth.guard';
 import { Dashboard } from './dashboard/dashboard';
 import { Health } from './health';
 import { Landing } from './landing/landing';
+import { Properties } from './properties/properties';
+import { Tenants } from './tenants/tenants';
 
 export const routes: Routes = [
   { path: '', component: Landing },
@@ -21,24 +23,8 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: '', component: Dashboard },
-      {
-        path: 'properties',
-        component: PlaceholderPage,
-        data: {
-          titleText: 'Properties',
-          description: 'Add buildings and units here next. Your dashboard empty state already points here.',
-          icon: 'building',
-        },
-      },
-      {
-        path: 'tenants',
-        component: PlaceholderPage,
-        data: {
-          titleText: 'Tenants',
-          description: 'Tenant profiles and lease links will live here once property setup is ready.',
-          icon: 'users',
-        },
-      },
+      { path: 'properties', component: Properties },
+      { path: 'tenants', component: Tenants },
       {
         path: 'rent',
         component: PlaceholderPage,

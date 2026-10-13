@@ -49,15 +49,11 @@
       </button>
 
       <div class="topbar-end">
-        <label class="currency-select">
-          <span class="sr-only">Display currency</span>
-          <select [value]="currency.displayCurrency()" (change)="onCurrencyChange($event)">
-            @for (item of currency.currencies(); track item.code) {
-              <option [value]="item.code">{{ item.symbol }} {{ item.code }}</option>
-            }
-          </select>
-          <app-icon class="currency-chevron" name="chevron-down" [size]="16" />
-        </label>
+        <app-currency-picker
+          [currencies]="currency.currencies()"
+          [value]="currency.displayCurrency()"
+          (currencyChange)="onCurrencyChange($event)"
+        />
       </div>
     </header>
 
