@@ -11,6 +11,8 @@ use Illuminate\Validation\ValidationException;
 
 class TenancyService
 {
+    public function __construct(private readonly RentChargeService $rentCharges) {}
+
     public function completeExpired(): void
     {
         Tenancy::query()
@@ -45,7 +47,7 @@ class TenancyService
 
         $this->assertNoActiveConflicts($property->id, $tenant->id, $start, $end);
 
-        return Tenancy::create([
+        $tenancy = Tenancy::create([
             'property_id' => $property->id,
             'tenant_id' => $tenant->id,
             'rent_amount' => $data['rent_amount'],
@@ -54,6 +56,10 @@ class TenancyService
             'end_date' => $end->toDateString(),
             'status' => Tenancy::STATUS_ACTIVE,
         ]);
+
+        $this->rentCharges->syncSchedule($tenancy);
+
+        return $tenancy;
     }
 
     /**
@@ -108,7 +114,7 @@ class TenancyService
             $tenancy->id,
         );
 
-        return Tenancy::create([
+        $renewed = Tenancy::create([
             'property_id' => $tenancy->property_id,
             'tenant_id' => $tenancy->tenant_id,
             'rent_amount' => $data['rent_amount'] ?? $tenancy->rent_amount,
@@ -117,6 +123,11 @@ class TenancyService
             'end_date' => $end->toDateString(),
             'status' => Tenancy::STATUS_ACTIVE,
         ]);
+
+        $this->rentCharges->cancelFuturePending($tenancy);
+        $this->rentCharges->syncSchedule($renewed);
+
+        return $renewed;
     }
 
     public function end(User $user, Tenancy $tenancy): Tenancy
@@ -126,6 +137,7 @@ class TenancyService
         if ($tenancy->isActive()) {
             $tenancy->status = Tenancy::STATUS_COMPLETED;
             $tenancy->save();
+            $this->rentCharges->cancelFuturePending($tenancy);
         }
 
         return $tenancy->fresh();

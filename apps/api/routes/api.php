@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\PropertyController;
+use App\Http\Controllers\RentChargeController;
 use App\Http\Controllers\TenancyController;
 use App\Http\Controllers\TenantController;
 use Illuminate\Support\Facades\Route;
@@ -34,4 +35,9 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('/tenancies', [TenancyController::class, 'store']);
     Route::post('/tenancies/{tenancy}/renew', [TenancyController::class, 'renew']);
     Route::post('/tenancies/{tenancy}/end', [TenancyController::class, 'end']);
+    Route::get('/tenancies/{tenancy}/rent-charges', [RentChargeController::class, 'schedule']);
+
+    Route::get('/rent-charges', [RentChargeController::class, 'index']);
+    Route::post('/rent-charges/{rentCharge}/pay', [RentChargeController::class, 'markPaid']);
+    Route::post('/rent-charges/{rentCharge}/unpay', [RentChargeController::class, 'markUnpaid']);
 });

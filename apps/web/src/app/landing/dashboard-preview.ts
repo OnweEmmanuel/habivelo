@@ -7,11 +7,21 @@ import { Component } from '@angular/core';
 })
 export class DashboardPreview {
   protected readonly summary = [
-    { label: 'Properties', value: '6' },
-    { label: 'Active tenants', value: '11' },
+    { label: 'Expected', value: '₦8.1M' },
     { label: 'Collected', value: '₦6.4M' },
-    { label: 'Open requests', value: '3' },
+    { label: 'Outstanding', value: '₦1.2M' },
+    { label: 'Overdue', value: '₦500k' },
   ] as const;
+
+  protected readonly collection = {
+    percent: 79,
+    hint: '₦6.4M of ₦8.1M · 9 of 11 paid',
+    mix: [
+      { key: 'paid' as const, label: 'Paid', amount: '₦6.4M', width: 79 },
+      { key: 'outstanding' as const, label: 'Outstanding', amount: '₦1.2M', width: 15 },
+      { key: 'overdue' as const, label: 'Overdue', amount: '₦500k', width: 6 },
+    ],
+  };
 
   protected readonly chart = [
     { label: 'Jan', expected: 72, collected: 68 },

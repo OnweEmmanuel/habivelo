@@ -1,4 +1,4 @@
-<div class="preview" role="img" aria-label="Sample Habivelo dashboard showing portfolio summary, rent collection, payments, and maintenance">
+<div class="preview" role="img" aria-label="Sample Habivelo dashboard showing collection progress, upcoming payments, and maintenance">
   <div class="preview-top">
     <div>
       <p class="eyebrow font-data">Portfolio overview</p>
@@ -17,30 +17,65 @@
   </div>
 
   <div class="preview-body">
-    <section class="chart-panel">
+    <section class="chart-panel collection-panel">
       <div class="panel-head">
-        <h4>Expected vs collected</h4>
-        <div class="legend">
-          <span><i class="swatch expected"></i> Expected</span>
-          <span><i class="swatch collected"></i> Collected</span>
+        <div>
+          <h4>This month's collection</h4>
+          <p class="panel-sub">June 2026</p>
         </div>
+        <p class="collection-percent font-data">{{ collection.percent }}%</p>
       </div>
-      <div class="chart" aria-hidden="true">
-        @for (bar of chart; track bar.label) {
-          <div class="bar-group">
-            <div class="bars">
-              <span class="bar expected" [style.height.%]="bar.expected"></span>
-              <span class="bar collected" [style.height.%]="bar.collected"></span>
-            </div>
-            <span class="bar-label font-data">{{ bar.label }}</span>
+
+      <div class="progress-track" aria-hidden="true">
+        <span class="progress-fill" [style.width.%]="collection.percent"></span>
+      </div>
+      <p class="collection-hint">{{ collection.hint }}</p>
+
+      <div class="status-mix">
+        <div class="mix-bar" aria-hidden="true">
+          @for (slice of collection.mix; track slice.key) {
+            <span class="mix-slice" [attr.data-key]="slice.key" [style.width.%]="slice.width"></span>
+          }
+        </div>
+        <ul class="mix-legend">
+          @for (slice of collection.mix; track slice.key) {
+            <li>
+              <i class="swatch" [attr.data-key]="slice.key"></i>
+              <span>{{ slice.label }}</span>
+              <strong class="font-data">{{ slice.amount }}</strong>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="history-block">
+        <div class="panel-head compact">
+          <div>
+            <h4>Expected vs collected</h4>
+            <p class="panel-sub">Jan – Jun</p>
           </div>
-        }
+          <div class="legend">
+            <span><i class="swatch expected"></i> Expected</span>
+            <span><i class="swatch collected"></i> Collected</span>
+          </div>
+        </div>
+        <div class="chart" aria-hidden="true">
+          @for (bar of chart; track bar.label) {
+            <div class="bar-group">
+              <div class="bars">
+                <span class="bar expected" [style.height.%]="bar.expected"></span>
+                <span class="bar collected" [style.height.%]="bar.collected"></span>
+              </div>
+              <span class="bar-label font-data">{{ bar.label }}</span>
+            </div>
+          }
+        </div>
       </div>
     </section>
 
     <div class="side-stack">
       <section class="list-panel">
-        <h4>Upcoming payments</h4>
+        <h4>Coming up</h4>
         <ul>
           @for (row of payments; track row.tenant) {
             <li>

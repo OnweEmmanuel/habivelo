@@ -43,8 +43,8 @@
     </section>
 
     <div class="preview-note" role="note">
-      Once you add properties, this page will show monthly rent, collection trends, upcoming dues, and
-      items that need attention — all in {{ amountsInLabel() }}.
+      Once you add properties, this page will show collection progress, upcoming dues, and items that
+      need attention — all in {{ amountsInLabel() }}.
     </div>
   } @else if (!data.setup.has_tenants) {
     <section class="empty-state">
@@ -120,45 +120,109 @@
     </section>
 
     <div class="body-grid">
-      <section class="panel chart-panel">
+      <section class="panel chart-panel collection-panel">
         <div class="panel-head">
           <div>
-            <h2 class="font-display">Expected vs collected</h2>
-            <p>Last six months</p>
+            <h2 class="font-display">This month's collection</h2>
+            <p>{{ data.month_label }}</p>
           </div>
-          <div class="legend">
-            <span><i class="swatch expected"></i> Expected</span>
-            <span><i class="swatch collected"></i> Collected</span>
-          </div>
+          <p class="collection-percent font-data">{{ data.collection.percent }}%</p>
         </div>
 
-        @if (seriesHasValues(data)) {
-          <div class="chart" aria-hidden="true">
-            @for (row of data.series; track row.month) {
-              <div class="bar-group">
-                <div class="bars">
-                  <span
-                    class="bar expected"
-                    [style.height.%]="barHeight(row.expected, seriesMax(data))"
-                    [attr.title]="
-                      monthLabel(row.month) +
-                      ': expected ' +
-                      money(row.expected) +
-                      ', collected ' +
-                      money(row.collected)
-                    "
-                  ></span>
-                  <span
-                    class="bar collected"
-                    [style.height.%]="barHeight(row.collected, seriesMax(data))"
-                  ></span>
-                </div>
-                <span class="bar-label font-data">{{ monthLabel(row.month) }}</span>
-              </div>
-            }
-          </div>
+        @if (data.collection.expected_count <= 0) {
+          <p class="panel-empty">Collection progress appears once rent is due this month.</p>
         } @else {
-          <p class="panel-empty">Chart appears after your first rent cycle.</p>
+          <div class="progress-track" aria-hidden="true">
+            <span class="progress-fill" [style.width.%]="data.collection.percent"></span>
+          </div>
+          <p class="collection-hint">{{ collectionHint(data) }}</p>
+
+          <div class="status-mix" aria-label="This month rent status">
+            <div class="mix-bar" aria-hidden="true">
+              <span
+                class="mix-slice paid"
+                [style.width.%]="
+                  mixPercent(data.collection.status_mix.paid.amount, data.collection.expected)
+                "
+              ></span>
+              <span
+                class="mix-slice outstanding"
+                [style.width.%]="
+                  mixPercent(data.collection.status_mix.outstanding.amount, data.collection.expected)
+                "
+              ></span>
+              <span
+                class="mix-slice overdue"
+                [style.width.%]="
+                  mixPercent(data.collection.status_mix.overdue.amount, data.collection.expected)
+                "
+              ></span>
+            </div>
+            <ul class="mix-legend">
+              <li>
+                <i class="swatch paid"></i>
+                <span>Paid</span>
+                <strong class="font-data">{{ money(data.collection.status_mix.paid.amount) }}</strong>
+              </li>
+              <li>
+                <i class="swatch outstanding"></i>
+                <span>Outstanding</span>
+                <strong class="font-data">{{
+                  money(data.collection.status_mix.outstanding.amount)
+                }}</strong>
+              </li>
+              <li>
+                <i class="swatch overdue"></i>
+                <span>Overdue</span>
+                <strong class="font-data">{{ money(data.collection.status_mix.overdue.amount) }}</strong>
+              </li>
+            </ul>
+          </div>
+        }
+
+        @if (data.show_history && data.series.length > 0) {
+          <div class="history-block">
+            <div class="panel-head compact">
+              <div>
+                <h3 class="font-display">Expected vs collected</h3>
+                <p>
+                  @if (data.series.length === 1) {
+                    {{ monthLabel(data.series[0].month) }}
+                  } @else {
+                    {{ monthLabel(data.series[0].month) }} – {{ monthLabel(data.series[data.series.length - 1].month) }}
+                  }
+                </p>
+              </div>
+              <div class="legend">
+                <span><i class="swatch expected"></i> Expected</span>
+                <span><i class="swatch collected"></i> Collected</span>
+              </div>
+            </div>
+            <div class="chart" aria-hidden="true">
+              @for (row of data.series; track row.month) {
+                <div class="bar-group">
+                  <div class="bars">
+                    <span
+                      class="bar expected"
+                      [style.height.%]="barHeight(row.expected, seriesMax(data))"
+                      [attr.title]="
+                        monthLabel(row.month) +
+                        ': expected ' +
+                        money(row.expected) +
+                        ', collected ' +
+                        money(row.collected)
+                      "
+                    ></span>
+                    <span
+                      class="bar collected"
+                      [style.height.%]="barHeight(row.collected, seriesMax(data))"
+                    ></span>
+                  </div>
+                  <span class="bar-label font-data">{{ monthLabel(row.month) }}</span>
+                </div>
+              }
+            </div>
+          </div>
         }
       </section>
 
@@ -195,7 +259,10 @@
 
         <section class="panel list-panel">
           <div class="panel-head compact">
-            <h2 class="font-display">Coming up</h2>
+            <div>
+              <h2 class="font-display">Coming up</h2>
+              <p><a routerLink="/app/rent">Open rent workspace</a></p>
+            </div>
           </div>
           @if (data.upcoming.length === 0) {
             <p class="muted">No unpaid rent due soon.</p>

@@ -1,0 +1,211 @@
+<div class="page-head">
+  <div>
+    <h1 class="font-display">Rent</h1>
+    <p>
+      Current charge for each active agreement. Open a row to see the full paid and unpaid schedule for
+      that tenancy.
+    </p>
+  </div>
+</div>
+
+@if (loading()) {
+  <p class="card-meta">Loading rent…</p>
+} @else if (charges().length === 0) {
+  <section class="panel empty">
+    <div class="empty-icon" aria-hidden="true">
+      <app-icon name="hand-coins" [size]="22" />
+    </div>
+    <h2 class="font-display">No rent due yet</h2>
+    <p>
+      Start an active tenancy from
+      <a routerLink="/app/properties">Properties</a>
+      to generate monthly rent charges.
+    </p>
+  </section>
+} @else {
+  <div class="table-wrap panel">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Tenant</th>
+          <th scope="col">Property</th>
+          <th scope="col">Amount</th>
+          <th scope="col">Due</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="col-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (charge of charges(); track charge.id) {
+          <tr>
+            <td>
+              <button type="button" class="cell-title row-link" (click)="openSchedule(charge)">
+                {{ charge.tenancy?.tenant?.name || 'Tenant' }}
+              </button>
+            </td>
+            <td>
+              <p class="cell-meta">{{ charge.tenancy?.property?.name || '—' }}</p>
+            </td>
+            <td>
+              <p class="cell-meta font-data">{{ money(charge.amount) }}</p>
+            </td>
+            <td>
+              <p class="cell-meta font-data">{{ charge.due_date }}</p>
+            </td>
+            <td>
+              <span class="chip" [attr.data-status]="charge.display_status">
+                {{ statusLabel(charge.display_status) }}
+              </span>
+            </td>
+            <td class="col-actions">
+              <div class="row-actions">
+                <button
+                  type="button"
+                  class="icon-btn tone-edit"
+                  aria-label="View schedule"
+                  data-tooltip="View schedule"
+                  (click)="openSchedule(charge)"
+                >
+                  <app-icon name="list" [size]="16" />
+                </button>
+                @if (charge.status !== 'paid') {
+                  <button
+                    type="button"
+                    class="icon-btn tone-success"
+                    aria-label="Mark paid"
+                    data-tooltip="Mark paid"
+                    [disabled]="savingId() === charge.id"
+                    (click)="markPaid(charge)"
+                  >
+                    <app-icon name="check" [size]="16" />
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+@if (panel() === 'schedule') {
+  <div class="modal-root" role="presentation">
+    <button type="button" class="modal-backdrop" aria-label="Close dialog" (click)="closePanel()"></button>
+    <div
+      class="modal-dialog xl"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="rent-schedule-title"
+    >
+      <div class="modal-head">
+        <div>
+          <h2 id="rent-schedule-title" class="font-display">
+            @if (schedule(); as data) {
+              Rent · {{ data.tenancy.tenant?.name || 'Tenant' }}
+            } @else {
+              Rent schedule
+            }
+          </h2>
+          @if (schedule(); as data) {
+            <p class="modal-lead" style="margin: 0.35rem 0 0">
+              {{ data.tenancy.property?.name || 'Property' }}
+              · {{ data.tenancy.start_date }} → {{ data.tenancy.end_date }}
+            </p>
+          }
+        </div>
+        <button
+          type="button"
+          class="icon-btn tone-edit"
+          aria-label="Close"
+          data-tooltip="Close"
+          (click)="closePanel()"
+        >
+          <app-icon name="close" [size]="16" />
+        </button>
+      </div>
+
+      <div class="modal-body-scroll">
+        @if (scheduleLoading()) {
+          <p class="card-meta">Loading schedule…</p>
+        } @else if (schedule(); as data) {
+          <div class="summary-row">
+            <p class="summary-tile">
+              <span>Expected</span>
+              <strong class="font-data">{{ money(data.summary.expected_total) }}</strong>
+            </p>
+            <p class="summary-tile">
+              <span>Collected</span>
+              <strong class="font-data">{{ money(data.summary.collected_total) }}</strong>
+            </p>
+            <p class="summary-tile">
+              <span>Paid</span>
+              <strong class="font-data">{{ data.summary.paid }}/{{ data.summary.total }}</strong>
+            </p>
+          </div>
+
+          <div class="modal-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Due date</th>
+                  <th scope="col">Amount</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Paid at</th>
+                  <th scope="col" class="col-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of data.charges; track row.id) {
+                  <tr>
+                    <td>
+                      <p class="cell-meta font-data">{{ row.due_date }}</p>
+                    </td>
+                    <td>
+                      <p class="cell-meta font-data">{{ money(row.amount) }}</p>
+                    </td>
+                    <td>
+                      <span class="chip" [attr.data-status]="row.display_status">
+                        {{ statusLabel(row.display_status) }}
+                      </span>
+                    </td>
+                    <td>
+                      <p class="cell-meta">{{ paidAtLabel(row.paid_at) }}</p>
+                    </td>
+                    <td class="col-actions">
+                      <div class="row-actions">
+                        @if (row.status !== 'paid') {
+                          <button
+                            type="button"
+                            class="icon-btn tone-success"
+                            aria-label="Mark paid"
+                            data-tooltip="Mark paid"
+                            [disabled]="savingId() === row.id"
+                            (click)="markPaid(row, true)"
+                          >
+                            <app-icon name="check" [size]="16" />
+                          </button>
+                        } @else {
+                          <button
+                            type="button"
+                            class="icon-btn tone-warning"
+                            aria-label="Mark unpaid"
+                            data-tooltip="Mark unpaid"
+                            [disabled]="savingId() === row.id"
+                            (click)="markUnpaid(row)"
+                          >
+                            <app-icon name="refresh" [size]="16" />
+                          </button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}

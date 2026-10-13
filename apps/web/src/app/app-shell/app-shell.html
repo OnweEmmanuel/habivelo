@@ -1,9 +1,9 @@
 <div class="shell" [class.menu-open]="menuOpen()">
   <aside class="sidebar" aria-label="Workspace navigation">
     <div class="sidebar-top">
-      <a routerLink="/app" class="brand" (click)="closeMenu()">
+      <a routerLink="/app" class="brand" (click)="closeMenu()" aria-label="Habivelo home">
         <span class="brand-mark" aria-hidden="true"></span>
-        <span class="brand-name font-display">Habivelo</span>
+        <span class="brand-wordmark font-display" data-brand="habivelo">Habivelo</span>
       </a>
       <button type="button" class="icon-btn close-mobile" aria-label="Close menu" (click)="closeMenu()">
         <app-icon name="close" [size]="20" />

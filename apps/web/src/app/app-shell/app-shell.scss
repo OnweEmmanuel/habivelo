@@ -40,21 +40,15 @@
   text-decoration: none;
 }
 
-.brand-mark {
+.sidebar .brand-mark {
   width: 1.55rem;
   height: 1.55rem;
-  border-radius: 999px;
-  background:
-    radial-gradient(circle at 30% 30%, #93c5fd, transparent 45%),
-    linear-gradient(145deg, #0f2744, #2563eb);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky) 70%, transparent);
 }
 
-.brand-name {
+.brand-wordmark {
   font-size: 1.35rem;
   font-weight: 600;
   letter-spacing: -0.03em;
-  color: var(--color-ocean);
 }
 
 .nav {

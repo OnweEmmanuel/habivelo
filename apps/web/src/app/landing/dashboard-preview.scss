@@ -87,7 +87,14 @@ h3 {
 .chart-panel {
   display: flex;
   flex-direction: column;
+  gap: 0.7rem;
   min-height: 16rem;
+}
+
+.collection-panel {
+  background:
+    radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, var(--color-sky) 40%, transparent), transparent 55%),
+    #fffdf8;
 }
 
 .panel-head,
@@ -100,21 +107,130 @@ h3 {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: flex-start;
   gap: 0.5rem;
-  margin-bottom: 0.85rem;
   flex: 0 0 auto;
+
+  &.compact {
+    margin-top: 0.15rem;
+  }
+}
+
+.panel-sub {
+  margin: 0.2rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
 }
 
 h4 {
   font-size: 0.92rem;
   font-weight: 600;
+  color: var(--color-ocean);
+}
+
+.collection-percent {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--color-ocean);
+  line-height: 1;
+}
+
+.progress-track {
+  height: 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-paper-deep) 80%, white);
+  overflow: hidden;
+}
+
+.progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-primary) 70%, white),
+    var(--color-primary) 55%,
+    var(--color-ocean)
+  );
+}
+
+.collection-hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+}
+
+.status-mix {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.7rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--color-border) 80%, var(--color-sky));
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, #fffdf8 88%, var(--color-sky));
+}
+
+.mix-bar {
+  display: flex;
+  width: 100%;
+  height: 0.45rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-paper-deep) 70%, white);
+}
+
+.mix-slice {
+  display: block;
+  height: 100%;
+
+  &[data-key='paid'] {
+    background: var(--color-success);
+  }
+
+  &[data-key='outstanding'] {
+    background: var(--color-warning);
+  }
+
+  &[data-key='overdue'] {
+    background: var(--color-danger);
+  }
+}
+
+.mix-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+
+  li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--color-text-muted);
+    font-size: 0.72rem;
+  }
+
+  strong {
+    color: var(--color-text);
+    font-weight: 550;
+  }
+}
+
+.history-block {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+  display: grid;
+  gap: 0.65rem;
 }
 
 .legend {
   display: flex;
   gap: 0.75rem;
   color: var(--color-text-muted);
-  font-size: 0.72rem;
+  font-size: 0.68rem;
 }
 
 .legend span {
@@ -128,14 +244,26 @@ h4 {
   width: 0.55rem;
   height: 0.55rem;
   border-radius: 999px;
-}
 
-.swatch.expected {
-  background: var(--color-sky-strong);
-}
+  &.expected {
+    background: #c8b89a;
+  }
 
-.swatch.collected {
-  background: var(--color-primary);
+  &.collected {
+    background: var(--color-primary);
+  }
+
+  &[data-key='paid'] {
+    background: var(--color-success);
+  }
+
+  &[data-key='outstanding'] {
+    background: var(--color-warning);
+  }
+
+  &[data-key='overdue'] {
+    background: var(--color-danger);
+  }
 }
 
 .chart {
@@ -143,8 +271,7 @@ h4 {
   grid-template-columns: repeat(6, minmax(0, 1fr));
   align-items: stretch;
   gap: 0.45rem;
-  flex: 1 1 auto;
-  min-height: 11rem;
+  min-height: 7.5rem;
 }
 
 .bar-group {
@@ -284,6 +411,6 @@ h4 {
   }
 
   .chart {
-    min-height: 12.5rem;
+    min-height: 8rem;
   }
 }

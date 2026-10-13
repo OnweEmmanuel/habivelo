@@ -16,6 +16,11 @@ export interface AttentionRow {
   status?: string;
 }
 
+export interface StatusMixSlice {
+  amount: number;
+  count: number;
+}
+
 export interface DashboardStats {
   greeting_name: string;
   month_label: string;
@@ -31,13 +36,26 @@ export interface DashboardStats {
   overdue_count: number;
   collected_count: number;
   expected_count: number;
+  collection: {
+    percent: number;
+    expected: number;
+    collected: number;
+    expected_count: number;
+    collected_count: number;
+    status_mix: {
+      paid: StatusMixSlice;
+      outstanding: StatusMixSlice;
+      overdue: StatusMixSlice;
+    };
+  };
   series: { month: string; expected: number; collected: number }[];
+  show_history: boolean;
   upcoming: {
     tenant: string;
     property: string;
     amount: number;
     due_date?: string;
-    status: 'due' | 'paid' | 'overdue';
+    status: 'upcoming' | 'due' | 'paid' | 'overdue';
   }[];
   attention: {
     overdue: AttentionRow[];
@@ -117,10 +135,6 @@ export class Dashboard implements OnInit {
     return Math.max(1, ...stats.series.flatMap((row) => [row.expected, row.collected]));
   }
 
-  protected seriesHasValues(stats: DashboardStats): boolean {
-    return stats.series.some((row) => row.expected > 0 || row.collected > 0);
-  }
-
   protected monthLabel(month: string): string {
     return new Date(`${month}-02`).toLocaleDateString('en-NG', { month: 'short' });
   }
@@ -138,9 +152,24 @@ export class Dashboard implements OnInit {
 
   protected overdueHint(data: DashboardStats): string {
     if (data.overdue_count > 0) {
-      return `${data.overdue_count} lease${data.overdue_count === 1 ? '' : 's'} past due`;
+      return `${data.overdue_count} charge${data.overdue_count === 1 ? '' : 's'} past due`;
     }
     return 'Nothing overdue';
+  }
+
+  protected mixPercent(amount: number, expected: number): number {
+    if (expected <= 0 || amount <= 0) {
+      return 0;
+    }
+    return Math.round((amount / expected) * 1000) / 10;
+  }
+
+  protected collectionHint(data: DashboardStats): string {
+    const { collection } = data;
+    if (collection.expected_count <= 0) {
+      return 'No rent due this month yet';
+    }
+    return `${this.money(collection.collected)} of ${this.money(collection.expected)} · ${collection.collected_count} of ${collection.expected_count} paid`;
   }
 
   private load(): void {

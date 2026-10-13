@@ -10,6 +10,7 @@ import { Dashboard } from './dashboard/dashboard';
 import { Health } from './health';
 import { Landing } from './landing/landing';
 import { Properties } from './properties/properties';
+import { Rent } from './rent/rent';
 import { Tenants } from './tenants/tenants';
 
 export const routes: Routes = [
@@ -25,15 +26,7 @@ export const routes: Routes = [
       { path: '', component: Dashboard },
       { path: 'properties', component: Properties },
       { path: 'tenants', component: Tenants },
-      {
-        path: 'rent',
-        component: PlaceholderPage,
-        data: {
-          titleText: 'Rent',
-          description: 'Expected, collected and overdue rent tracking will appear in this workspace.',
-          icon: 'hand-coins',
-        },
-      },
+      { path: 'rent', component: Rent },
       {
         path: 'maintenance',
         component: PlaceholderPage,

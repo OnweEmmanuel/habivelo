@@ -1,0 +1,57 @@
+@use '../shared/workspace-page';
+
+.chip[data-status='paid'] {
+  background: color-mix(in srgb, var(--color-success) 16%, white);
+  color: var(--color-success);
+}
+
+.chip[data-status='due'] {
+  background: color-mix(in srgb, var(--color-warning) 16%, white);
+  color: var(--color-warning);
+}
+
+.chip[data-status='overdue'] {
+  background: color-mix(in srgb, var(--color-danger) 14%, white);
+  color: var(--color-danger);
+}
+
+.chip[data-status='upcoming'] {
+  background: color-mix(in srgb, var(--color-sky) 55%, white);
+  color: var(--color-ocean);
+}
+
+.summary-row {
+  display: grid;
+  gap: 0.65rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 0.9rem;
+}
+
+.summary-tile {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-surface) 88%, var(--color-paper-deep));
+
+  span {
+    color: var(--color-text-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  strong {
+    color: var(--color-ocean);
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 719px) {
+  .summary-row {
+    grid-template-columns: 1fr;
+  }
+}

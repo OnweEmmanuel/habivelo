@@ -30,6 +30,18 @@
 
   --shadow-lift: 0 24px 60px -24px rgb(28 25 23 / 0.18);
   --header-height: 4.25rem;
+
+  /* Brand wordmark — shared across landing, auth, and app shell */
+  --brand-gradient: linear-gradient(
+    118deg,
+    #93c5fd 0%,
+    #2563eb 38%,
+    #0f2744 72%,
+    #2f6b4f 100%
+  );
+  --brand-mark-bg:
+    radial-gradient(circle at 30% 30%, #93c5fd, transparent 45%),
+    linear-gradient(145deg, #0f2744, #2563eb);
 }
 
 *,
@@ -83,6 +95,30 @@ body {
 .font-data {
   font-family: var(--font-data);
   font-feature-settings: "tnum";
+}
+
+.brand-mark {
+  display: block;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: var(--brand-mark-bg);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky) 70%, transparent);
+}
+
+.brand-wordmark,
+[data-brand='habivelo'] {
+  background-image: var(--brand-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+a.brand:hover .brand-wordmark,
+a.brand:hover [data-brand='habivelo'] {
+  filter: brightness(1.12);
 }
 
 .paper-grain {
