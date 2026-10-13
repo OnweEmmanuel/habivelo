@@ -246,14 +246,14 @@
               <p class="count-label">Tenants</p>
               <p class="count-hint">Linked people</p>
             </article>
-            <article class="pulse-tile tone-warm">
+            <a routerLink="/app/maintenance" class="pulse-tile tone-warm pulse-link">
               <span class="pulse-icon" aria-hidden="true">
                 <app-icon name="wrench" [size]="16" />
               </span>
               <p class="count-value font-data">{{ data.open_repairs }}</p>
               <p class="count-label">Open repairs</p>
               <p class="count-hint">Needs attention</p>
-            </article>
+            </a>
           </div>
         </section>
 

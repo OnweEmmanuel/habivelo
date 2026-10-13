@@ -33,11 +33,13 @@ class PortfolioTest extends TestCase
         for ($i = 1; $i <= 3; $i++) {
             $this->postJson('/api/tenants', [
                 'name' => "Tenant {$i}",
+                'email' => "tenant{$i}@example.com",
             ])->assertCreated();
         }
 
         $this->postJson('/api/tenants', [
             'name' => 'Tenant 4',
+            'email' => 'tenant4@example.com',
         ])->assertForbidden()->assertJson([
             'upgrade_required' => true,
         ]);
@@ -58,7 +60,7 @@ class PortfolioTest extends TestCase
 
         $extraTenant = Tenant::create([
             'user_id' => User::factory()->pro()->create()->id,
-            'name' => 'Should not matter',
+            'name' => 'Should not matter', 'email' => 'tenant@example.com',
         ]);
 
         // Free user already at 3 active tenancies — blocked even with another owned tenant if we had one.
@@ -72,7 +74,7 @@ class PortfolioTest extends TestCase
         // Upgrade user briefly not needed: create 4th tenant on pro user property... simplify:
         $user->plan = 'pro';
         $user->save();
-        $fourth = Tenant::create(['user_id' => $user->id, 'name' => 'Tenant 4']);
+        $fourth = Tenant::create(['user_id' => $user->id, 'name' => 'Tenant 4', 'email' => 'tenant@example.com']);
         $user->plan = 'free';
         $user->save();
 
@@ -99,8 +101,8 @@ class PortfolioTest extends TestCase
             'user_id' => $user->id,
             'name' => 'Compound',
         ]);
-        $tenantA = Tenant::create(['user_id' => $user->id, 'name' => 'A']);
-        $tenantB = Tenant::create(['user_id' => $user->id, 'name' => 'B']);
+        $tenantA = Tenant::create(['user_id' => $user->id, 'name' => 'A', 'email' => 'tenant@example.com']);
+        $tenantB = Tenant::create(['user_id' => $user->id, 'name' => 'B', 'email' => 'tenant@example.com']);
 
         $this->postJson('/api/tenancies', [
             'property_id' => $property->id,
@@ -163,6 +165,81 @@ class PortfolioTest extends TestCase
         $this->assertSame(1, Tenancy::query()->where('status', Tenancy::STATUS_ACTIVE)->count());
     }
 
+    public function test_active_tenancy_can_be_edited(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $property = Property::create(['user_id' => $user->id, 'name' => 'Edit Flat']);
+        $tenantA = Tenant::create(['user_id' => $user->id, 'name' => 'Ada', 'email' => 'tenant@example.com']);
+        $tenantB = Tenant::create(['user_id' => $user->id, 'name' => 'Bola', 'email' => 'tenant@example.com']);
+        $start = now()->startOfDay();
+
+        $create = $this->postJson('/api/tenancies', [
+            'property_id' => $property->id,
+            'tenant_id' => $tenantA->id,
+            'rent_amount' => 300000,
+            'rent_due_day' => 5,
+            'start_date' => $start->toDateString(),
+            'duration_months' => 6,
+        ])->assertCreated();
+
+        $tenancyId = $create->json('tenancy.id');
+
+        $this->patchJson("/api/tenancies/{$tenancyId}", [
+            'tenant_id' => $tenantB->id,
+            'rent_amount' => 350000,
+            'rent_due_day' => 10,
+            'start_date' => $start->toDateString(),
+            'duration_months' => 12,
+        ])
+            ->assertOk()
+            ->assertJsonPath('tenancy.tenant.id', $tenantB->id)
+            ->assertJsonPath('tenancy.rent_amount', 350000)
+            ->assertJsonPath('tenancy.rent_due_day', 10)
+            ->assertJsonPath('tenancy.end_date', $start->copy()->addMonths(12)->subDay()->toDateString());
+    }
+
+    public function test_tenancy_can_be_created_with_term_presets(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $property = Property::create(['user_id' => $user->id, 'name' => 'Flat B']);
+        $tenant = Tenant::create(['user_id' => $user->id, 'name' => 'Chidi', 'email' => 'tenant@example.com']);
+        $start = now()->startOfDay();
+
+        $twelve = $this->postJson('/api/tenancies', [
+            'property_id' => $property->id,
+            'tenant_id' => $tenant->id,
+            'rent_amount' => 400000,
+            'rent_due_day' => 5,
+            'start_date' => $start->toDateString(),
+            'duration_months' => 12,
+        ])->assertCreated();
+
+        $this->assertSame(
+            $start->copy()->addMonths(12)->subDay()->toDateString(),
+            $twelve->json('tenancy.end_date'),
+        );
+
+        $this->postJson("/api/tenancies/{$twelve->json('tenancy.id')}/end")->assertOk();
+
+        $monthToMonth = $this->postJson('/api/tenancies', [
+            'property_id' => $property->id,
+            'tenant_id' => $tenant->id,
+            'rent_amount' => 400000,
+            'rent_due_day' => 5,
+            'start_date' => $start->toDateString(),
+            'duration_months' => 1,
+        ])->assertCreated();
+
+        $this->assertSame(
+            $start->copy()->addMonth()->subDay()->toDateString(),
+            $monthToMonth->json('tenancy.end_date'),
+        );
+    }
+
     public function test_cannot_link_another_users_property(): void
     {
         $owner = User::factory()->create();
@@ -174,7 +251,7 @@ class PortfolioTest extends TestCase
         ]);
         $tenant = Tenant::create([
             'user_id' => $intruder->id,
-            'name' => 'Intruder Tenant',
+            'name' => 'Intruder Tenant', 'email' => 'tenant@example.com',
         ]);
 
         Sanctum::actingAs($intruder);

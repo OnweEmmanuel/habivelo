@@ -1,0 +1,220 @@
+<div class="page-head">
+  <div>
+    <h1 class="font-display">Maintenance</h1>
+    <p>
+      Tenants can log issues with their share link. You can also create requests yourself and move them
+      from queued to done.
+    </p>
+  </div>
+  <button type="button" class="btn btn-primary" (click)="openCreate()">
+    <app-icon name="plus" [size]="16" />
+    Log request
+  </button>
+</div>
+
+<div class="filter-row" role="tablist" aria-label="Filter maintenance requests">
+  <button type="button" class="filter-chip" [class.active]="filter() === 'open'" (click)="setFilter('open')">
+    Open ({{ openCount() }})
+  </button>
+  <button type="button" class="filter-chip" [class.active]="filter() === 'queued'" (click)="setFilter('queued')">
+    Queued
+  </button>
+  <button
+    type="button"
+    class="filter-chip"
+    [class.active]="filter() === 'in_progress'"
+    (click)="setFilter('in_progress')"
+  >
+    In progress
+  </button>
+  <button type="button" class="filter-chip" [class.active]="filter() === 'done'" (click)="setFilter('done')">
+    Done
+  </button>
+  <button type="button" class="filter-chip" [class.active]="filter() === 'all'" (click)="setFilter('all')">
+    All
+  </button>
+</div>
+
+@if (loading()) {
+  <p class="card-meta">Loading requests…</p>
+} @else if (requests().length === 0) {
+  <section class="panel empty">
+    <div class="empty-icon" aria-hidden="true">
+      <app-icon name="wrench" [size]="22" />
+    </div>
+    <h2 class="font-display">No maintenance requests yet</h2>
+    <p>
+      Share a tenant report link from
+      <a routerLink="/app/tenants">Tenants</a>
+      , or log the first issue yourself.
+    </p>
+    <button type="button" class="btn btn-primary" style="margin-top: 1rem" (click)="openCreate()">
+      Log request
+    </button>
+  </section>
+} @else {
+  <div class="table-wrap panel">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Issue</th>
+          <th scope="col">Property</th>
+          <th scope="col">Tenant</th>
+          <th scope="col">Priority</th>
+          <th scope="col">Status</th>
+          <th scope="col">Source</th>
+          <th scope="col" class="col-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of requests(); track row.id) {
+          <tr>
+            <td>
+              <p class="cell-title">{{ row.title }}</p>
+              @if (row.description) {
+                <p class="cell-meta" [attr.title]="row.description">{{ row.description }}</p>
+              }
+            </td>
+            <td>
+              <p class="cell-meta">{{ row.property?.name || '—' }}</p>
+            </td>
+            <td>
+              <p class="cell-meta">{{ row.tenant?.name || '—' }}</p>
+            </td>
+            <td>
+              <span class="chip chip-priority" [attr.data-priority]="row.priority">{{ row.priority }}</span>
+            </td>
+            <td>
+              <span class="chip chip-status" [attr.data-status]="row.status">{{ statusLabel(row.status) }}</span>
+            </td>
+            <td>
+              <span class="chip chip-source" [attr.data-source]="row.source">{{ row.source }}</span>
+            </td>
+            <td class="col-actions">
+              <div class="row-actions">
+                @if (row.status === 'queued') {
+                  <button
+                    type="button"
+                    class="icon-btn tone-success"
+                    aria-label="Start work"
+                    data-tooltip="Start work"
+                    (click)="setStatus(row, 'in_progress')"
+                  >
+                    <app-icon name="refresh" [size]="16" />
+                  </button>
+                }
+                @if (row.status === 'queued' || row.status === 'in_progress') {
+                  <button
+                    type="button"
+                    class="icon-btn tone-link"
+                    aria-label="Mark done"
+                    data-tooltip="Mark done"
+                    (click)="setStatus(row, 'done')"
+                  >
+                    <app-icon name="check" [size]="16" />
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="icon-btn tone-edit"
+                  aria-label="Edit request"
+                  data-tooltip="Edit request"
+                  (click)="openEdit(row)"
+                >
+                  <app-icon name="pencil" [size]="16" />
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn tone-danger"
+                  aria-label="Delete request"
+                  data-tooltip="Delete request"
+                  (click)="deleteRequest(row)"
+                >
+                  <app-icon name="trash" [size]="16" />
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+@if (panel() !== 'closed') {
+  <div class="modal-root" role="presentation">
+    <button type="button" class="modal-backdrop" aria-label="Close dialog" (click)="closePanel()"></button>
+    <div class="modal-dialog wide" role="dialog" aria-modal="true" aria-labelledby="maint-modal-title">
+      <div class="modal-head">
+        <h2 id="maint-modal-title" class="font-display">
+          {{ panel() === 'edit' ? 'Edit request' : 'Log maintenance request' }}
+        </h2>
+        <button
+          type="button"
+          class="icon-btn tone-edit"
+          aria-label="Close"
+          data-tooltip="Close"
+          (click)="closePanel()"
+        >
+          <app-icon name="close" [size]="16" />
+        </button>
+      </div>
+
+      <form class="form-grid two" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <div class="field">
+          <label for="maint-property">Property</label>
+          <select id="maint-property" formControlName="property_id">
+            <option value="" disabled>Select property</option>
+            @for (property of properties(); track property.id) {
+              <option [value]="property.id">{{ property.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label for="maint-tenant">Tenant (optional)</label>
+          <select id="maint-tenant" formControlName="tenant_id">
+            <option value="">No tenant</option>
+            @for (tenant of tenants(); track tenant.id) {
+              <option [value]="tenant.id">{{ tenant.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="field field-span">
+          <label for="maint-title">Title</label>
+          <input id="maint-title" type="text" formControlName="title" placeholder="e.g. Leaking tap in kitchen" />
+        </div>
+        <div class="field field-span">
+          <label for="maint-description">Details</label>
+          <textarea
+            id="maint-description"
+            formControlName="description"
+            placeholder="What happened, where, and how urgent it feels."
+          ></textarea>
+        </div>
+        <div class="field">
+          <label for="maint-priority">Priority</label>
+          <select id="maint-priority" formControlName="priority">
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="maint-status">Status</label>
+          <select id="maint-status" formControlName="status">
+            <option value="queued">Queued</option>
+            <option value="in_progress">In progress</option>
+            <option value="done">Done</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit" [disabled]="form.invalid || saving()">
+            {{ saving() ? 'Saving…' : panel() === 'edit' ? 'Save changes' : 'Create request' }}
+          </button>
+          <button class="btn btn-secondary" type="button" (click)="closePanel()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

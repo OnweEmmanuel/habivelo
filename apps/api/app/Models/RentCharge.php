@@ -5,6 +5,7 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class RentCharge extends Model
 {
@@ -32,6 +33,11 @@ class RentCharge extends Model
     public function tenancy(): BelongsTo
     {
         return $this->belongsTo(Tenancy::class);
+    }
+
+    public function notificationDeliveries(): HasMany
+    {
+        return $this->hasMany(NotificationDelivery::class);
     }
 
     public function isPaid(): bool

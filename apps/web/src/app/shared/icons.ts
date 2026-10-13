@@ -158,6 +158,12 @@ import { Component, input } from '@angular/core';
           <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
         </svg>
       }
+      @case ('info') {
+        <svg [attr.width]="size()" [attr.height]="size()" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.25" stroke="currentColor" stroke-width="1.8" />
+          <path d="M12 11v5.5M12 8.25h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      }
       @default {
         <svg [attr.width]="size()" [attr.height]="size()" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8" />

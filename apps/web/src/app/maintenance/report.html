@@ -1,0 +1,80 @@
+<div class="report-shell paper-grain">
+  <header class="report-header">
+    <a class="brand" routerLink="/" aria-label="Habivelo home">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-wordmark font-display" data-brand="habivelo">Habivelo</span>
+    </a>
+  </header>
+
+  <main class="report-main">
+    @if (loading()) {
+      <section class="report-card">
+        <p class="muted">Loading report form…</p>
+      </section>
+    } @else if (error() && !context()) {
+      <section class="report-card">
+        <h1 class="font-display">Link unavailable</h1>
+        <p class="lede">{{ error() }}</p>
+      </section>
+    } @else if (submitted()) {
+      <section class="report-card">
+        <p class="eyebrow font-data">Request received</p>
+        <h1 class="font-display">Thanks — it’s with your landlord</h1>
+        <p class="lede">{{ successMessage() }}</p>
+      </section>
+    } @else if (context(); as data) {
+      <section class="report-card">
+        <p class="eyebrow font-data">Maintenance request</p>
+        <h1 class="font-display">Report an issue</h1>
+        <p class="lede">
+          Hi {{ data.tenant.name }}@if (data.property) {
+            , for {{ data.property.name }}
+          }.
+          Tell your landlord what’s wrong and they’ll see it in Habivelo.
+        </p>
+
+        @if (!data.can_submit) {
+          <p class="banner" role="status">
+            There’s no active agreement on file for this tenant, so requests can’t be submitted right now.
+          </p>
+        } @else {
+          <form class="report-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+            <div class="field">
+              <label for="report-title">What’s the issue?</label>
+              <input
+                id="report-title"
+                type="text"
+                formControlName="title"
+                placeholder="e.g. Water leaking under the kitchen sink"
+              />
+            </div>
+            <div class="field">
+              <label for="report-description">More detail (optional)</label>
+              <textarea
+                id="report-description"
+                formControlName="description"
+                placeholder="When it started, where it is, and anything else that helps."
+              ></textarea>
+            </div>
+            <div class="field">
+              <label for="report-priority">How urgent is it?</label>
+              <select id="report-priority" formControlName="priority">
+                <option value="low">Low — can wait a bit</option>
+                <option value="medium">Medium — needs attention soon</option>
+                <option value="high">High — urgent</option>
+              </select>
+            </div>
+
+            @if (error()) {
+              <p class="form-error" role="alert">{{ error() }}</p>
+            }
+
+            <button class="submit" type="submit" [disabled]="form.invalid || submitting()">
+              {{ submitting() ? 'Sending…' : 'Submit request' }}
+            </button>
+          </form>
+        }
+      </section>
+    }
+  </main>
+</div>

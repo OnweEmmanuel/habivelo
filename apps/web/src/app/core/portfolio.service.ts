@@ -26,8 +26,10 @@ export interface PropertyRecord {
 export interface TenantRecord {
   id: number;
   name: string;
-  email: string | null;
+  email: string;
   phone: string | null;
+  payment_reference?: string;
+  request_url?: string | null;
   active_property: { id: number; name: string; address: string | null } | null;
   active_tenancy: {
     id: number;
@@ -102,7 +104,7 @@ export class PortfolioService {
 
   createTenant(payload: {
     name: string;
-    email?: string | null;
+    email: string;
     phone?: string | null;
   }): Observable<TenantRecord> {
     return this.http
@@ -112,7 +114,7 @@ export class PortfolioService {
 
   updateTenant(
     id: number,
-    payload: { name?: string; email?: string | null; phone?: string | null },
+    payload: { name?: string; email?: string; phone?: string | null },
   ): Observable<TenantRecord> {
     return this.http
       .patch<{ tenant: TenantRecord }>(`/api/tenants/${id}`, payload)
@@ -129,10 +131,27 @@ export class PortfolioService {
     rent_amount: number;
     rent_due_day: number;
     start_date: string;
-    end_date: string;
+    duration_months?: number;
+    end_date?: string;
   }): Observable<TenancyRecord> {
     return this.http
       .post<{ tenancy: TenancyRecord }>('/api/tenancies', payload)
+      .pipe(map((r) => r.tenancy));
+  }
+
+  updateTenancy(
+    id: number,
+    payload: {
+      tenant_id?: number;
+      rent_amount?: number;
+      rent_due_day?: number;
+      start_date?: string;
+      duration_months?: number;
+      end_date?: string;
+    },
+  ): Observable<TenancyRecord> {
+    return this.http
+      .patch<{ tenancy: TenancyRecord }>(`/api/tenancies/${id}`, payload)
       .pipe(map((r) => r.tenancy));
   }
 

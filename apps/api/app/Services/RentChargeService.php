@@ -25,6 +25,8 @@ class RentChargeService
             ->get()
             ->keyBy(fn (RentCharge $charge) => $charge->due_date->toDateString());
 
+        $keepIds = [];
+
         foreach ($dates as $dueDate) {
             $key = $dueDate->toDateString();
             $charge = $existing->get($key);
@@ -35,24 +37,28 @@ class RentChargeService
                     $charge->save();
                 }
 
+                $keepIds[] = $charge->id;
+
                 continue;
             }
 
-            RentCharge::create([
+            $created = RentCharge::create([
                 'tenancy_id' => $tenancy->id,
                 'due_date' => $key,
                 'amount' => $amount,
                 'status' => RentCharge::STATUS_PENDING,
             ]);
+            $keepIds[] = $created->id;
         }
 
+        // Drop pending charges that no longer match the schedule (term/due-day edits).
         RentCharge::query()
             ->where('tenancy_id', $tenancy->id)
             ->where('status', RentCharge::STATUS_PENDING)
-            ->where(function ($query) use ($start, $end) {
-                $query->whereDate('due_date', '<', $start)
-                    ->orWhereDate('due_date', '>', $end);
-            })
+            ->when(
+                $keepIds !== [],
+                fn ($query) => $query->whereNotIn('id', $keepIds),
+            )
             ->delete();
     }
 

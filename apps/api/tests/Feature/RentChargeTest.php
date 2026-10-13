@@ -21,7 +21,7 @@ class RentChargeTest extends TestCase
         Sanctum::actingAs($user);
 
         $property = Property::create(['user_id' => $user->id, 'name' => 'Compound']);
-        $tenant = Tenant::create(['user_id' => $user->id, 'name' => 'Ada']);
+        $tenant = Tenant::create(['user_id' => $user->id, 'name' => 'Ada', 'email' => 'tenant@example.com']);
 
         $start = now()->startOfMonth()->toDateString();
         $end = now()->startOfMonth()->addMonths(5)->endOfMonth()->toDateString();
@@ -51,7 +51,7 @@ class RentChargeTest extends TestCase
         Sanctum::actingAs($user);
 
         $property = Property::create(['user_id' => $user->id, 'name' => 'Unit']);
-        $tenant = Tenant::create(['user_id' => $user->id, 'name' => 'Bola']);
+        $tenant = Tenant::create(['user_id' => $user->id, 'name' => 'Bola', 'email' => 'tenant@example.com']);
 
         $start = now()->toDateString();
         $end = now()->addMonths(3)->toDateString();
@@ -86,7 +86,7 @@ class RentChargeTest extends TestCase
         Sanctum::actingAs($user);
 
         $property = Property::create(['user_id' => $user->id, 'name' => 'House']);
-        $tenant = Tenant::create(['user_id' => $user->id, 'name' => 'Chidi']);
+        $tenant = Tenant::create(['user_id' => $user->id, 'name' => 'Chidi', 'email' => 'tenant@example.com']);
 
         $create = $this->postJson('/api/tenancies', [
             'property_id' => $property->id,

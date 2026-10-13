@@ -90,13 +90,27 @@
 }
 
 .user-block {
+  display: block;
   margin-bottom: 0.75rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: 0.85rem;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+
+  &:hover,
+  &.active {
+    background: color-mix(in srgb, var(--color-sky) 55%, white);
+  }
 }
 
 .user-name {
   margin: 0;
   font-size: 0.92rem;
   font-weight: 650;
+  color: var(--color-ocean);
 }
 
 .user-email {
@@ -158,7 +172,50 @@
 }
 
 .topbar-end {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
   margin-left: auto;
+  min-width: 0;
+}
+
+.upgrade-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.35rem;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 35%, var(--color-border));
+  border-radius: 0.75rem;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-sky) 70%, white),
+    color-mix(in srgb, var(--color-primary) 18%, white)
+  );
+  color: var(--color-ocean);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--color-primary) 55%, var(--color-border));
+    box-shadow: 0 8px 16px -12px rgb(37 99 235 / 0.65);
+  }
+}
+
+@media (max-width: 420px) {
+  .upgrade-btn {
+    padding-inline: 0.65rem;
+    font-size: 0.78rem;
+  }
 }
 
 .icon-btn {

@@ -29,4 +29,9 @@ class Property extends Model
     {
         return $this->hasManyThrough(Tenant::class, Tenancy::class, 'property_id', 'id', 'id', 'tenant_id');
     }
+
+    public function maintenanceRequests(): HasMany
+    {
+        return $this->hasMany(MaintenanceRequest::class);
+    }
 }

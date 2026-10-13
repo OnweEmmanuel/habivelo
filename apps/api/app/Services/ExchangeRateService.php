@@ -68,6 +68,29 @@ class ExchangeRateService
         return array_key_exists($code, $rates);
     }
 
+    public function convertFromNgn(float $amountNgn, string $currency): float
+    {
+        $currency = strtoupper($currency);
+        $rates = $this->getRates()['rates'];
+        $rate = $rates[$currency] ?? 1.0;
+
+        return $amountNgn * $rate;
+    }
+
+    public function formatFromNgn(float $amountNgn, string $currency): string
+    {
+        $currency = strtoupper($currency ?: self::BASE_CURRENCY);
+        if (! $this->isSupported($currency)) {
+            $currency = self::BASE_CURRENCY;
+        }
+
+        $value = $this->convertFromNgn($amountNgn, $currency);
+        $decimals = $currency === self::BASE_CURRENCY ? 0 : 2;
+        $meta = CurrencyCatalog::meta($currency);
+
+        return $meta['symbol'].number_format($value, $decimals).' '.$currency;
+    }
+
     /**
      * @return array{rates: array<string, float>, updated_at: string|null, source: string}
      */

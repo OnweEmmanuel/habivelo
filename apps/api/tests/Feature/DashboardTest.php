@@ -20,7 +20,7 @@ class DashboardTest extends TestCase
         Sanctum::actingAs($user);
 
         $property = Property::create(['user_id' => $user->id, 'name' => 'Flat A']);
-        $tenant = Tenant::create(['user_id' => $user->id, 'name' => 'Ada']);
+        $tenant = Tenant::create(['user_id' => $user->id, 'name' => 'Ada', 'email' => 'tenant@example.com']);
 
         $dueDay = min(25, now()->daysInMonth);
 

@@ -1,0 +1,129 @@
+@use '../shared/workspace-page';
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.filter-chip {
+  min-height: 2rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.45rem;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 650;
+  cursor: pointer;
+
+  &.active {
+    border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
+    background: color-mix(in srgb, var(--color-sky) 55%, white);
+    color: var(--color-ocean);
+  }
+}
+
+.chip-priority,
+.chip-status,
+.chip-source {
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: capitalize;
+}
+
+.chip-priority[data-priority='low'] {
+  background: var(--color-sage);
+  color: var(--color-success);
+}
+
+.chip-priority[data-priority='medium'] {
+  background: #fef3c7;
+  color: var(--color-warning);
+}
+
+.chip-priority[data-priority='high'] {
+  background: #fee2e2;
+  color: var(--color-danger);
+}
+
+.chip-status[data-status='queued'] {
+  background: var(--color-sky);
+  color: var(--color-ocean);
+}
+
+.chip-status[data-status='in_progress'] {
+  background: #fef3c7;
+  color: var(--color-warning);
+}
+
+.chip-status[data-status='done'] {
+  background: var(--color-sage);
+  color: var(--color-success);
+}
+
+.chip-status[data-status='cancelled'] {
+  background: var(--color-paper-deep);
+  color: var(--color-text-muted);
+}
+
+.chip-source[data-source='tenant'] {
+  background: color-mix(in srgb, var(--color-sky) 70%, white);
+  color: var(--color-ocean);
+}
+
+.chip-source[data-source='landlord'] {
+  background: color-mix(in srgb, var(--color-paper-deep) 70%, white);
+  color: var(--color-text);
+}
+
+.field-span {
+  grid-column: 1 / -1;
+}
+
+.table-wrap .data-table {
+  table-layout: fixed;
+  min-width: 56rem;
+}
+
+.table-wrap .data-table th,
+.table-wrap .data-table td {
+  vertical-align: middle;
+}
+
+.table-wrap .data-table th:nth-child(1),
+.table-wrap .data-table td:nth-child(1) {
+  width: 28%;
+}
+
+.table-wrap .data-table th:nth-child(2),
+.table-wrap .data-table td:nth-child(2),
+.table-wrap .data-table th:nth-child(3),
+.table-wrap .data-table td:nth-child(3) {
+  width: 14%;
+}
+
+.table-wrap .data-table th:nth-child(4),
+.table-wrap .data-table td:nth-child(4),
+.table-wrap .data-table th:nth-child(5),
+.table-wrap .data-table td:nth-child(5),
+.table-wrap .data-table th:nth-child(6),
+.table-wrap .data-table td:nth-child(6) {
+  width: 9%;
+}
+
+.table-wrap .data-table th.col-actions,
+.table-wrap .data-table td.col-actions {
+  width: 10.5rem;
+  text-align: right;
+}
+
+.table-wrap .data-table td .cell-meta {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}

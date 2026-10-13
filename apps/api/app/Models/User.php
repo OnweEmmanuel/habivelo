@@ -12,7 +12,18 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'preferred_currency', 'plan'])]
+#[Fillable([
+    'name',
+    'email',
+    'password',
+    'preferred_currency',
+    'plan',
+    'email_rent_reminders',
+    'bank_name',
+    'account_name',
+    'account_number',
+    'payment_note',
+])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -27,6 +38,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'email_rent_reminders' => 'boolean',
         ];
     }
 

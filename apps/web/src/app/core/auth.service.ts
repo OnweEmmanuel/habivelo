@@ -12,6 +12,46 @@ export interface AuthUser {
   plan?: string;
 }
 
+export interface AccountPaymentDetails {
+  bank_name: string | null;
+  account_name: string | null;
+  account_number: string | null;
+  payment_note: string | null;
+}
+
+export interface AccountReminders {
+  email_rent_reminders: boolean;
+  whatsapp_rent_reminders_available: boolean;
+}
+
+export interface AccountSnapshot {
+  user: AuthUser;
+  role: string;
+  role_label: string;
+  stats: {
+    property_count: number;
+    tenant_count: number;
+    active_tenancy_count: number;
+  };
+  plan: {
+    key: string;
+    label: string;
+    is_pro: boolean;
+    limits: {
+      properties: number | null;
+      tenants: number | null;
+      tenancies: number | null;
+    };
+    usage: {
+      properties: number;
+      tenants: number;
+      tenancies: number;
+    };
+  };
+  payment: AccountPaymentDetails;
+  reminders: AccountReminders;
+}
+
 interface LoginResponse {
   token: string;
   token_type: string;
@@ -74,10 +114,7 @@ export class AuthService {
     }
 
     return this.http.get<{ user: AuthUser }>('/api/user').pipe(
-      tap((response) => {
-        this.userSignal.set(response.user);
-        sessionStorage.setItem(USER_KEY, JSON.stringify(response.user));
-      }),
+      tap((response) => this.persistUser(response.user)),
       map((response) => response.user),
       catchError((error: HttpErrorResponse) => {
         if (error.status === 401) {
@@ -90,12 +127,41 @@ export class AuthService {
 
   updatePreferredCurrency(currency: string): Observable<AuthUser> {
     return this.http.patch<{ user: AuthUser }>('/api/user/currency', { currency }).pipe(
-      tap((response) => {
-        this.userSignal.set(response.user);
-        sessionStorage.setItem(USER_KEY, JSON.stringify(response.user));
-      }),
+      tap((response) => this.persistUser(response.user)),
       map((response) => response.user),
     );
+  }
+
+  getAccount(): Observable<AccountSnapshot> {
+    return this.http.get<AccountSnapshot>('/api/account').pipe(
+      tap((response) => this.persistUser(response.user)),
+    );
+  }
+
+  updateProfile(name: string): Observable<AccountSnapshot> {
+    return this.http.patch<AccountSnapshot & { message: string }>('/api/account', { name }).pipe(
+      tap((response) => this.persistUser(response.user)),
+    );
+  }
+
+  updatePayment(payload: AccountPaymentDetails): Observable<AccountSnapshot> {
+    return this.http
+      .patch<AccountSnapshot & { message: string }>('/api/account/payment', payload)
+      .pipe(tap((response) => this.persistUser(response.user)));
+  }
+
+  updateReminders(payload: { email_rent_reminders: boolean }): Observable<AccountSnapshot> {
+    return this.http
+      .patch<AccountSnapshot & { message: string }>('/api/account/reminders', payload)
+      .pipe(tap((response) => this.persistUser(response.user)));
+  }
+
+  updatePassword(payload: {
+    current_password: string;
+    password: string;
+    password_confirmation: string;
+  }): Observable<{ message: string }> {
+    return this.http.patch<{ message: string }>('/api/account/password', payload);
   }
 
   extractErrorMessage(error: unknown, fallback = 'Something went wrong. Please try again.'): string {
@@ -120,8 +186,12 @@ export class AuthService {
 
   private persistSession(token: string, user: AuthUser): void {
     sessionStorage.setItem(TOKEN_KEY, token);
-    sessionStorage.setItem(USER_KEY, JSON.stringify(user));
     this.tokenSignal.set(token);
+    this.persistUser(user);
+  }
+
+  private persistUser(user: AuthUser): void {
+    sessionStorage.setItem(USER_KEY, JSON.stringify(user));
     this.userSignal.set(user);
   }
 

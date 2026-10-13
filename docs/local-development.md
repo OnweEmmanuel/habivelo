@@ -27,6 +27,18 @@ PostgreSQL can take longer than the API image on a cold start. `make setup` wait
 
 Signup creates an account with a bcrypt-hashed password and sends a signed verification link. Open Mailpit at `http://localhost:8025`, click the Habivelo verification email, then sign in at `/login`. Unverified accounts cannot log in. After sign-in, the landlord dashboard is at `/app`. Display currency defaults to NGN; rates are loaded from a free exchange API via `GET /api/currency/rates`.
 
+## Rent due reminder emails
+
+Local mail uses Mailpit (`MAIL_MAILER=smtp`, host `mailpit`). The `scheduler` Compose service runs `php artisan schedule:work` and sends due-day rent reminders daily at 08:00 Africa/Lagos. To send immediately while testing:
+
+```bash
+docker compose exec api php artisan habivelo:send-rent-due-reminders
+```
+
+Then open Mailpit at `http://localhost:8025`. Each email includes the tenant payment reference, landlord bank details (or demo placeholders), and the maintenance report link.
+
+For production, switch to Resend: set `MAIL_MAILER=resend` and `RESEND_API_KEY=...` (see `apps/api/.env.example`). Keep Mailpit for local development.
+
 ## Logs
 
 `make logs` follows logs from every service. Ctrl+C stops following and leaves the containers running. `make status` shows which services are up.

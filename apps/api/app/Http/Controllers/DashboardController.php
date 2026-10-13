@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\MaintenanceRequest;
 use App\Models\Property;
 use App\Models\RentCharge;
 use App\Models\Tenancy;
@@ -109,6 +110,24 @@ class DashboardController extends Controller
             ])
             ->values();
 
+        $openRepairs = MaintenanceRequest::query()
+            ->whereHas('property', fn ($q) => $q->where('user_id', $user->id))
+            ->whereIn('status', [MaintenanceRequest::STATUS_QUEUED, MaintenanceRequest::STATUS_IN_PROGRESS])
+            ->with(['property:id,name', 'tenant:id,name'])
+            ->orderByRaw("case status when 'queued' then 0 when 'in_progress' then 1 else 2 end")
+            ->orderByDesc('created_at')
+            ->get();
+
+        $attentionRepairs = $openRepairs
+            ->take(5)
+            ->map(fn (MaintenanceRequest $row) => [
+                'title' => $row->title,
+                'subtitle' => ($row->property?->name ?? 'Property')
+                    .($row->tenant ? ' · '.$row->tenant->name : ''),
+                'status' => str_replace('_', ' ', $row->status),
+            ])
+            ->values();
+
         $hasRent = $charges->isNotEmpty();
 
         return response()->json([
@@ -118,7 +137,7 @@ class DashboardController extends Controller
             'base_currency' => 'NGN',
             'property_count' => $propertyCount,
             'tenant_count' => $tenantCount,
-            'open_repairs' => 0,
+            'open_repairs' => $openRepairs->count(),
             'expected' => $expected,
             'collected' => $collected,
             'outstanding' => $outstanding,
@@ -153,7 +172,7 @@ class DashboardController extends Controller
             'attention' => [
                 'overdue' => $attentionOverdue,
                 'expiring' => $expiring,
-                'repairs' => [],
+                'repairs' => $attentionRepairs,
             ],
             'empty' => $propertyCount === 0,
             'setup' => [

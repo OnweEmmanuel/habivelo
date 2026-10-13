@@ -49,14 +49,14 @@ class TenantController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['nullable', 'email', 'max:255'],
+            'email' => ['required', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:50'],
         ]);
 
         $tenant = Tenant::create([
             'user_id' => $user->id,
             'name' => $validated['name'],
-            'email' => $validated['email'] ?? null,
+            'email' => $validated['email'],
             'phone' => $validated['phone'] ?? null,
         ]);
 
@@ -81,7 +81,7 @@ class TenantController extends Controller
 
         $validated = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:255'],
-            'email' => ['nullable', 'email', 'max:255'],
+            'email' => ['sometimes', 'required', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:50'],
         ]);
 
@@ -128,6 +128,8 @@ class TenantController extends Controller
             'name' => $tenant->name,
             'email' => $tenant->email,
             'phone' => $tenant->phone,
+            'payment_reference' => $tenant->payment_reference,
+            'request_url' => $tenant->request_token ? $tenant->requestUrl() : null,
             'active_property' => $active?->property ? [
                 'id' => $active->property->id,
                 'name' => $active->property->name,

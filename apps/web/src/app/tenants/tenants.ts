@@ -37,7 +37,7 @@ export class Tenants implements OnInit {
 
   readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(255)]],
-    email: ['', [Validators.email]],
+    email: ['', [Validators.required, Validators.email]],
     phone: [''],
   });
 
@@ -108,7 +108,7 @@ export class Tenants implements OnInit {
     const { name, email, phone } = this.form.getRawValue();
     const payload = {
       name,
-      email: email.trim() || null,
+      email: email.trim(),
       phone: phone.trim() || null,
     };
 
@@ -130,6 +130,34 @@ export class Tenants implements OnInit {
         this.notifyError(err);
       },
     });
+  }
+
+  async copyReportLink(tenant: TenantRecord): Promise<void> {
+    if (!tenant.request_url) {
+      this.toast.warning('No report link available yet.');
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(tenant.request_url);
+      this.toast.success(`Copied maintenance link for ${tenant.name}.`);
+    } catch {
+      this.toast.danger('Unable to copy link from this browser.');
+    }
+  }
+
+  async copyPaymentReference(tenant: TenantRecord): Promise<void> {
+    if (!tenant.payment_reference) {
+      this.toast.warning('No payment reference available yet.');
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(tenant.payment_reference);
+      this.toast.success(`Copied payment reference for ${tenant.name}.`);
+    } catch {
+      this.toast.danger('Unable to copy reference from this browser.');
+    }
   }
 
   async deleteTenant(tenant: TenantRecord): Promise<void> {

@@ -28,7 +28,8 @@ class TenancyService
      *     rent_amount: float|string,
      *     rent_due_day: int,
      *     start_date: string,
-     *     end_date: string
+     *     end_date?: string|null,
+     *     duration_months?: int|null
      * }  $data
      */
     public function create(User $user, array $data): Tenancy
@@ -37,13 +38,7 @@ class TenancyService
         $tenant = $this->ownedTenant($user, (int) $data['tenant_id']);
 
         $start = Carbon::parse($data['start_date'])->startOfDay();
-        $end = Carbon::parse($data['end_date'])->startOfDay();
-
-        if ($end->lt($start)) {
-            throw ValidationException::withMessages([
-                'end_date' => ['End date must be on or after the start date.'],
-            ]);
-        }
+        $end = $this->resolveEndDate($start, $data);
 
         $this->assertNoActiveConflicts($property->id, $tenant->id, $start, $end);
 
@@ -85,21 +80,7 @@ class TenancyService
             ? Carbon::parse($data['start_date'])->startOfDay()
             : $tenancy->end_date->copy()->addDay()->startOfDay();
 
-        if (! empty($data['end_date'])) {
-            $end = Carbon::parse($data['end_date'])->startOfDay();
-        } elseif (! empty($data['duration_months'])) {
-            $end = $start->copy()->addMonths((int) $data['duration_months'])->subDay();
-        } else {
-            throw ValidationException::withMessages([
-                'duration_months' => ['Provide duration_months or end_date for the renewal.'],
-            ]);
-        }
-
-        if ($end->lt($start)) {
-            throw ValidationException::withMessages([
-                'end_date' => ['Renewal end date must be on or after the start date.'],
-            ]);
-        }
+        $end = $this->resolveEndDate($start, $data);
 
         if ($tenancy->isActive()) {
             $tenancy->status = Tenancy::STATUS_COMPLETED;
@@ -143,6 +124,66 @@ class TenancyService
         return $tenancy->fresh();
     }
 
+    /**
+     * @param  array{
+     *     tenant_id?: int,
+     *     rent_amount?: float|string,
+     *     rent_due_day?: int,
+     *     start_date?: string,
+     *     end_date?: string|null,
+     *     duration_months?: int|null
+     * }  $data
+     */
+    public function update(User $user, Tenancy $tenancy, array $data): Tenancy
+    {
+        $this->assertOwnedTenancy($user, $tenancy);
+
+        if (! $tenancy->isActive()) {
+            throw ValidationException::withMessages([
+                'tenancy' => ['Only active tenancies can be edited.'],
+            ]);
+        }
+
+        $tenantId = isset($data['tenant_id']) ? (int) $data['tenant_id'] : $tenancy->tenant_id;
+        $this->ownedTenant($user, $tenantId);
+
+        $start = isset($data['start_date'])
+            ? Carbon::parse($data['start_date'])->startOfDay()
+            : $tenancy->start_date->copy()->startOfDay();
+
+        $hasTerm = ! empty($data['end_date']) || ! empty($data['duration_months']);
+        $end = $hasTerm
+            ? $this->resolveEndDate($start, $data)
+            : $tenancy->end_date->copy()->startOfDay();
+
+        if ($end->lt($start)) {
+            throw ValidationException::withMessages([
+                'end_date' => ['End date must be on or after the start date. Choose a term when changing the start date.'],
+            ]);
+        }
+
+        $this->assertNoActiveConflicts(
+            $tenancy->property_id,
+            $tenantId,
+            $start,
+            $end,
+            $tenancy->id,
+        );
+
+        $tenancy->fill([
+            'tenant_id' => $tenantId,
+            'rent_amount' => $data['rent_amount'] ?? $tenancy->rent_amount,
+            'rent_due_day' => $data['rent_due_day'] ?? $tenancy->rent_due_day,
+            'start_date' => $start->toDateString(),
+            'end_date' => $end->toDateString(),
+        ]);
+        $tenancy->save();
+
+        $this->rentCharges->syncSchedule($tenancy);
+
+        return $tenancy->fresh();
+    }
+
     public function ownedProperty(User $user, int $propertyId): Property
     {
         $property = Property::query()
@@ -182,6 +223,30 @@ class TenancyService
         if (! $tenancy->property || $tenancy->property->user_id !== $user->id) {
             abort(404);
         }
+    }
+
+    /**
+     * @param  array{end_date?: string|null, duration_months?: int|null}  $data
+     */
+    private function resolveEndDate(Carbon $start, array $data): Carbon
+    {
+        if (! empty($data['end_date'])) {
+            $end = Carbon::parse($data['end_date'])->startOfDay();
+        } elseif (! empty($data['duration_months'])) {
+            $end = $start->copy()->addMonths((int) $data['duration_months'])->subDay();
+        } else {
+            throw ValidationException::withMessages([
+                'duration_months' => ['Choose a term length or provide an end date.'],
+            ]);
+        }
+
+        if ($end->lt($start)) {
+            throw ValidationException::withMessages([
+                'end_date' => ['End date must be on or after the start date.'],
+            ]);
+        }
+
+        return $end;
     }
 
     private function assertNoActiveConflicts(

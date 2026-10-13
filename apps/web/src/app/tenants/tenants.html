@@ -45,6 +45,7 @@
         <tr>
           <th scope="col">Tenant</th>
           <th scope="col">Contact</th>
+          <th scope="col">Payment ref</th>
           <th scope="col">Property</th>
           <th scope="col">Agreement</th>
           <th scope="col" class="col-actions">Actions</th>
@@ -57,9 +58,24 @@
               <p class="cell-title">{{ tenant.name }}</p>
             </td>
             <td>
-              <p class="cell-meta">{{ tenant.email || 'No email' }}</p>
+              <p class="cell-meta">{{ tenant.email }}</p>
               @if (tenant.phone) {
                 <p class="cell-meta">{{ tenant.phone }}</p>
+              }
+            </td>
+            <td>
+              @if (tenant.payment_reference) {
+                <button
+                  type="button"
+                  class="ref-chip font-data"
+                  [attr.aria-label]="'Copy payment reference ' + tenant.payment_reference"
+                  data-tooltip="Copy payment reference"
+                  (click)="copyPaymentReference(tenant)"
+                >
+                  {{ tenant.payment_reference }}
+                </button>
+              } @else {
+                —
               }
             </td>
             <td>
@@ -88,6 +104,17 @@
                 >
                   <app-icon name="pencil" [size]="16" />
                 </button>
+                @if (tenant.active_tenancy && tenant.request_url) {
+                  <button
+                    type="button"
+                    class="icon-btn tone-link"
+                    aria-label="Copy maintenance report link"
+                    data-tooltip="Copy report link"
+                    (click)="copyReportLink(tenant)"
+                  >
+                    <app-icon name="wrench" [size]="16" />
+                  </button>
+                }
                 @if (!tenant.active_tenancy) {
                   <a
                     class="icon-btn tone-link"
@@ -150,13 +177,35 @@
             id="tenant-email"
             type="email"
             formControlName="email"
-            placeholder="optional@email.com"
+            placeholder="tenant@email.com"
+            required
           />
         </div>
         <div class="field">
           <label for="tenant-phone">Phone</label>
           <input id="tenant-phone" type="tel" formControlName="phone" placeholder="Optional" />
         </div>
+        @if (panel() === 'edit' && selected()?.payment_reference) {
+          <div class="field">
+            <div class="field-label-row">
+              <label for="tenant-payment-ref">Payment reference</label>
+              <button
+                type="button"
+                class="info-tip"
+                data-tooltip="Tenants should use this reference when paying rent."
+                aria-label="Tenants should use this reference when paying rent."
+              >
+                <app-icon name="info" [size]="14" />
+              </button>
+            </div>
+            <input
+              id="tenant-payment-ref"
+              type="text"
+              [value]="selected()!.payment_reference"
+              readonly
+            />
+          </div>
+        }
         <div class="form-actions">
           <button class="btn btn-primary" type="submit" [disabled]="form.invalid || saving()">
             {{ saving() ? 'Saving…' : 'Save tenant' }}

@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, HostListener, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AuthService } from '../core/auth.service';
@@ -9,6 +9,7 @@ import { ConfirmService } from '../shared/confirm.service';
 import { CurrencyPicker } from '../shared/currency-picker';
 import { Icon } from '../shared/icons';
 import { ToastHost } from '../shared/toast-host';
+import { ToastService } from '../shared/toast.service';
 
 interface NavItem {
   path: string;
@@ -33,10 +34,12 @@ interface NavItem {
 export class AppShell implements OnInit, OnDestroy {
   private readonly document = inject(DOCUMENT);
   private readonly confirm = inject(ConfirmService);
+  private readonly toast = inject(ToastService);
   protected readonly auth = inject(AuthService);
   protected readonly currency = inject(CurrencyService);
 
   protected readonly menuOpen = signal(false);
+  protected readonly showUpgrade = computed(() => (this.auth.user()?.plan ?? 'free') !== 'pro');
 
   protected readonly nav: NavItem[] = [
     { path: '/app', label: 'Dashboard', icon: 'layout-dashboard' },
@@ -44,7 +47,7 @@ export class AppShell implements OnInit, OnDestroy {
     { path: '/app/tenants', label: 'Tenants', icon: 'users' },
     { path: '/app/rent', label: 'Rent', icon: 'hand-coins' },
     { path: '/app/maintenance', label: 'Maintenance', icon: 'wrench' },
-    { path: '/app/settings', label: 'Settings', icon: 'settings' },
+    { path: '/app/account', label: 'Account', icon: 'settings' },
   ];
 
   ngOnInit(): void {
@@ -79,6 +82,10 @@ export class AppShell implements OnInit, OnDestroy {
 
   protected onCurrencyChange(code: string): void {
     this.currency.setDisplayCurrency(code);
+  }
+
+  protected upgradeSoon(): void {
+    this.toast.info('Pro upgrades are coming soon. We’ll notify you when billing opens.');
   }
 
   protected logout(): void {

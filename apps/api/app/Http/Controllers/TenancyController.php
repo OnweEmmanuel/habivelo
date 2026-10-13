@@ -48,7 +48,8 @@ class TenancyController extends Controller
             'rent_amount' => ['required', 'numeric', 'min:0'],
             'rent_due_day' => ['required', 'integer', 'min:1', 'max:28'],
             'start_date' => ['required', 'date'],
-            'end_date' => ['required', 'date', 'after_or_equal:start_date'],
+            'duration_months' => ['nullable', 'integer', 'in:1,6,12', 'required_without:end_date'],
+            'end_date' => ['nullable', 'date', 'after_or_equal:start_date', 'required_without:duration_months'],
         ]);
 
         $tenancy = $this->tenancies->create($user, $validated);
@@ -57,10 +58,27 @@ class TenancyController extends Controller
         return response()->json(['tenancy' => $this->serialize($tenancy)], 201);
     }
 
+    public function update(Request $request, Tenancy $tenancy): JsonResponse
+    {
+        $validated = $request->validate([
+            'tenant_id' => ['sometimes', 'integer'],
+            'rent_amount' => ['sometimes', 'numeric', 'min:0'],
+            'rent_due_day' => ['sometimes', 'integer', 'min:1', 'max:28'],
+            'start_date' => ['sometimes', 'date'],
+            'duration_months' => ['nullable', 'integer', 'in:1,6,12'],
+            'end_date' => ['nullable', 'date'],
+        ]);
+
+        $updated = $this->tenancies->update($request->user(), $tenancy, $validated);
+        $updated->load(['property:id,name,address', 'tenant:id,name,email']);
+
+        return response()->json(['tenancy' => $this->serialize($updated)]);
+    }
+
     public function renew(Request $request, Tenancy $tenancy): JsonResponse
     {
         $validated = $request->validate([
-            'duration_months' => ['nullable', 'integer', 'min:1', 'max:120', 'required_without:end_date'],
+            'duration_months' => ['nullable', 'integer', 'in:1,6,12', 'required_without:end_date'],
             'end_date' => ['nullable', 'date', 'required_without:duration_months'],
             'start_date' => ['nullable', 'date'],
             'rent_amount' => ['nullable', 'numeric', 'min:0'],

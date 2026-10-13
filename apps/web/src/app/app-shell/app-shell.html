@@ -26,10 +26,16 @@
 
     <div class="sidebar-foot">
       @if (auth.user(); as user) {
-        <div class="user-block">
+        <a
+          routerLink="/app/account"
+          routerLinkActive="active"
+          class="user-block"
+          (click)="closeMenu()"
+          aria-label="Open account settings"
+        >
           <p class="user-name">{{ user.name }}</p>
           <p class="user-email">{{ user.email }}</p>
-        </div>
+        </a>
       }
       <button type="button" class="logout" (click)="logout()">
         <app-icon name="logout" />
@@ -49,6 +55,11 @@
       </button>
 
       <div class="topbar-end">
+        @if (showUpgrade()) {
+          <button type="button" class="upgrade-btn" (click)="upgradeSoon()">
+            Upgrade to Pro
+          </button>
+        }
         <app-currency-picker
           [currencies]="currency.currencies()"
           [value]="currency.displayCurrency()"

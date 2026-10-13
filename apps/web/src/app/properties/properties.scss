@@ -1,1 +1,68 @@
 @use '../shared/workspace-page';
+
+.field-span {
+  grid-column: 1 / -1;
+}
+
+.field-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.term-options {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.35rem;
+}
+
+.term-option {
+  display: grid;
+  gap: 0.15rem;
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.8rem;
+  background: #fffdf8;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--color-sky-strong) 45%, var(--color-border));
+    background: color-mix(in srgb, var(--color-sky) 35%, white);
+  }
+
+  &.is-selected {
+    border-color: color-mix(in srgb, var(--color-primary) 55%, var(--color-border));
+    background: color-mix(in srgb, var(--color-sky) 55%, white);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky) 65%, transparent);
+  }
+}
+
+.term-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-ocean);
+}
+
+.term-hint {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.term-preview {
+  margin: 0.55rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+}
+
+@media (min-width: 640px) {
+  .term-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
