@@ -22,7 +22,7 @@
           want clarity without the clutter.
         </p>
         <div class="hero-actions">
-          <a class="btn-primary" href="#cta" (click)="scrollTo('cta', $event)">Create your free account</a>
+          <a class="btn-primary" routerLink="/signup">Create your free account</a>
           <a class="btn-secondary" href="#product" (click)="scrollTo('product', $event)">See the product</a>
         </div>
         <ul class="hero-facts">
@@ -196,10 +196,8 @@
           Habivelo is being prepared for independent landlords who want a clearer daily rhythm. Join
           the wait—accounts open soon.
         </p>
-        <a class="btn-primary on-dark" href="#cta" (click)="scrollTo('cta', $event)">
-          Create your free account
-        </a>
-        <p class="cta-note">No credit card required · Coming soon</p>
+        <a class="btn-primary on-dark" routerLink="/signup">Create your free account</a>
+        <p class="cta-note">No credit card required</p>
       </div>
     </section>
   </main>

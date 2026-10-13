@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
+import { RouterLink } from '@angular/router';
 
 import { DashboardPreview } from './dashboard-preview';
 import { EarthScene } from './earth-scene';
@@ -9,7 +10,7 @@ import { RevealDirective } from './reveal.directive';
 
 @Component({
   selector: 'app-landing',
-  imports: [LandingHeader, EarthScene, DashboardPreview, RevealDirective],
+  imports: [LandingHeader, EarthScene, DashboardPreview, RevealDirective, RouterLink],
   templateUrl: './landing.html',
   styleUrl: './landing.scss',
 })

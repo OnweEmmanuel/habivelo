@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
 
 import { Landing } from './landing';
 
@@ -24,6 +25,7 @@ describe('Landing', () => {
 
     await TestBed.configureTestingModule({
       imports: [Landing],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Landing);
@@ -48,5 +50,19 @@ describe('Landing', () => {
   it('uses a single page heading', () => {
     const headings = fixture.debugElement.queryAll(By.css('h1'));
     expect(headings.length).toBe(1);
+  });
+
+  it('routes auth CTAs to login and signup', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    const loginLinks = [...root.querySelectorAll('a[href="/login"]')];
+    const signupLinks = [...root.querySelectorAll('a[href="/signup"]')];
+
+    expect(loginLinks.length).toBeGreaterThan(0);
+    expect(signupLinks.length).toBeGreaterThan(0);
+    expect(loginLinks.some((link) => link.textContent?.includes('Sign in'))).toBe(true);
+    expect(
+      signupLinks.some((link) => link.textContent?.includes('Create your free account')),
+    ).toBe(true);
+    expect(signupLinks.some((link) => link.textContent?.includes('Start free'))).toBe(true);
   });
 });

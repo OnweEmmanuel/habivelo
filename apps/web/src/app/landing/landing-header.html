@@ -30,8 +30,8 @@
     </nav>
 
     <div class="desktop-actions">
-      <a class="btn-ghost" href="#cta" (click)="scrollTo('cta', $event)">Sign in</a>
-      <a class="btn-primary" href="#cta" (click)="scrollTo('cta', $event)">Start free</a>
+      <a class="btn-ghost" routerLink="/login">Sign in</a>
+      <a class="btn-primary" routerLink="/signup">Start free</a>
     </div>
 
     <button
@@ -55,8 +55,8 @@
         <a href="#how" (click)="scrollTo('how', $event)">How it works</a>
       </nav>
       <div class="mobile-actions">
-        <a class="btn-ghost" href="#cta" (click)="scrollTo('cta', $event)">Sign in</a>
-        <a class="btn-primary" href="#cta" (click)="scrollTo('cta', $event)">Start free</a>
+        <a class="btn-ghost" routerLink="/login" (click)="closeMenu()">Sign in</a>
+        <a class="btn-primary" routerLink="/signup" (click)="closeMenu()">Start free</a>
       </div>
     </div>
   }
