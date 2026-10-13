@@ -32,13 +32,6 @@
   }
 }
 
-@if (error(); as message) {
-  <p class="status error" role="alert">{{ message }}</p>
-}
-@if (status(); as message) {
-  <p class="status ok" role="status">{{ message }}</p>
-}
-
 @if (loading()) {
   <p class="card-meta">Loading properties…</p>
 } @else if (properties().length === 0) {
@@ -59,7 +52,6 @@
         <tr>
           <th scope="col">Property</th>
           <th scope="col">Address</th>
-          <th scope="col">Active tenants</th>
           <th scope="col">Agreements</th>
           <th scope="col" class="col-actions">Actions</th>
         </tr>
@@ -68,169 +60,366 @@
         @for (property of properties(); track property.id) {
           <tr>
             <td>
-              <p class="cell-title">{{ property.name }}</p>
+              <button
+                type="button"
+                class="cell-title row-link"
+                (click)="openAgreements(property)"
+              >
+                {{ property.name }}
+              </button>
             </td>
-            <td>{{ property.address || '—' }}</td>
-            <td>{{ tenantNames(property) }}</td>
             <td>
-              <span class="chip" [class.active]="property.active_tenancies_count > 0">
+              <p class="cell-meta cell-truncate" [attr.title]="property.address || null">
+                {{ truncateAddress(property.address) }}
+              </p>
+            </td>
+            <td>
+              <button
+                type="button"
+                class="chip chip-button"
+                [class.active]="property.active_tenancies_count > 0"
+                (click)="openAgreements(property)"
+              >
                 {{ property.active_tenancies_count }} active
-              </span>
+              </button>
             </td>
             <td class="col-actions">
               <div class="row-actions">
-                <button type="button" class="btn btn-secondary btn-sm" (click)="openEdit(property)">
-                  Edit
+                <button
+                  type="button"
+                  class="icon-btn tone-edit"
+                  aria-label="View agreements"
+                  data-tooltip="View agreements"
+                  (click)="openAgreements(property)"
+                >
+                  <app-icon name="list" [size]="16" />
                 </button>
                 <button
                   type="button"
-                  class="btn btn-secondary btn-sm"
+                  class="icon-btn tone-edit"
+                  aria-label="Edit property"
+                  data-tooltip="Edit property"
+                  (click)="openEdit(property)"
+                >
+                  <app-icon name="pencil" [size]="16" />
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn tone-link"
+                  aria-label="Add tenancy"
+                  data-tooltip="Add tenancy"
                   [disabled]="!canStartTenancy()"
                   (click)="openTenancy(property)"
                 >
-                  Add tenancy
+                  <app-icon name="plus" [size]="16" />
                 </button>
                 <button
                   type="button"
-                  class="btn btn-danger btn-sm"
+                  class="icon-btn tone-danger"
+                  aria-label="Delete property"
+                  data-tooltip="Delete property"
                   (click)="deleteProperty(property)"
                 >
-                  Delete
+                  <app-icon name="trash" [size]="16" />
                 </button>
               </div>
             </td>
           </tr>
-          @for (tenancy of property.active_tenancies; track tenancy.id) {
-            <tr class="sub-row">
-              <td colspan="2">
-                <p class="cell-meta">
-                  Agreement · {{ tenancy.tenant?.name || 'Tenant' }}
-                </p>
-              </td>
-              <td>
-                <p class="cell-meta font-data">{{ money(tenancy.rent_amount) }}/mo</p>
-              </td>
-              <td>
-                <p class="cell-meta">{{ tenancy.start_date }} → {{ tenancy.end_date }}</p>
-              </td>
-              <td class="col-actions">
-                <div class="row-actions">
-                  <button
-                    type="button"
-                    class="btn btn-secondary btn-sm"
-                    (click)="openRenew(property, tenancy)"
-                  >
-                    Renew
-                  </button>
-                  <button type="button" class="btn btn-secondary btn-sm" (click)="endTenancy(tenancy)">
-                    End
-                  </button>
-                </div>
-              </td>
-            </tr>
-          }
         }
       </tbody>
     </table>
   </div>
 }
 
-@if (panel() === 'create' || panel() === 'edit') {
-  <section class="panel drawer">
-    <h2 class="font-display">{{ panel() === 'edit' ? 'Edit property' : 'New property' }}</h2>
-    <form class="form-grid" [formGroup]="propertyForm" (ngSubmit)="saveProperty()" novalidate>
-      <div class="field">
-        <label for="property-name">Name</label>
-        <input id="property-name" type="text" formControlName="name" placeholder="Flat 4B" />
-      </div>
-      <div class="field">
-        <label for="property-address">Address</label>
-        <textarea
-          id="property-address"
-          formControlName="address"
-          placeholder="Optional street address"
-        ></textarea>
-      </div>
-      <div class="form-actions">
-        <button class="btn btn-primary" type="submit" [disabled]="propertyForm.invalid || saving()">
-          {{ saving() ? 'Saving…' : 'Save property' }}
+@if (panel() === 'agreements' && selected(); as property) {
+  <div class="modal-root" role="presentation">
+    <button type="button" class="modal-backdrop" aria-label="Close dialog" (click)="closePanel()"></button>
+    <div
+      class="modal-dialog xl"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="agreements-modal-title"
+    >
+      <div class="modal-head">
+        <div>
+          <h2 id="agreements-modal-title" class="font-display">Agreements · {{ property.name }}</h2>
+          @if (property.address) {
+            <p class="modal-lead" style="margin: 0.35rem 0 0">{{ property.address }}</p>
+          }
+        </div>
+        <button
+          type="button"
+          class="icon-btn tone-edit"
+          aria-label="Close"
+          data-tooltip="Close"
+          (click)="closePanel()"
+        >
+          <app-icon name="close" [size]="16" />
         </button>
-        <button class="btn btn-secondary" type="button" (click)="closePanel()">Cancel</button>
       </div>
-    </form>
-  </section>
+
+      <div class="modal-body-scroll">
+        @if (agreementsLoading()) {
+          <p class="card-meta">Loading agreements…</p>
+        } @else if ((agreementsProperty()?.tenancies ?? []).length === 0) {
+          <p class="modal-lead">No agreements yet for this property.</p>
+          <div class="form-actions">
+            <button
+              type="button"
+              class="btn btn-primary"
+              [disabled]="!canStartTenancy()"
+              (click)="openTenancy(property)"
+            >
+              Add tenancy
+            </button>
+            <button type="button" class="btn btn-secondary" (click)="closePanel()">Close</button>
+          </div>
+        } @else {
+          <div class="modal-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Tenant</th>
+                  <th scope="col">Contact</th>
+                  <th scope="col">Rent</th>
+                  <th scope="col">Due day</th>
+                  <th scope="col">Period</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" class="col-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (tenancy of agreementsProperty()?.tenancies ?? []; track tenancy.id) {
+                  <tr>
+                    <td>
+                      <p class="cell-title">{{ tenancy.tenant?.name || 'Tenant' }}</p>
+                    </td>
+                    <td>
+                      <p class="cell-meta">{{ tenancy.tenant?.email || 'No email' }}</p>
+                      @if (tenancy.tenant?.phone) {
+                        <p class="cell-meta">{{ tenancy.tenant?.phone }}</p>
+                      }
+                    </td>
+                    <td>
+                      <p class="cell-meta font-data">{{ money(tenancy.rent_amount) }}/mo</p>
+                    </td>
+                    <td>
+                      <p class="cell-meta">{{ dueLabel(tenancy.rent_due_day) }}</p>
+                    </td>
+                    <td>
+                      <p class="cell-meta">{{ tenancy.start_date }} → {{ tenancy.end_date }}</p>
+                    </td>
+                    <td>
+                      <span class="chip" [class.active]="tenancy.status === 'active'">
+                        {{ statusLabel(tenancy.status) }}
+                      </span>
+                    </td>
+                    <td class="col-actions">
+                      <div class="row-actions">
+                        @if (canRenew(tenancy)) {
+                          <button
+                            type="button"
+                            class="icon-btn tone-success"
+                            aria-label="Renew agreement"
+                            data-tooltip="Renew agreement"
+                            (click)="openRenew(property, tenancy)"
+                          >
+                            <app-icon name="refresh" [size]="16" />
+                          </button>
+                        }
+                        @if (tenancy.status === 'active') {
+                          <button
+                            type="button"
+                            class="icon-btn tone-warning"
+                            aria-label="End tenancy"
+                            data-tooltip="End tenancy"
+                            (click)="endTenancy(tenancy)"
+                          >
+                            <app-icon name="stop" [size]="16" />
+                          </button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="form-actions" style="margin-top: 0.85rem">
+            <button
+              type="button"
+              class="btn btn-primary"
+              [disabled]="!canStartTenancy()"
+              (click)="openTenancy(property)"
+            >
+              Add tenancy
+            </button>
+            <button type="button" class="btn btn-secondary" (click)="closePanel()">Close</button>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
 }
 
-@if (panel() === 'tenancy' && selected(); as property) {
-  <section class="panel drawer">
-    <h2 class="font-display">Add tenancy · {{ property.name }}</h2>
-    @if (availableTenants().length === 0) {
-      <p class="card-meta">
-        All tenants already have an active agreement, or you need to
-        <a routerLink="/app/tenants">add a tenant</a> first.
-      </p>
-    } @else {
-      <form class="form-grid two" [formGroup]="tenancyForm" (ngSubmit)="saveTenancy()" novalidate>
+@if (panel() === 'create' || panel() === 'edit') {
+  <div class="modal-root" role="presentation">
+    <button type="button" class="modal-backdrop" aria-label="Close dialog" (click)="closePanel()"></button>
+    <div
+      class="modal-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="property-modal-title"
+    >
+      <div class="modal-head">
+        <h2 id="property-modal-title" class="font-display">
+          {{ panel() === 'edit' ? 'Edit property' : 'New property' }}
+        </h2>
+        <button
+          type="button"
+          class="icon-btn tone-edit"
+          aria-label="Close"
+          data-tooltip="Close"
+          (click)="closePanel()"
+        >
+          <app-icon name="close" [size]="16" />
+        </button>
+      </div>
+      <form class="form-grid" [formGroup]="propertyForm" (ngSubmit)="saveProperty()" novalidate>
         <div class="field">
-          <label for="tenancy-tenant">Tenant</label>
-          <select id="tenancy-tenant" formControlName="tenant_id">
-            <option value="" disabled>Select tenant</option>
-            @for (tenant of availableTenants(); track tenant.id) {
-              <option [value]="tenant.id">{{ tenant.name }}</option>
-            }
-          </select>
+          <label for="property-name">Name</label>
+          <input id="property-name" type="text" formControlName="name" placeholder="Flat 4B" />
         </div>
         <div class="field">
-          <label for="tenancy-rent">Monthly rent (NGN)</label>
-          <input id="tenancy-rent" type="number" min="0" step="1000" formControlName="rent_amount" />
-        </div>
-        <div class="field">
-          <label for="tenancy-due">Rent due day</label>
-          <input id="tenancy-due" type="number" min="1" max="28" formControlName="rent_due_day" />
-        </div>
-        <div class="field">
-          <label for="tenancy-start">Start date</label>
-          <input id="tenancy-start" type="date" formControlName="start_date" />
-        </div>
-        <div class="field">
-          <label for="tenancy-end">End date</label>
-          <input id="tenancy-end" type="date" formControlName="end_date" />
+          <label for="property-address">Address</label>
+          <textarea
+            id="property-address"
+            formControlName="address"
+            placeholder="Optional street address"
+          ></textarea>
         </div>
         <div class="form-actions">
-          <button class="btn btn-primary" type="submit" [disabled]="tenancyForm.invalid || saving()">
-            {{ saving() ? 'Saving…' : 'Start agreement' }}
+          <button class="btn btn-primary" type="submit" [disabled]="propertyForm.invalid || saving()">
+            {{ saving() ? 'Saving…' : 'Save property' }}
           </button>
           <button class="btn btn-secondary" type="button" (click)="closePanel()">Cancel</button>
         </div>
       </form>
-    }
-  </section>
+    </div>
+  </div>
+}
+
+@if (panel() === 'tenancy' && selected(); as property) {
+  <div class="modal-root" role="presentation">
+    <button type="button" class="modal-backdrop" aria-label="Close dialog" (click)="closePanel()"></button>
+    <div
+      class="modal-dialog wide"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tenancy-modal-title"
+    >
+      <div class="modal-head">
+        <h2 id="tenancy-modal-title" class="font-display">Add tenancy · {{ property.name }}</h2>
+        <button
+          type="button"
+          class="icon-btn tone-edit"
+          aria-label="Close"
+          data-tooltip="Close"
+          (click)="closePanel()"
+        >
+          <app-icon name="close" [size]="16" />
+        </button>
+      </div>
+      @if (availableTenants().length === 0) {
+        <p class="modal-lead">
+          All tenants already have an active agreement, or you need to
+          <a routerLink="/app/tenants">add a tenant</a> first.
+        </p>
+        <div class="form-actions">
+          <button class="btn btn-secondary" type="button" (click)="closePanel()">Close</button>
+        </div>
+      } @else {
+        <form class="form-grid two" [formGroup]="tenancyForm" (ngSubmit)="saveTenancy()" novalidate>
+          <div class="field">
+            <label for="tenancy-tenant">Tenant</label>
+            <select id="tenancy-tenant" formControlName="tenant_id">
+              <option value="" disabled>Select tenant</option>
+              @for (tenant of availableTenants(); track tenant.id) {
+                <option [value]="tenant.id">{{ tenant.name }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="tenancy-rent">Monthly rent (NGN)</label>
+            <input id="tenancy-rent" type="number" min="0" step="1000" formControlName="rent_amount" />
+          </div>
+          <div class="field">
+            <label for="tenancy-due">Rent due day</label>
+            <input id="tenancy-due" type="number" min="1" max="28" formControlName="rent_due_day" />
+          </div>
+          <div class="field">
+            <label for="tenancy-start">Start date</label>
+            <input id="tenancy-start" type="date" formControlName="start_date" />
+          </div>
+          <div class="field">
+            <label for="tenancy-end">End date</label>
+            <input id="tenancy-end" type="date" formControlName="end_date" />
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit" [disabled]="tenancyForm.invalid || saving()">
+              {{ saving() ? 'Saving…' : 'Start agreement' }}
+            </button>
+            <button class="btn btn-secondary" type="button" (click)="closePanel()">Cancel</button>
+          </div>
+        </form>
+      }
+    </div>
+  </div>
 }
 
 @if (panel() === 'renew' && selected(); as property) {
-  <section class="panel drawer">
-    <h2 class="font-display">
-      Renew · {{ selectedTenancy()?.tenant?.name || 'Agreement' }} · {{ property.name }}
-    </h2>
-    <p class="card-meta">
-      Creates a new agreement starting the day after the current one ends. The previous tenancy is marked
-      completed.
-    </p>
-    <form class="form-grid two" [formGroup]="renewForm" (ngSubmit)="saveRenew()" novalidate>
-      <div class="field">
-        <label for="renew-months">Duration (months)</label>
-        <input id="renew-months" type="number" min="1" max="120" formControlName="duration_months" />
-      </div>
-      <div class="field">
-        <label for="renew-rent">New monthly rent (NGN, optional)</label>
-        <input id="renew-rent" type="number" min="0" step="1000" formControlName="rent_amount" />
-      </div>
-      <div class="form-actions">
-        <button class="btn btn-primary" type="submit" [disabled]="renewForm.invalid || saving()">
-          {{ saving() ? 'Saving…' : 'Renew agreement' }}
+  <div class="modal-root" role="presentation">
+    <button type="button" class="modal-backdrop" aria-label="Close dialog" (click)="closePanel()"></button>
+    <div
+      class="modal-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="renew-modal-title"
+    >
+      <div class="modal-head">
+        <h2 id="renew-modal-title" class="font-display">
+          Renew · {{ selectedTenancy()?.tenant?.name || 'Agreement' }} · {{ property.name }}
+        </h2>
+        <button
+          type="button"
+          class="icon-btn tone-edit"
+          aria-label="Close"
+          data-tooltip="Close"
+          (click)="closePanel()"
+        >
+          <app-icon name="close" [size]="16" />
         </button>
-        <button class="btn btn-secondary" type="button" (click)="closePanel()">Cancel</button>
       </div>
-    </form>
-  </section>
+      <p class="modal-lead">
+        Creates a new agreement starting the day after the current one ends. The previous tenancy is
+        marked completed.
+      </p>
+      <form class="form-grid two" [formGroup]="renewForm" (ngSubmit)="saveRenew()" novalidate>
+        <div class="field">
+          <label for="renew-months">Duration (months)</label>
+          <input id="renew-months" type="number" min="1" max="120" formControlName="duration_months" />
+        </div>
+        <div class="field">
+          <label for="renew-rent">New monthly rent (NGN, optional)</label>
+          <input id="renew-rent" type="number" min="0" step="1000" formControlName="rent_amount" />
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit" [disabled]="renewForm.invalid || saving()">
+            {{ saving() ? 'Saving…' : 'Renew agreement' }}
+          </button>
+          <button class="btn btn-secondary" type="button" (click)="closePanel()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
 }

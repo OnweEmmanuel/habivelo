@@ -25,13 +25,6 @@
   }
 }
 
-@if (error(); as message) {
-  <p class="status error" role="alert">{{ message }}</p>
-}
-@if (status(); as message) {
-  <p class="status ok" role="status">{{ message }}</p>
-}
-
 @if (loading()) {
   <p class="card-meta">Loading tenants…</p>
 } @else if (tenants().length === 0) {
@@ -86,14 +79,33 @@
             </td>
             <td class="col-actions">
               <div class="row-actions">
-                <button type="button" class="btn btn-secondary btn-sm" (click)="openEdit(tenant)">
-                  Edit
+                <button
+                  type="button"
+                  class="icon-btn tone-edit"
+                  aria-label="Edit tenant"
+                  data-tooltip="Edit tenant"
+                  (click)="openEdit(tenant)"
+                >
+                  <app-icon name="pencil" [size]="16" />
                 </button>
                 @if (!tenant.active_tenancy) {
-                  <a class="btn btn-secondary btn-sm" routerLink="/app/properties">Link</a>
+                  <a
+                    class="icon-btn tone-link"
+                    routerLink="/app/properties"
+                    aria-label="Link to property"
+                    data-tooltip="Link to property"
+                  >
+                    <app-icon name="link" [size]="16" />
+                  </a>
                 }
-                <button type="button" class="btn btn-danger btn-sm" (click)="deleteTenant(tenant)">
-                  Delete
+                <button
+                  type="button"
+                  class="icon-btn tone-danger"
+                  aria-label="Delete tenant"
+                  data-tooltip="Delete tenant"
+                  (click)="deleteTenant(tenant)"
+                >
+                  <app-icon name="trash" [size]="16" />
                 </button>
               </div>
             </td>
@@ -105,32 +117,53 @@
 }
 
 @if (panel() !== 'closed') {
-  <section class="panel drawer">
-    <h2 class="font-display">{{ panel() === 'edit' ? 'Edit tenant' : 'New tenant' }}</h2>
-    <form class="form-grid two" [formGroup]="form" (ngSubmit)="save()" novalidate>
-      <div class="field">
-        <label for="tenant-name">Full name</label>
-        <input id="tenant-name" type="text" formControlName="name" placeholder="Ada Okafor" />
-      </div>
-      <div class="field">
-        <label for="tenant-email">Email</label>
-        <input
-          id="tenant-email"
-          type="email"
-          formControlName="email"
-          placeholder="optional@email.com"
-        />
-      </div>
-      <div class="field">
-        <label for="tenant-phone">Phone</label>
-        <input id="tenant-phone" type="tel" formControlName="phone" placeholder="Optional" />
-      </div>
-      <div class="form-actions">
-        <button class="btn btn-primary" type="submit" [disabled]="form.invalid || saving()">
-          {{ saving() ? 'Saving…' : 'Save tenant' }}
+  <div class="modal-root" role="presentation">
+    <button type="button" class="modal-backdrop" aria-label="Close dialog" (click)="closePanel()"></button>
+    <div
+      class="modal-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tenant-modal-title"
+    >
+      <div class="modal-head">
+        <h2 id="tenant-modal-title" class="font-display">
+          {{ panel() === 'edit' ? 'Edit tenant' : 'New tenant' }}
+        </h2>
+        <button
+          type="button"
+          class="icon-btn tone-edit"
+          aria-label="Close"
+          data-tooltip="Close"
+          (click)="closePanel()"
+        >
+          <app-icon name="close" [size]="16" />
         </button>
-        <button class="btn btn-secondary" type="button" (click)="closePanel()">Cancel</button>
       </div>
-    </form>
-  </section>
+      <form class="form-grid two" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <div class="field">
+          <label for="tenant-name">Full name</label>
+          <input id="tenant-name" type="text" formControlName="name" placeholder="Ada Okafor" />
+        </div>
+        <div class="field">
+          <label for="tenant-email">Email</label>
+          <input
+            id="tenant-email"
+            type="email"
+            formControlName="email"
+            placeholder="optional@email.com"
+          />
+        </div>
+        <div class="field">
+          <label for="tenant-phone">Phone</label>
+          <input id="tenant-phone" type="tel" formControlName="phone" placeholder="Optional" />
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit" [disabled]="form.invalid || saving()">
+            {{ saving() ? 'Saving…' : 'Save tenant' }}
+          </button>
+          <button class="btn btn-secondary" type="button" (click)="closePanel()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
 }

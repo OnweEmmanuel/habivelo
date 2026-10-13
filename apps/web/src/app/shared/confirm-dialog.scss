@@ -1,0 +1,13 @@
+@use './workspace-page';
+
+.confirm-root {
+  z-index: 100;
+}
+
+.confirm-dialog {
+  width: min(100%, 26rem);
+}
+
+.confirm-dialog .modal-lead {
+  margin: 0 0 1.1rem;
+}

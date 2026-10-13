@@ -4,8 +4,11 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AuthService } from '../core/auth.service';
 import { CurrencyService } from '../core/currency.service';
+import { ConfirmDialog } from '../shared/confirm-dialog';
+import { ConfirmService } from '../shared/confirm.service';
 import { CurrencyPicker } from '../shared/currency-picker';
 import { Icon } from '../shared/icons';
+import { ToastHost } from '../shared/toast-host';
 
 interface NavItem {
   path: string;
@@ -15,12 +18,21 @@ interface NavItem {
 
 @Component({
   selector: 'app-app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, CurrencyPicker],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    Icon,
+    CurrencyPicker,
+    ToastHost,
+    ConfirmDialog,
+  ],
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.scss',
 })
 export class AppShell implements OnInit, OnDestroy {
   private readonly document = inject(DOCUMENT);
+  private readonly confirm = inject(ConfirmService);
   protected readonly auth = inject(AuthService);
   protected readonly currency = inject(CurrencyService);
 
@@ -46,6 +58,9 @@ export class AppShell implements OnInit, OnDestroy {
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
+    if (this.confirm.isOpen()) {
+      return;
+    }
     this.closeMenu();
   }
 

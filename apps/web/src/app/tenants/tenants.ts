@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, HostListener, OnInit, effect, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
@@ -6,7 +7,9 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { CurrencyService } from '../core/currency.service';
 import { PlanLimitsInfo, PortfolioService, TenantRecord } from '../core/portfolio.service';
+import { ConfirmService } from '../shared/confirm.service';
 import { Icon } from '../shared/icons';
+import { ToastService } from '../shared/toast.service';
 
 type PanelMode = 'closed' | 'create' | 'edit';
 
@@ -21,6 +24,8 @@ export class Tenants implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly portfolio = inject(PortfolioService);
   private readonly auth = inject(AuthService);
+  private readonly toast = inject(ToastService);
+  private readonly confirm = inject(ConfirmService);
   protected readonly currency = inject(CurrencyService);
 
   readonly loading = signal(true);
@@ -28,8 +33,6 @@ export class Tenants implements OnInit {
   readonly limits = signal<PlanLimitsInfo | null>(null);
   readonly panel = signal<PanelMode>('closed');
   readonly selected = signal<TenantRecord | null>(null);
-  readonly status = signal<string | null>(null);
-  readonly error = signal<string | null>(null);
   readonly saving = signal(false);
 
   readonly form = this.fb.nonNullable.group({
@@ -38,6 +41,23 @@ export class Tenants implements OnInit {
     phone: [''],
   });
 
+  constructor() {
+    effect((onCleanup) => {
+      document.body.style.overflow = this.panel() === 'closed' ? '' : 'hidden';
+      onCleanup(() => document.body.style.removeProperty('overflow'));
+    });
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.confirm.isOpen()) {
+      return;
+    }
+    if (this.panel() !== 'closed') {
+      this.closePanel();
+    }
+  }
+
   ngOnInit(): void {
     this.title.setTitle('Tenants | Habivelo');
     this.reload();
@@ -45,7 +65,6 @@ export class Tenants implements OnInit {
 
   reload(): void {
     this.loading.set(true);
-    this.error.set(null);
     this.portfolio.listTenants().subscribe({
       next: (response) => {
         this.tenants.set(response.tenants);
@@ -53,7 +72,7 @@ export class Tenants implements OnInit {
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(this.auth.extractErrorMessage(err));
+        this.notifyError(err);
         this.loading.set(false);
       },
     });
@@ -63,8 +82,6 @@ export class Tenants implements OnInit {
     this.selected.set(null);
     this.form.reset({ name: '', email: '', phone: '' });
     this.panel.set('create');
-    this.status.set(null);
-    this.error.set(null);
   }
 
   openEdit(tenant: TenantRecord): void {
@@ -75,8 +92,6 @@ export class Tenants implements OnInit {
       phone: tenant.phone ?? '',
     });
     this.panel.set('edit');
-    this.status.set(null);
-    this.error.set(null);
   }
 
   closePanel(): void {
@@ -98,7 +113,6 @@ export class Tenants implements OnInit {
     };
 
     this.saving.set(true);
-    this.error.set(null);
     const selected = this.selected();
     const request$ = selected
       ? this.portfolio.updateTenant(selected.id, payload)
@@ -107,31 +121,47 @@ export class Tenants implements OnInit {
     request$.subscribe({
       next: () => {
         this.saving.set(false);
-        this.status.set(selected ? 'Tenant updated.' : 'Tenant added.');
+        this.toast.success(selected ? 'Tenant updated.' : 'Tenant added.');
         this.closePanel();
         this.reload();
       },
       error: (err) => {
         this.saving.set(false);
-        this.error.set(this.auth.extractErrorMessage(err));
+        this.notifyError(err);
       },
     });
   }
 
-  deleteTenant(tenant: TenantRecord): void {
-    if (!confirm(`Delete “${tenant.name}”?`)) {
+  async deleteTenant(tenant: TenantRecord): Promise<void> {
+    const ok = await this.confirm.open({
+      title: 'Delete tenant',
+      body: `Delete “${tenant.name}”? This cannot be undone.`,
+      confirmLabel: 'Delete tenant',
+      tone: 'danger',
+    });
+    if (!ok) {
       return;
     }
+
     this.portfolio.deleteTenant(tenant.id).subscribe({
       next: () => {
-        this.status.set('Tenant deleted.');
+        this.toast.success('Tenant deleted.');
         this.reload();
       },
-      error: (err) => this.error.set(this.auth.extractErrorMessage(err)),
+      error: (err) => this.notifyError(err),
     });
   }
 
   money(amountNgn: number): string {
     return this.currency.formatFromNgn(amountNgn);
+  }
+
+  private notifyError(error: unknown): void {
+    const message = this.auth.extractErrorMessage(error);
+    if (error instanceof HttpErrorResponse && (error.status === 422 || error.status === 403)) {
+      this.toast.warning(message);
+      return;
+    }
+    this.toast.danger(message);
   }
 }

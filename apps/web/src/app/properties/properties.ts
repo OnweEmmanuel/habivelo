@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, HostListener, OnInit, effect, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
@@ -10,11 +11,14 @@ import {
   PlanLimitsInfo,
   PortfolioService,
   PropertyRecord,
+  TenancyRecord,
   TenantRecord,
 } from '../core/portfolio.service';
+import { ConfirmService } from '../shared/confirm.service';
 import { Icon } from '../shared/icons';
+import { ToastService } from '../shared/toast.service';
 
-type PanelMode = 'closed' | 'create' | 'edit' | 'tenancy' | 'renew';
+type PanelMode = 'closed' | 'create' | 'edit' | 'tenancy' | 'renew' | 'agreements';
 
 @Component({
   selector: 'app-properties',
@@ -27,6 +31,8 @@ export class Properties implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly portfolio = inject(PortfolioService);
   private readonly auth = inject(AuthService);
+  private readonly toast = inject(ToastService);
+  private readonly confirm = inject(ConfirmService);
   protected readonly currency = inject(CurrencyService);
 
   readonly loading = signal(true);
@@ -36,8 +42,8 @@ export class Properties implements OnInit {
   readonly panel = signal<PanelMode>('closed');
   readonly selected = signal<PropertyRecord | null>(null);
   readonly selectedTenancy = signal<ActiveTenancySummary | null>(null);
-  readonly status = signal<string | null>(null);
-  readonly error = signal<string | null>(null);
+  readonly agreementsProperty = signal<PropertyRecord | null>(null);
+  readonly agreementsLoading = signal(false);
   readonly saving = signal(false);
 
   readonly propertyForm = this.fb.nonNullable.group({
@@ -58,6 +64,23 @@ export class Properties implements OnInit {
     rent_amount: [''],
   });
 
+  constructor() {
+    effect((onCleanup) => {
+      document.body.style.overflow = this.panel() === 'closed' ? '' : 'hidden';
+      onCleanup(() => document.body.style.removeProperty('overflow'));
+    });
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.confirm.isOpen()) {
+      return;
+    }
+    if (this.panel() !== 'closed') {
+      this.closePanel();
+    }
+  }
+
   ngOnInit(): void {
     this.title.setTitle('Properties | Habivelo');
     this.reload();
@@ -65,7 +88,6 @@ export class Properties implements OnInit {
 
   reload(): void {
     this.loading.set(true);
-    this.error.set(null);
     this.portfolio.listProperties().subscribe({
       next: (response) => {
         this.properties.set(response.properties);
@@ -73,7 +95,7 @@ export class Properties implements OnInit {
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(this.auth.extractErrorMessage(err));
+        this.notifyError(err);
         this.loading.set(false);
       },
     });
@@ -89,8 +111,6 @@ export class Properties implements OnInit {
     this.selectedTenancy.set(null);
     this.propertyForm.reset({ name: '', address: '' });
     this.panel.set('create');
-    this.status.set(null);
-    this.error.set(null);
   }
 
   openEdit(property: PropertyRecord): void {
@@ -101,8 +121,6 @@ export class Properties implements OnInit {
       address: property.address ?? '',
     });
     this.panel.set('edit');
-    this.status.set(null);
-    this.error.set(null);
   }
 
   openTenancy(property: PropertyRecord): void {
@@ -117,26 +135,60 @@ export class Properties implements OnInit {
       end_date: '',
     });
     this.panel.set('tenancy');
-    this.status.set(null);
-    this.error.set(null);
   }
 
-  openRenew(property: PropertyRecord, tenancy: ActiveTenancySummary): void {
+  openAgreements(property: PropertyRecord): void {
     this.selected.set(property);
-    this.selectedTenancy.set(tenancy);
+    this.selectedTenancy.set(null);
+    this.panel.set('agreements');
+    this.agreementsLoading.set(true);
+    this.agreementsProperty.set(null);
+
+    this.portfolio.getProperty(property.id).subscribe({
+      next: (detail) => {
+        this.agreementsProperty.set(detail);
+        this.selected.set(detail);
+        this.agreementsLoading.set(false);
+      },
+      error: (err) => {
+        this.agreementsLoading.set(false);
+        this.notifyError(err);
+        this.closePanel();
+      },
+    });
+  }
+
+  openRenew(property: PropertyRecord, tenancy: ActiveTenancySummary | TenancyRecord): void {
+    this.selected.set(property);
+    this.selectedTenancy.set({
+      id: tenancy.id,
+      rent_amount: tenancy.rent_amount,
+      rent_due_day: tenancy.rent_due_day,
+      start_date: tenancy.start_date,
+      end_date: tenancy.end_date,
+      status: tenancy.status,
+      tenant:
+        'tenant' in tenancy && tenancy.tenant
+          ? {
+              id: tenancy.tenant.id,
+              name: tenancy.tenant.name,
+              email: tenancy.tenant.email,
+            }
+          : null,
+    });
     this.renewForm.reset({
       duration_months: 12,
       rent_amount: String(tenancy.rent_amount ?? ''),
     });
     this.panel.set('renew');
-    this.status.set(null);
-    this.error.set(null);
   }
 
   closePanel(): void {
     this.panel.set('closed');
     this.selected.set(null);
     this.selectedTenancy.set(null);
+    this.agreementsProperty.set(null);
+    this.agreementsLoading.set(false);
   }
 
   saveProperty(): void {
@@ -148,7 +200,6 @@ export class Properties implements OnInit {
     const { name, address } = this.propertyForm.getRawValue();
     const payload = { name, address: address.trim() || null };
     this.saving.set(true);
-    this.error.set(null);
 
     const selected = this.selected();
     const request$ = selected
@@ -158,27 +209,34 @@ export class Properties implements OnInit {
     request$.subscribe({
       next: () => {
         this.saving.set(false);
-        this.status.set(selected ? 'Property updated.' : 'Property added.');
+        this.toast.success(selected ? 'Property updated.' : 'Property added.');
         this.closePanel();
         this.reload();
       },
       error: (err) => {
         this.saving.set(false);
-        this.error.set(this.auth.extractErrorMessage(err));
+        this.notifyError(err);
       },
     });
   }
 
-  deleteProperty(property: PropertyRecord): void {
-    if (!confirm(`Delete “${property.name}”?`)) {
+  async deleteProperty(property: PropertyRecord): Promise<void> {
+    const ok = await this.confirm.open({
+      title: 'Delete property',
+      body: `Delete “${property.name}”? This cannot be undone. Active agreements must be ended first.`,
+      confirmLabel: 'Delete property',
+      tone: 'danger',
+    });
+    if (!ok) {
       return;
     }
+
     this.portfolio.deleteProperty(property.id).subscribe({
       next: () => {
-        this.status.set('Property deleted.');
+        this.toast.success('Property deleted.');
         this.reload();
       },
-      error: (err) => this.error.set(this.auth.extractErrorMessage(err)),
+      error: (err) => this.notifyError(err),
     });
   }
 
@@ -191,7 +249,6 @@ export class Properties implements OnInit {
 
     const value = this.tenancyForm.getRawValue();
     this.saving.set(true);
-    this.error.set(null);
 
     this.portfolio
       .createTenancy({
@@ -205,13 +262,18 @@ export class Properties implements OnInit {
       .subscribe({
         next: () => {
           this.saving.set(false);
-          this.status.set('Tenancy started.');
-          this.closePanel();
+          this.toast.success('Tenancy started.');
+          const current = this.selected();
           this.reload();
+          if (current) {
+            this.openAgreements(current);
+          } else {
+            this.closePanel();
+          }
         },
         error: (err) => {
           this.saving.set(false);
-          this.error.set(this.auth.extractErrorMessage(err));
+          this.notifyError(err);
         },
       });
   }
@@ -225,7 +287,6 @@ export class Properties implements OnInit {
 
     const value = this.renewForm.getRawValue();
     this.saving.set(true);
-    this.error.set(null);
 
     this.portfolio
       .renewTenancy(tenancyId, {
@@ -235,28 +296,45 @@ export class Properties implements OnInit {
       .subscribe({
         next: () => {
           this.saving.set(false);
-          this.status.set('Agreement renewed.');
-          this.closePanel();
+          this.toast.success('Agreement renewed.');
+          const property = this.selected();
           this.reload();
+          if (property) {
+            this.openAgreements(property);
+          } else {
+            this.closePanel();
+          }
         },
         error: (err) => {
           this.saving.set(false);
-          this.error.set(this.auth.extractErrorMessage(err));
+          this.notifyError(err);
         },
       });
   }
 
-  endTenancy(tenancy: ActiveTenancySummary): void {
-    if (!confirm(`End the tenancy for ${tenancy.tenant?.name ?? 'this tenant'}?`)) {
+  async endTenancy(tenancy: ActiveTenancySummary | TenancyRecord): Promise<void> {
+    const tenantName =
+      'tenant' in tenancy && tenancy.tenant ? tenancy.tenant.name : 'this tenant';
+    const ok = await this.confirm.open({
+      title: 'End tenancy',
+      body: `End the active agreement for ${tenantName}? They will be marked as unassigned.`,
+      confirmLabel: 'End tenancy',
+      tone: 'danger',
+    });
+    if (!ok) {
       return;
     }
 
     this.portfolio.endTenancy(tenancy.id).subscribe({
       next: () => {
-        this.status.set('Tenancy ended.');
+        this.toast.success('Tenancy ended.');
         this.reload();
+        const property = this.selected();
+        if (this.panel() === 'agreements' && property) {
+          this.openAgreements(property);
+        }
       },
-      error: (err) => this.error.set(this.auth.extractErrorMessage(err)),
+      error: (err) => this.notifyError(err),
     });
   }
 
@@ -268,14 +346,60 @@ export class Properties implements OnInit {
     return this.tenants().filter((tenant) => !tenant.active_tenancy);
   }
 
-  tenantNames(property: PropertyRecord): string {
-    const names = (property.active_tenancies ?? [])
-      .map((row) => row.tenant?.name)
-      .filter((name): name is string => !!name);
-    return names.length ? names.join(', ') : '—';
+  truncateAddress(address: string | null | undefined, max = 36): string {
+    const value = address?.trim();
+    if (!value) {
+      return '—';
+    }
+    if (value.length <= max) {
+      return value;
+    }
+    return `${value.slice(0, max - 1).trimEnd()}…`;
   }
 
   canStartTenancy(): boolean {
     return !!this.limits()?.can_add_tenancy && this.availableTenants().length > 0;
+  }
+
+  /** Renew is offered in the final week of an active agreement (including overdue actives). */
+  canRenew(tenancy: ActiveTenancySummary | TenancyRecord): boolean {
+    if (tenancy.status !== 'active') {
+      return false;
+    }
+
+    const end = new Date(`${tenancy.end_date}T00:00:00`);
+    if (Number.isNaN(end.getTime())) {
+      return false;
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const daysLeft = Math.ceil((end.getTime() - today.getTime()) / 86_400_000);
+    return daysLeft <= 7;
+  }
+
+  dueLabel(day: number): string {
+    const suffix =
+      day % 10 === 1 && day !== 11
+        ? 'st'
+        : day % 10 === 2 && day !== 12
+          ? 'nd'
+          : day % 10 === 3 && day !== 13
+            ? 'rd'
+            : 'th';
+    return `${day}${suffix}`;
+  }
+
+  statusLabel(status: string): string {
+    return status.replace(/_/g, ' ');
+  }
+
+  private notifyError(error: unknown): void {
+    const message = this.auth.extractErrorMessage(error);
+    if (error instanceof HttpErrorResponse && (error.status === 422 || error.status === 403)) {
+      this.toast.warning(message);
+      return;
+    }
+    this.toast.danger(message);
   }
 }

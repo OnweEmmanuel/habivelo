@@ -71,6 +71,12 @@ export class PortfolioService {
     return this.http.get<{ properties: PropertyRecord[]; limits: PlanLimitsInfo }>('/api/properties');
   }
 
+  getProperty(id: number): Observable<PropertyRecord> {
+    return this.http
+      .get<{ property: PropertyRecord }>(`/api/properties/${id}`)
+      .pipe(map((r) => r.property));
+  }
+
   createProperty(payload: { name: string; address?: string | null }): Observable<PropertyRecord> {
     return this.http
       .post<{ property: PropertyRecord }>('/api/properties', payload)
