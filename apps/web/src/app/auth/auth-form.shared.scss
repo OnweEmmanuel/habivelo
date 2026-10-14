@@ -39,6 +39,7 @@ h1 {
 .field {
   display: grid;
   gap: 0.4rem;
+  align-content: start;
   min-height: 5.75rem;
 }
 
@@ -49,6 +50,12 @@ h1 {
 
 .field-control {
   position: relative;
+  align-self: start;
+  width: 100%;
+}
+
+.field-meta {
+  min-height: 1.1rem;
 }
 
 .field input {
@@ -122,6 +129,11 @@ h1 {
   justify-content: flex-end;
   margin-top: -0.35rem;
   min-height: 1.5rem;
+}
+
+.field-actions.under-submit {
+  justify-content: center;
+  margin-top: 0.15rem;
 }
 
 .text-button {
@@ -226,10 +238,11 @@ h1 {
 }
 
 .terms {
-  margin: 0;
+  margin: 0.15rem 0 0;
   color: var(--color-text-muted);
   font-size: 0.82rem;
   line-height: 1.55;
+  text-align: center;
 }
 
 @media (min-width: 768px) {

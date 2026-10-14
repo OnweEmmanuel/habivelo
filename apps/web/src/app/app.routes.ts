@@ -9,6 +9,8 @@ import { authGuard, guestGuard } from './core/auth.guard';
 import { Dashboard } from './dashboard/dashboard';
 import { Health } from './health';
 import { Landing } from './landing/landing';
+import { Privacy } from './legal/privacy';
+import { Terms } from './legal/terms';
 import { Maintenance } from './maintenance/maintenance';
 import { MaintenanceReport } from './maintenance/report';
 import { Properties } from './properties/properties';
@@ -17,6 +19,8 @@ import { Tenants } from './tenants/tenants';
 
 export const routes: Routes = [
   { path: '', component: Landing },
+  { path: 'privacy', component: Privacy },
+  { path: 'terms', component: Terms },
   { path: 'login', component: Login, canActivate: [guestGuard] },
   { path: 'signup', component: Signup, canActivate: [guestGuard] },
   { path: 'check-email', component: CheckEmail, canActivate: [guestGuard] },

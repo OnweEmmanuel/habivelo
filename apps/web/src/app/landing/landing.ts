@@ -1,8 +1,9 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
+import { SiteFooter } from '../shared/site-footer';
 import { DashboardPreview } from './dashboard-preview';
 import { EarthScene } from './earth-scene';
 import { LandingHeader } from './landing-header';
@@ -10,7 +11,7 @@ import { RevealDirective } from './reveal.directive';
 
 @Component({
   selector: 'app-landing',
-  imports: [LandingHeader, EarthScene, DashboardPreview, RevealDirective, RouterLink],
+  imports: [LandingHeader, EarthScene, DashboardPreview, RevealDirective, RouterLink, SiteFooter],
   templateUrl: './landing.html',
   styleUrl: './landing.scss',
 })
@@ -18,8 +19,7 @@ export class Landing implements OnInit {
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
   private readonly document = inject(DOCUMENT);
-
-  protected readonly year = new Date().getFullYear();
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly benefits = [
     {
@@ -87,10 +87,19 @@ export class Landing implements OnInit {
       content:
         'Habivelo helps independent landlords track properties, rent, tenants, and maintenance in one calm, reliable workspace.',
     });
+
+    const fragment = this.route.snapshot.fragment;
+    if (fragment) {
+      queueMicrotask(() => this.scrollToFragment(fragment));
+    }
   }
 
   protected scrollTo(fragment: string, event: Event): void {
     event.preventDefault();
+    this.scrollToFragment(fragment);
+  }
+
+  private scrollToFragment(fragment: string): void {
     const target = this.document.getElementById(fragment);
     target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     target?.focus({ preventScroll: true });

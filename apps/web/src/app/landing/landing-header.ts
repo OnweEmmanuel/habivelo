@@ -6,7 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-landing-header',
@@ -16,6 +16,7 @@ import { RouterLink } from '@angular/router';
 })
 export class LandingHeader implements OnDestroy {
   private readonly document = inject(DOCUMENT);
+  private readonly router = inject(Router);
 
   protected readonly scrolled = signal(false);
   protected readonly menuOpen = signal(false);
@@ -49,11 +50,32 @@ export class LandingHeader implements OnDestroy {
     this.document.body.style.overflow = '';
   }
 
+  protected goHome(event: Event): void {
+    event.preventDefault();
+    this.closeMenu();
+    if (this.isOnHome()) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    void this.router.navigateByUrl('/');
+  }
+
   protected scrollTo(fragment: string, event: Event): void {
     event.preventDefault();
     this.closeMenu();
-    const target = this.document.getElementById(fragment);
-    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    target?.focus({ preventScroll: true });
+
+    if (this.isOnHome()) {
+      const target = this.document.getElementById(fragment);
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      target?.focus({ preventScroll: true });
+      return;
+    }
+
+    void this.router.navigate(['/'], { fragment });
+  }
+
+  private isOnHome(): boolean {
+    const path = this.router.url.split('?')[0].split('#')[0];
+    return path === '/' || path === '';
   }
 }

@@ -143,9 +143,6 @@
       <div class="modal-head">
         <div>
           <h2 id="agreements-modal-title" class="font-display">Agreements · {{ property.name }}</h2>
-          @if (property.address) {
-            <p class="modal-lead" style="margin: 0.35rem 0 0">{{ property.address }}</p>
-          }
         </div>
         <button
           type="button"
@@ -158,22 +155,25 @@
         </button>
       </div>
 
+      <div class="agreements-toolbar">
+        <p class="modal-lead agreements-address">
+          {{ property.address?.trim() || 'No address on file' }}
+        </p>
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="agreementsLoading() || !canStartTenancy()"
+          (click)="openTenancy(property)"
+        >
+          Add tenancy
+        </button>
+      </div>
+
       <div class="modal-body-scroll">
         @if (agreementsLoading()) {
           <p class="card-meta">Loading agreements…</p>
-        } @else if ((agreementsProperty()?.tenancies ?? []).length === 0) {
-          <p class="modal-lead">No agreements yet for this property.</p>
-          <div class="form-actions">
-            <button
-              type="button"
-              class="btn btn-primary"
-              [disabled]="!canStartTenancy()"
-              (click)="openTenancy(property)"
-            >
-              Add tenancy
-            </button>
-            <button type="button" class="btn btn-secondary" (click)="closePanel()">Close</button>
-          </div>
+        } @else if (activeAgreements().length === 0) {
+          <p class="modal-lead">No active agreements for this property.</p>
         } @else {
           <div class="modal-table-wrap">
             <table class="data-table">
@@ -189,7 +189,7 @@
                 </tr>
               </thead>
               <tbody>
-                @for (tenancy of agreementsProperty()?.tenancies ?? []; track tenancy.id) {
+                @for (tenancy of activeAgreements(); track tenancy.id) {
                   <tr>
                     <td>
                       <p class="cell-title">{{ tenancy.tenant?.name || 'Tenant' }}</p>
@@ -216,17 +216,15 @@
                     </td>
                     <td class="col-actions">
                       <div class="row-actions">
-                        @if (tenancy.status === 'active') {
-                          <button
-                            type="button"
-                            class="icon-btn tone-edit"
-                            aria-label="Edit tenancy"
-                            data-tooltip="Edit tenancy"
-                            (click)="openEditTenancy(property, tenancy)"
-                          >
-                            <app-icon name="pencil" [size]="16" />
-                          </button>
-                        }
+                        <button
+                          type="button"
+                          class="icon-btn tone-edit"
+                          aria-label="Edit tenancy"
+                          data-tooltip="Edit tenancy"
+                          (click)="openEditTenancy(property, tenancy)"
+                        >
+                          <app-icon name="pencil" [size]="16" />
+                        </button>
                         @if (canRenew(tenancy)) {
                           <button
                             type="button"
@@ -238,34 +236,21 @@
                             <app-icon name="refresh" [size]="16" />
                           </button>
                         }
-                        @if (tenancy.status === 'active') {
-                          <button
-                            type="button"
-                            class="icon-btn tone-warning"
-                            aria-label="End tenancy"
-                            data-tooltip="End tenancy"
-                            (click)="endTenancy(tenancy)"
-                          >
-                            <app-icon name="stop" [size]="16" />
-                          </button>
-                        }
+                        <button
+                          type="button"
+                          class="icon-btn tone-warning"
+                          aria-label="End tenancy"
+                          data-tooltip="End tenancy"
+                          (click)="endTenancy(tenancy)"
+                        >
+                          <app-icon name="stop" [size]="16" />
+                        </button>
                       </div>
                     </td>
                   </tr>
                 }
               </tbody>
             </table>
-          </div>
-          <div class="form-actions" style="margin-top: 0.85rem">
-            <button
-              type="button"
-              class="btn btn-primary"
-              [disabled]="!canStartTenancy()"
-              (click)="openTenancy(property)"
-            >
-              Add tenancy
-            </button>
-            <button type="button" class="btn btn-secondary" (click)="closePanel()">Close</button>
           </div>
         }
       </div>

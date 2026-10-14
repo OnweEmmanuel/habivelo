@@ -394,9 +394,27 @@
 .modal-dialog.xl {
   display: flex;
   flex-direction: column;
-  width: min(100%, 54rem);
-  max-height: min(90vh, 48rem);
+  width: min(100%, 72rem);
+  max-height: min(90vh, 52rem);
   padding-bottom: 1.15rem;
+}
+
+.agreements-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: -0.25rem 0 1rem;
+}
+
+.agreements-toolbar .agreements-address {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+.agreements-toolbar .btn {
+  flex-shrink: 0;
 }
 
 .modal-body-scroll {
@@ -416,7 +434,7 @@
 }
 
 .modal-table-wrap .data-table {
-  min-width: 40rem;
+  min-width: 52rem;
 }
 
 .modal-table-wrap .data-table th {

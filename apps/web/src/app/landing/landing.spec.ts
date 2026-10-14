@@ -65,4 +65,10 @@ describe('Landing', () => {
     ).toBe(true);
     expect(signupLinks.some((link) => link.textContent?.includes('Start free'))).toBe(true);
   });
+
+  it('links privacy and terms from the footer', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('a[href="/privacy"]')).not.toBeNull();
+    expect(root.querySelector('a[href="/terms"]')).not.toBeNull();
+  });
 });

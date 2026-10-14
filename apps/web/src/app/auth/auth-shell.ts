@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { booleanAttribute, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 @Component({
@@ -7,4 +7,7 @@ import { RouterLink } from '@angular/router';
   templateUrl: './auth-shell.html',
   styleUrl: './auth-shell.scss',
 })
-export class AuthShell {}
+export class AuthShell {
+  /** Wider form column for multi-column signup fields. */
+  readonly wide = input(false, { transform: booleanAttribute });
+}

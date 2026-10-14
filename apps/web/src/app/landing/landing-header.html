@@ -1,14 +1,14 @@
 <header class="site-header" [class.is-scrolled]="scrolled()" [class.is-open]="menuOpen()">
   <div class="header-inner">
-    <a class="brand" href="#top" (click)="scrollTo('top', $event)" aria-label="Habivelo home">
+    <a class="brand" routerLink="/" (click)="goHome($event)" aria-label="Habivelo home">
       <span class="brand-mark" aria-hidden="true"></span>
       <span class="brand-wordmark font-display" data-brand="habivelo">Habivelo</span>
     </a>
 
     <nav class="desktop-nav" aria-label="Primary">
-      <a href="#features" (click)="scrollTo('features', $event)">Features</a>
-      <a href="#product" (click)="scrollTo('product', $event)">Product</a>
-      <a href="#how" (click)="scrollTo('how', $event)">How it works</a>
+      <a href="/#features" (click)="scrollTo('features', $event)">Features</a>
+      <a href="/#product" (click)="scrollTo('product', $event)">Product</a>
+      <a href="/#how" (click)="scrollTo('how', $event)">How it works</a>
     </nav>
 
     <div class="desktop-actions">
@@ -32,9 +32,9 @@
   @if (menuOpen()) {
     <div id="mobile-nav" class="mobile-panel">
       <nav aria-label="Mobile">
-        <a href="#features" (click)="scrollTo('features', $event)">Features</a>
-        <a href="#product" (click)="scrollTo('product', $event)">Product</a>
-        <a href="#how" (click)="scrollTo('how', $event)">How it works</a>
+        <a href="/#features" (click)="scrollTo('features', $event)">Features</a>
+        <a href="/#product" (click)="scrollTo('product', $event)">Product</a>
+        <a href="/#how" (click)="scrollTo('how', $event)">How it works</a>
       </nav>
       <div class="mobile-actions">
         <a class="btn-ghost" routerLink="/login" (click)="closeMenu()">Sign in</a>

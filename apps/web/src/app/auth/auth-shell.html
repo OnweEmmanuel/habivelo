@@ -7,8 +7,8 @@
     <a class="back-link" routerLink="/">Back to home</a>
   </header>
 
-  <div class="auth-layout">
-    <div class="auth-form-column">
+  <div class="auth-layout" [class.is-wide]="wide()">
+    <div class="auth-form-column" [class.is-wide]="wide()">
       <ng-content />
     </div>
 

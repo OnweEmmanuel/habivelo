@@ -1,16 +1,21 @@
 .auth-shell {
+  display: flex;
+  flex-direction: column;
   min-height: 100dvh;
   color: var(--color-text);
 }
 
 .auth-header {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  width: 100%;
   max-width: 72rem;
   margin: 0 auto;
   padding: 1rem;
+  box-sizing: border-box;
 }
 
 .brand {
@@ -40,7 +45,9 @@
 
 .auth-layout {
   display: grid;
+  flex: 1;
   gap: 2rem;
+  width: 100%;
   max-width: 72rem;
   margin: 0 auto;
   padding: 0.5rem 1rem 2.5rem;
@@ -50,6 +57,10 @@
   width: 100%;
   max-width: 28rem;
   margin: 0 auto;
+}
+
+.auth-form-column.is-wide {
+  max-width: 36rem;
 }
 
 .auth-visual {
@@ -179,24 +190,40 @@
 
   .auth-layout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: center;
     align-items: center;
     gap: 3rem;
-    padding-top: 1.5rem;
-    padding-bottom: 3rem;
+    padding-block: 2rem;
   }
 
   .auth-form-column {
+    justify-self: center;
     margin: 0;
+    width: 100%;
+  }
+
+  .auth-form-column.is-wide {
+    max-width: 40rem;
   }
 
   .auth-visual {
     display: block;
+    justify-self: center;
+    width: 100%;
   }
 }
 
 @media (min-width: 1024px) {
   .auth-layout {
     gap: 4rem;
+  }
+
+  .auth-layout.is-wide {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+
+  .auth-form-column.is-wide {
+    max-width: 42rem;
   }
 
   .visual-card {

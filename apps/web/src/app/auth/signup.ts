@@ -127,16 +127,19 @@ export class Signup implements OnInit {
 
   passwordError(): string | null {
     const control = this.form.controls.password;
-    if (!(control.touched || control.dirty)) {
-      return null;
-    }
-    if (control.hasError('required')) {
+    if (control.hasError('required') && (control.touched || control.dirty)) {
       return 'Password is required.';
     }
-    if (control.hasError('insecure')) {
+    // Strength rules after blur/submit; while typing we show the hint instead.
+    if (control.hasError('insecure') && control.touched) {
       return 'Use at least 8 characters with upper, lower, and a number.';
     }
     return null;
+  }
+
+  showPasswordHint(): boolean {
+    const control = this.form.controls.password;
+    return control.dirty && !!control.value && control.invalid && !this.passwordError();
   }
 
   confirmPasswordError(): string | null {

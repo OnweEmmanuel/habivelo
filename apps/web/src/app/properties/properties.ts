@@ -495,6 +495,12 @@ export class Properties implements OnInit {
     return !!this.limits()?.can_add_tenancy && this.availableTenants().length > 0;
   }
 
+  activeAgreements(): TenancyRecord[] {
+    return (this.agreementsProperty()?.tenancies ?? []).filter(
+      (tenancy) => tenancy.status === 'active',
+    );
+  }
+
   /** Renew is offered in the final week of an active agreement (including overdue actives). */
   canRenew(tenancy: ActiveTenancySummary | TenancyRecord): boolean {
     if (tenancy.status !== 'active') {

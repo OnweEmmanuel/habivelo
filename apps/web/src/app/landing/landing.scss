@@ -3,8 +3,7 @@
   color: var(--color-text);
 }
 
-main > section,
-.site-footer {
+main > section {
   scroll-margin-top: calc(var(--header-height) + 0.75rem);
 }
 
@@ -414,62 +413,6 @@ h1 {
   font-size: 0.88rem;
 }
 
-.site-footer {
-  padding: 2.5rem 1rem 2rem;
-  border-top: 1px solid var(--color-border);
-  background: #efe9dc;
-}
-
-.footer-inner {
-  display: grid;
-  gap: 1.5rem;
-  max-width: 72rem;
-  margin: 0 auto 1.5rem;
-}
-
-.footer-brand {
-  margin: 0 0 0.5rem;
-  display: inline-block;
-  font-size: 1.25rem;
-  font-weight: 600;
-}
-
-.footer-copy {
-  margin: 0;
-  max-width: 28rem;
-  color: var(--color-text-muted);
-  line-height: 1.6;
-}
-
-.footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-.footer-links a,
-.footer-link {
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
-  text-decoration: none;
-}
-
-.footer-links a:hover {
-  color: var(--color-text);
-}
-
-.footer-link.is-inert {
-  opacity: 0.7;
-  cursor: default;
-}
-
-.copyright {
-  max-width: 72rem;
-  margin: 0 auto;
-  color: var(--color-text-muted);
-  font-size: 0.85rem;
-}
-
 @media (hover: hover) and (pointer: fine) {
   .benefit-card:hover,
   .feature-card:hover {
@@ -494,8 +437,7 @@ h1 {
   .benefits,
   .features,
   .product,
-  .how,
-  .site-footer {
+  .how {
     padding-inline: 1.5rem;
   }
 
@@ -531,11 +473,6 @@ h1 {
 
   .steps {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .footer-inner {
-    grid-template-columns: 1.4fr 1fr;
-    align-items: start;
   }
 }
 

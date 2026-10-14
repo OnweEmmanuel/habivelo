@@ -62,7 +62,15 @@
         </p>
       </div>
 
-      <div class="field-actions">
+      @if (successNotice(); as notice) {
+        <p class="status-message is-success" role="status">{{ notice }}</p>
+      }
+
+      <button class="submit" type="submit" [disabled]="form.invalid || submitting()">
+        {{ submitting() ? 'Signing in…' : 'Sign in' }}
+      </button>
+
+      <div class="field-actions under-submit">
         <button type="button" class="text-button" (click)="showForgotPasswordMessage()">
           Forgot password?
         </button>
@@ -71,16 +79,6 @@
       @if (forgotNotice(); as notice) {
         <p class="status-message" role="status">{{ notice }}</p>
       }
-
-      @if (successNotice(); as notice) {
-        <p class="status-message is-success" role="status">{{ notice }}</p>
-      }
-
-      <p class="form-note">Email and password are required to continue.</p>
-
-      <button class="submit" type="submit" [disabled]="form.invalid || submitting()">
-        {{ submitting() ? 'Signing in…' : 'Sign in' }}
-      </button>
 
       @if (submittedNotice(); as notice) {
         <p class="status-message is-error" role="alert">{{ notice }}</p>
