@@ -6,12 +6,16 @@ use App\Models\MaintenanceRequest;
 use App\Models\Property;
 use App\Models\Tenancy;
 use App\Models\Tenant;
+use App\Services\TenancyService;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class MaintenanceRequestController extends Controller
 {
+    public function __construct(private readonly TenancyService $tenancies) {}
+
     public function index(Request $request): JsonResponse
     {
         $userId = $request->user()->id;
@@ -142,13 +146,13 @@ class MaintenanceRequestController extends Controller
 
     public function publicShow(string $token): JsonResponse
     {
+        $this->tenancies->completeExpired();
+
         $tenant = Tenant::query()
             ->where('request_token', $token)
             ->firstOrFail();
 
-        $active = Tenancy::query()
-            ->where('tenant_id', $tenant->id)
-            ->where('status', Tenancy::STATUS_ACTIVE)
+        $active = $this->currentActiveTenancy($tenant->id)
             ->with('property:id,name,address')
             ->first();
 
@@ -166,14 +170,13 @@ class MaintenanceRequestController extends Controller
 
     public function publicStore(Request $request, string $token): JsonResponse
     {
+        $this->tenancies->completeExpired();
+
         $tenant = Tenant::query()
             ->where('request_token', $token)
             ->firstOrFail();
 
-        $active = Tenancy::query()
-            ->where('tenant_id', $tenant->id)
-            ->where('status', Tenancy::STATUS_ACTIVE)
-            ->first();
+        $active = $this->currentActiveTenancy($tenant->id)->first();
 
         if (! $active) {
             return response()->json([
@@ -218,6 +221,17 @@ class MaintenanceRequestController extends Controller
         if (! $maintenanceRequest->property || $maintenanceRequest->property->user_id !== $request->user()->id) {
             abort(404);
         }
+    }
+
+    /**
+     * @return \Illuminate\Database\Eloquent\Builder<Tenancy>
+     */
+    private function currentActiveTenancy(int $tenantId)
+    {
+        return Tenancy::query()
+            ->where('tenant_id', $tenantId)
+            ->where('status', Tenancy::STATUS_ACTIVE)
+            ->whereDate('end_date', '>=', Carbon::today());
     }
 
     /**

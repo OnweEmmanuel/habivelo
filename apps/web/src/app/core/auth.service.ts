@@ -95,13 +95,18 @@ export class AuthService {
     );
   }
 
-  logout(): void {
+  logout(redirectTo = '/'): void {
     const token = this.tokenSignal();
     if (token) {
       this.http.post('/api/logout', {}).subscribe({ error: () => undefined });
     }
+    this.endSession(redirectTo);
+  }
+
+  /** Clear local session without calling the logout API (e.g. after server-side token revoke). */
+  endSession(redirectTo = '/'): void {
     this.clearSession();
-    void this.router.navigateByUrl('/login');
+    void this.router.navigateByUrl(redirectTo);
   }
 
   resendVerification(email: string): Observable<{ message: string }> {

@@ -52,13 +52,22 @@ class RentChargeService
         }
 
         // Drop pending charges that no longer match the schedule (term/due-day edits).
-        RentCharge::query()
+        // When the schedule is empty, never wipe all pending — only prune outside the window.
+        $query = RentCharge::query()
             ->where('tenancy_id', $tenancy->id)
-            ->where('status', RentCharge::STATUS_PENDING)
-            ->when(
-                $keepIds !== [],
-                fn ($query) => $query->whereNotIn('id', $keepIds),
-            )
+            ->where('status', RentCharge::STATUS_PENDING);
+
+        if ($keepIds !== []) {
+            $query->whereNotIn('id', $keepIds)->delete();
+
+            return;
+        }
+
+        $query
+            ->where(function ($inner) use ($start, $end) {
+                $inner->whereDate('due_date', '<', $start->toDateString())
+                    ->orWhereDate('due_date', '>', $end->toDateString());
+            })
             ->delete();
     }
 

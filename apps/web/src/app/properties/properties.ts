@@ -48,6 +48,9 @@ export class Properties implements OnInit {
   readonly agreementsLoading = signal(false);
   readonly saving = signal(false);
 
+  /** Term shown when the edit panel opened; used to avoid rewriting end_date on unrelated saves. */
+  private originalTermMonths: TermMonths | null = null;
+
   readonly propertyForm = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(255)]],
     address: [''],
@@ -134,6 +137,7 @@ export class Properties implements OnInit {
   openTenancy(property: PropertyRecord): void {
     this.selected.set(property);
     this.selectedTenancy.set(null);
+    this.originalTermMonths = null;
     const today = this.todayIso();
     this.tenancyForm.reset({
       tenant_id: '',
@@ -168,12 +172,13 @@ export class Properties implements OnInit {
           : null,
     });
 
+    this.originalTermMonths = this.inferTermMonths(tenancy.start_date, tenancy.end_date);
     this.tenancyForm.reset({
       tenant_id: String(tenancy.tenant?.id ?? ''),
       rent_amount: String(tenancy.rent_amount ?? ''),
       rent_due_day: tenancy.rent_due_day,
       start_date: tenancy.start_date,
-      duration_months: this.inferTermMonths(tenancy.start_date, tenancy.end_date),
+      duration_months: this.originalTermMonths,
     });
     this.panel.set('edit-tenancy');
   }
@@ -228,6 +233,7 @@ export class Properties implements OnInit {
     this.panel.set('closed');
     this.selected.set(null);
     this.selectedTenancy.set(null);
+    this.originalTermMonths = null;
     this.agreementsProperty.set(null);
     this.agreementsLoading.set(false);
   }
@@ -292,13 +298,14 @@ export class Properties implements OnInit {
     const editingId = this.panel() === 'edit-tenancy' ? this.selectedTenancy()?.id : null;
     this.saving.set(true);
 
+    const termMonths = Number(value.duration_months) as TermMonths;
     const request$ = editingId
       ? this.portfolio.updateTenancy(editingId, {
           tenant_id: Number(value.tenant_id),
           rent_amount: Number(value.rent_amount),
           rent_due_day: Number(value.rent_due_day),
           start_date: value.start_date,
-          duration_months: Number(value.duration_months),
+          ...(termMonths !== this.originalTermMonths ? { duration_months: termMonths } : {}),
         })
       : this.portfolio.createTenancy({
           property_id: property.id,
@@ -306,7 +313,7 @@ export class Properties implements OnInit {
           rent_amount: Number(value.rent_amount),
           rent_due_day: Number(value.rent_due_day),
           start_date: value.start_date,
-          duration_months: Number(value.duration_months),
+          duration_months: termMonths,
         });
 
     request$.subscribe({

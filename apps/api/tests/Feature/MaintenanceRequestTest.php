@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\MaintenanceRequest;
 use App\Models\Property;
+use App\Models\Tenancy;
 use App\Models\Tenant;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -103,5 +105,41 @@ class MaintenanceRequestTest extends TestCase
         $this->postJson('/api/public/maintenance/'.$tenant->request_token, [
             'title' => 'Broken window',
         ])->assertStatus(422);
+    }
+
+    public function test_public_submit_rejects_expired_active_tenancy(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-10-14'));
+
+        $user = User::factory()->create();
+        $property = Property::create(['user_id' => $user->id, 'name' => 'Old Flat']);
+        $tenant = Tenant::create(['user_id' => $user->id, 'name' => 'Dayo', 'email' => 'dayo@example.com']);
+
+        Tenancy::create([
+            'property_id' => $property->id,
+            'tenant_id' => $tenant->id,
+            'rent_amount' => 150000,
+            'rent_due_day' => 5,
+            'start_date' => '2026-01-01',
+            'end_date' => '2026-10-13',
+            'status' => Tenancy::STATUS_ACTIVE,
+        ]);
+
+        $token = $tenant->request_token;
+
+        $this->getJson("/api/public/maintenance/{$token}")
+            ->assertOk()
+            ->assertJsonPath('can_submit', false);
+
+        $this->postJson("/api/public/maintenance/{$token}", [
+            'title' => 'After expiry',
+        ])->assertStatus(422);
+
+        $this->assertDatabaseHas('tenancies', [
+            'tenant_id' => $tenant->id,
+            'status' => Tenancy::STATUS_COMPLETED,
+        ]);
+
+        Carbon::setTestNow();
     }
 }

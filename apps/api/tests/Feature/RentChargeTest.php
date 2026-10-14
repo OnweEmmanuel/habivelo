@@ -7,6 +7,7 @@ use App\Models\RentCharge;
 use App\Models\Tenancy;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\RentChargeService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -110,5 +111,41 @@ class RentChargeTest extends TestCase
             ->count();
 
         $this->assertSame(0, $futurePending);
+    }
+
+    public function test_empty_schedule_does_not_delete_in_window_pending_charges(): void
+    {
+        $user = User::factory()->create();
+        $property = Property::create(['user_id' => $user->id, 'name' => 'Short Stay']);
+        $tenant = Tenant::create(['user_id' => $user->id, 'name' => 'Kemi', 'email' => 'kemi@example.com']);
+
+        // Mid-month start with an earlier due day and a short term → no due dates in window.
+        $tenancy = Tenancy::create([
+            'property_id' => $property->id,
+            'tenant_id' => $tenant->id,
+            'rent_amount' => 100000,
+            'rent_due_day' => 5,
+            'start_date' => '2026-10-15',
+            'end_date' => '2026-10-20',
+            'status' => Tenancy::STATUS_ACTIVE,
+        ]);
+
+        $inWindow = RentCharge::create([
+            'tenancy_id' => $tenancy->id,
+            'due_date' => '2026-10-18',
+            'amount' => 100000,
+            'status' => RentCharge::STATUS_PENDING,
+        ]);
+        $outOfWindow = RentCharge::create([
+            'tenancy_id' => $tenancy->id,
+            'due_date' => '2026-11-05',
+            'amount' => 100000,
+            'status' => RentCharge::STATUS_PENDING,
+        ]);
+
+        app(RentChargeService::class)->syncSchedule($tenancy);
+
+        $this->assertDatabaseHas('rent_charges', ['id' => $inWindow->id]);
+        $this->assertDatabaseMissing('rent_charges', ['id' => $outOfWindow->id]);
     }
 }

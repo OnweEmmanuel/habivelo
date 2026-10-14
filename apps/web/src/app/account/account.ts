@@ -152,8 +152,9 @@ export class Account implements OnInit {
     this.auth.updatePassword(values).subscribe({
       next: () => {
         this.passwordForm.reset();
-        this.toast.success('Password updated.');
         this.savingPassword.set(false);
+        this.toast.success('Password updated. Please sign in again.');
+        this.auth.endSession('/login');
       },
       error: (error) => {
         this.toast.danger(this.auth.extractErrorMessage(error, 'Unable to update password.'));

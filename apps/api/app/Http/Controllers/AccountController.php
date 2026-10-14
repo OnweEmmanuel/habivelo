@@ -97,6 +97,9 @@ class AccountController extends Controller
         $user->password = $validated['password'];
         $user->save();
 
+        // Invalidate every device session after a password change.
+        $user->tokens()->delete();
+
         return response()->json([
             'message' => 'Password updated.',
         ]);

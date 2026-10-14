@@ -129,6 +129,47 @@ class RentDueReminderTest extends TestCase
         Carbon::setTestNow();
     }
 
+    public function test_skips_placeholder_tenant_emails(): void
+    {
+        Mail::fake();
+        Carbon::setTestNow(Carbon::parse('2026-10-13 09:00:00', 'Africa/Lagos'));
+
+        [$charge, $tenant] = $this->seedDueCharge(['email_rent_reminders' => true]);
+        $tenant->update([
+            'email' => 'tenant-'.$tenant->id.'@'.Tenant::PLACEHOLDER_EMAIL_DOMAIN,
+        ]);
+        unset($charge);
+
+        Artisan::call('habivelo:send-rent-due-reminders');
+        Mail::assertNothingSent();
+        $this->assertDatabaseMissing('notification_deliveries', [
+            'type' => NotificationDelivery::TYPE_RENT_DUE,
+        ]);
+
+        Carbon::setTestNow();
+    }
+
+    public function test_claim_before_send_prevents_duplicate_deliveries(): void
+    {
+        Mail::fake();
+        Carbon::setTestNow(Carbon::parse('2026-10-13 09:00:00', 'Africa/Lagos'));
+
+        [$charge] = $this->seedDueCharge(['email_rent_reminders' => true]);
+
+        NotificationDelivery::query()->create([
+            'rent_charge_id' => $charge->id,
+            'channel' => NotificationDelivery::CHANNEL_MAIL,
+            'type' => NotificationDelivery::TYPE_RENT_DUE,
+            'sent_at' => now(),
+        ]);
+
+        Artisan::call('habivelo:send-rent-due-reminders');
+        Mail::assertNothingSent();
+        $this->assertSame(1, NotificationDelivery::query()->where('rent_charge_id', $charge->id)->count());
+
+        Carbon::setTestNow();
+    }
+
     public function test_skips_paid_and_inactive_tenancy_charges(): void
     {
         Mail::fake();

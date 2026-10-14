@@ -83,6 +83,32 @@ class AccountTest extends TestCase
         $this->assertTrue(Hash::check('NewSecure1', $user->fresh()->password));
     }
 
+    public function test_password_change_revokes_existing_sanctum_tokens(): void
+    {
+        $user = User::factory()->create([
+            'password' => 'SecurePass1',
+        ]);
+
+        $currentToken = $user->createToken('habivelo-web')->plainTextToken;
+        $otherToken = $user->createToken('other-device')->plainTextToken;
+
+        $this->withToken($currentToken)
+            ->patchJson('/api/account/password', [
+                'current_password' => 'SecurePass1',
+                'password' => 'NewSecure1',
+                'password_confirmation' => 'NewSecure1',
+            ])
+            ->assertOk();
+
+        $this->assertSame(0, $user->tokens()->count());
+
+        $this->flushHeaders();
+        $this->app['auth']->forgetGuards();
+
+        $this->withToken($currentToken)->getJson('/api/user')->assertUnauthorized();
+        $this->withToken($otherToken)->getJson('/api/user')->assertUnauthorized();
+    }
+
     public function test_payment_details_and_reminder_preferences_can_be_updated(): void
     {
         $user = User::factory()->create();
