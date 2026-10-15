@@ -21,7 +21,7 @@
 
   &.active {
     border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
-    background: color-mix(in srgb, var(--color-sky) 55%, white);
+    background: color-mix(in srgb, var(--color-sky) 55%, var(--color-elevate));
     color: var(--color-ocean);
   }
 }
@@ -71,12 +71,12 @@
 }
 
 .chip-source[data-source='tenant'] {
-  background: color-mix(in srgb, var(--color-sky) 70%, white);
+  background: color-mix(in srgb, var(--color-sky) 70%, var(--color-elevate));
   color: var(--color-ocean);
 }
 
 .chip-source[data-source='landlord'] {
-  background: color-mix(in srgb, var(--color-paper-deep) 70%, white);
+  background: color-mix(in srgb, var(--color-paper-deep) 70%, var(--color-elevate));
   color: var(--color-text);
 }
 

@@ -42,3 +42,6 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Build-time API URL injection (see scripts/prepare-env.mjs)
+/src/environments/environment.prod.generated.ts

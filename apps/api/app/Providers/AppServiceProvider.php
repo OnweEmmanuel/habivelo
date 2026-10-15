@@ -19,6 +19,10 @@ class AppServiceProvider extends ServiceProvider
         // signed email links are generated with that internal host and break in the browser.
         URL::forceRootUrl(rtrim((string) config('app.url'), '/'));
 
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
         VerifyEmail::createUrlUsing(function (object $notifiable): string {
             return URL::temporarySignedRoute(
                 'verification.verify',

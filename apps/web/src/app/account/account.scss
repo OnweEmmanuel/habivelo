@@ -11,14 +11,12 @@
 
 .overview-panel {
   background:
-    radial-gradient(90% 70% at 0% 0%, color-mix(in srgb, var(--color-sky) 45%, transparent), transparent 55%),
-    var(--color-surface);
+    radial-gradient(90% 70% at 0% 0%, color-mix(in srgb, var(--color-sky) 45%, transparent), transparent 55%);
 }
 
 .plan-panel {
   background:
-    radial-gradient(80% 70% at 100% 0%, color-mix(in srgb, var(--color-sage) 50%, transparent), transparent 55%),
-    var(--color-surface);
+    radial-gradient(80% 70% at 100% 0%, color-mix(in srgb, var(--color-sage) 50%, transparent), transparent 55%);
 }
 
 .panel-head {
@@ -103,11 +101,11 @@
   }
 
   &.plan {
-    background: color-mix(in srgb, var(--color-paper-deep) 70%, white);
+    background: color-mix(in srgb, var(--color-paper-deep) 70%, var(--color-elevate));
     color: var(--color-text);
 
     &.is-pro {
-      background: color-mix(in srgb, var(--color-sage) 70%, white);
+      background: color-mix(in srgb, var(--color-sage) 70%, var(--color-elevate));
       color: var(--color-success);
     }
   }
@@ -152,13 +150,13 @@
   min-height: 1.75rem;
   padding: 0.2rem 0.7rem;
   border-radius: 0.45rem;
-  background: color-mix(in srgb, var(--color-paper-deep) 75%, white);
+  background: color-mix(in srgb, var(--color-paper-deep) 75%, var(--color-elevate));
   color: var(--color-text);
   font-size: 0.78rem;
   font-weight: 700;
 
   &.is-pro {
-    background: color-mix(in srgb, var(--color-sage) 75%, white);
+    background: color-mix(in srgb, var(--color-sage) 75%, var(--color-elevate));
     color: var(--color-success);
   }
 }
@@ -175,7 +173,7 @@
   background:
     linear-gradient(
       135deg,
-      color-mix(in srgb, var(--color-sky) 55%, white),
+      color-mix(in srgb, var(--color-sky) 55%, var(--color-elevate)),
       color-mix(in srgb, var(--color-surface) 90%, var(--color-sage))
     );
 
@@ -221,12 +219,12 @@
     padding: 0.65rem 0.85rem;
     border: 1px solid var(--color-border);
     border-radius: 0.75rem;
-    background: #fffdf8;
+    background: var(--color-surface);
     color: var(--color-text);
     font: inherit;
 
     &:disabled {
-      background: color-mix(in srgb, var(--color-paper-deep) 55%, white);
+      background: color-mix(in srgb, var(--color-paper-deep) 55%, var(--color-elevate));
       color: var(--color-text-muted);
       cursor: not-allowed;
     }
@@ -289,7 +287,7 @@
     border-radius: 999px;
     background:
       radial-gradient(circle at 0.55rem 50%, white 0.42rem, transparent 0.45rem),
-      color-mix(in srgb, var(--color-paper-deep) 70%, white);
+      color-mix(in srgb, var(--color-paper-deep) 70%, var(--color-elevate));
     cursor: pointer;
     transition: background-position 160ms ease, background-color 160ms ease;
 

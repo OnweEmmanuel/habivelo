@@ -27,7 +27,7 @@
   border-radius: 0.55rem;
   background: linear-gradient(
     135deg,
-    color-mix(in srgb, var(--color-sky) 55%, white),
+    color-mix(in srgb, var(--color-sky) 55%, var(--color-elevate)),
     color-mix(in srgb, var(--color-surface) 70%, var(--color-sky))
   );
   color: var(--color-ocean);
@@ -65,7 +65,7 @@
   background: linear-gradient(
     90deg,
     var(--color-paper-deep),
-    color-mix(in srgb, var(--color-surface) 70%, white),
+    color-mix(in srgb, var(--color-surface) 70%, var(--color-elevate)),
     var(--color-paper-deep)
   );
   background-size: 200% 100%;
@@ -85,8 +85,7 @@
   border-radius: 1.25rem;
   background:
     radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--color-sky) 55%, transparent), transparent 55%),
-    radial-gradient(90% 70% at 100% 100%, color-mix(in srgb, var(--color-sage) 50%, transparent), transparent 50%),
-    var(--color-surface);
+    radial-gradient(90% 70% at 100% 100%, color-mix(in srgb, var(--color-sage) 50%, transparent), transparent 50%);
   box-shadow:
     0 1px 0 rgb(255 255 255 / 0.7) inset,
     0 10px 28px -18px rgb(15 39 68 / 0.28);
@@ -124,8 +123,8 @@
   border-radius: 0.95rem;
   background: linear-gradient(
     145deg,
-    color-mix(in srgb, var(--color-sky) 80%, white),
-    color-mix(in srgb, var(--color-sage) 55%, white)
+    color-mix(in srgb, var(--color-sky) 80%, var(--color-elevate)),
+    color-mix(in srgb, var(--color-sage) 55%, var(--color-elevate))
   );
   color: var(--color-ocean);
   box-shadow: 0 6px 14px -8px rgb(15 39 68 / 0.35);
@@ -139,7 +138,7 @@
   margin-top: 1.25rem;
   padding: 0.65rem 1.2rem;
   border-radius: 0.85rem;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--color-primary) 92%, white), var(--color-primary));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-primary) 92%, var(--color-elevate)), var(--color-primary));
   color: var(--color-primary-foreground);
   font-size: 0.92rem;
   font-weight: 650;
@@ -166,7 +165,7 @@
   position: relative;
   border: 1px solid var(--color-border);
   border-radius: 1.1rem;
-  background: var(--color-surface);
+  background: transparent;
   box-shadow:
     0 1px 0 rgb(255 255 255 / 0.65) inset,
     0 8px 22px -18px rgb(15 39 68 / 0.22);
@@ -201,32 +200,28 @@
     --tone-accent: #5b87c7;
     --tone-ink: var(--color-ocean);
     background:
-      linear-gradient(160deg, color-mix(in srgb, var(--color-sky) 42%, white), transparent 58%),
-      var(--color-surface);
+      linear-gradient(160deg, color-mix(in srgb, var(--color-sky) 42%, var(--color-elevate)), transparent 58%);
   }
 
   &.tone-collected {
     --tone-accent: var(--color-success);
     --tone-ink: var(--color-success);
     background:
-      linear-gradient(160deg, color-mix(in srgb, var(--color-sage) 55%, white), transparent 58%),
-      var(--color-surface);
+      linear-gradient(160deg, color-mix(in srgb, var(--color-sage) 55%, var(--color-elevate)), transparent 58%);
   }
 
   &.tone-outstanding {
     --tone-accent: var(--color-warning);
     --tone-ink: var(--color-warning);
     background:
-      linear-gradient(160deg, color-mix(in srgb, #f6e7c4 70%, white), transparent 58%),
-      var(--color-surface);
+      linear-gradient(160deg, color-mix(in srgb, #f6e7c4 70%, var(--color-elevate)), transparent 58%);
   }
 
   &.tone-overdue {
     --tone-accent: var(--color-danger);
     --tone-ink: var(--color-danger);
     background:
-      linear-gradient(160deg, color-mix(in srgb, #f3d0d0 55%, white), transparent 58%),
-      var(--color-surface);
+      linear-gradient(160deg, color-mix(in srgb, #f3d0d0 55%, var(--color-elevate)), transparent 58%);
   }
 }
 
@@ -246,7 +241,7 @@
   width: 1.7rem;
   height: 1.7rem;
   border-radius: 0.5rem;
-  background: color-mix(in srgb, var(--tone-accent, var(--color-sky-strong)) 18%, white);
+  background: color-mix(in srgb, var(--tone-accent, var(--color-sky-strong)) 18%, var(--color-elevate));
   color: var(--tone-ink, var(--color-ocean));
   box-shadow: 0 1px 0 rgb(255 255 255 / 0.55) inset;
 }
@@ -296,8 +291,7 @@
 
 .chart-panel {
   background:
-    radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, var(--color-sky) 40%, transparent), transparent 55%),
-    var(--color-surface);
+    radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, var(--color-sky) 40%, transparent), transparent 55%);
 }
 
 .collection-panel {
@@ -322,7 +316,7 @@
 .progress-track {
   height: 0.7rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--color-paper-deep) 80%, white);
+  background: color-mix(in srgb, var(--color-paper-deep) 80%, var(--color-elevate));
   overflow: hidden;
 }
 
@@ -333,7 +327,7 @@
   border-radius: inherit;
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--color-primary) 70%, white),
+    color-mix(in srgb, var(--color-primary) 70%, var(--color-elevate)),
     var(--color-primary) 55%,
     var(--color-ocean)
   );
@@ -361,7 +355,7 @@
   height: 0.55rem;
   border-radius: 999px;
   overflow: hidden;
-  background: color-mix(in srgb, var(--color-paper-deep) 70%, white);
+  background: color-mix(in srgb, var(--color-paper-deep) 70%, var(--color-elevate));
 }
 
 .mix-slice {
@@ -440,14 +434,12 @@
 
 .pulse-panel {
   background:
-    radial-gradient(80% 70% at 0% 0%, color-mix(in srgb, var(--color-sage) 45%, transparent), transparent 55%),
-    var(--color-surface);
+    radial-gradient(80% 70% at 0% 0%, color-mix(in srgb, var(--color-sage) 45%, transparent), transparent 55%);
 }
 
 .list-panel {
   background:
-    radial-gradient(80% 60% at 100% 100%, color-mix(in srgb, var(--color-paper-deep) 70%, transparent), transparent 55%),
-    var(--color-surface);
+    radial-gradient(80% 60% at 100% 100%, color-mix(in srgb, var(--color-paper-deep) 70%, transparent), transparent 55%);
 
   h2 {
     margin: 0 0 0.85rem;
@@ -581,7 +573,7 @@
   }
 
   &.collected {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--color-primary) 75%, white), var(--color-primary));
+    background: linear-gradient(180deg, color-mix(in srgb, var(--color-primary) 75%, var(--color-elevate)), var(--color-primary));
   }
 
   .bar-group:hover & {
@@ -620,7 +612,7 @@
   padding: 0.8rem 0.4rem;
   border: 1px solid var(--color-border);
   border-radius: 0.9rem;
-  background: color-mix(in srgb, var(--color-surface) 88%, var(--color-paper-deep));
+  background: transparent;
   color: var(--color-text-muted);
   text-align: center;
   box-shadow: 0 1px 0 rgb(255 255 255 / 0.55) inset;
@@ -645,17 +637,17 @@
 
   &.tone-sky {
     --tone-accent: #5b87c7;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--color-sky) 50%, white), var(--color-surface));
+    background: linear-gradient(180deg, color-mix(in srgb, var(--color-sky) 50%, var(--color-elevate)), transparent);
   }
 
   &.tone-sage {
     --tone-accent: var(--color-success);
-    background: linear-gradient(180deg, color-mix(in srgb, var(--color-sage) 60%, white), var(--color-surface));
+    background: linear-gradient(180deg, color-mix(in srgb, var(--color-sage) 60%, var(--color-elevate)), transparent);
   }
 
   &.tone-warm {
     --tone-accent: var(--color-warning);
-    background: linear-gradient(180deg, color-mix(in srgb, #f3e4c4 65%, white), var(--color-surface));
+    background: linear-gradient(180deg, color-mix(in srgb, #f3e4c4 65%, var(--color-elevate)), transparent);
   }
 }
 
@@ -667,7 +659,7 @@
   height: 1.65rem;
   margin-bottom: 0.15rem;
   border-radius: 0.5rem;
-  background: color-mix(in srgb, var(--tone-accent, var(--color-sky-strong)) 18%, white);
+  background: color-mix(in srgb, var(--tone-accent, var(--color-sky-strong)) 18%, var(--color-elevate));
   color: var(--tone-accent, var(--color-ocean));
 }
 
@@ -727,27 +719,27 @@
   letter-spacing: 0.04em;
 
   &[data-status='paid'] {
-    background: color-mix(in srgb, var(--color-success) 16%, white);
+    background: color-mix(in srgb, var(--color-success) 16%, var(--color-elevate));
     color: var(--color-success);
   }
 
   &[data-status='due'] {
-    background: color-mix(in srgb, var(--color-warning) 16%, white);
+    background: color-mix(in srgb, var(--color-warning) 16%, var(--color-elevate));
     color: var(--color-warning);
   }
 
   &[data-status='overdue'] {
-    background: color-mix(in srgb, var(--color-danger) 14%, white);
+    background: color-mix(in srgb, var(--color-danger) 14%, var(--color-elevate));
     color: var(--color-danger);
   }
 
   &[data-status='upcoming'] {
-    background: color-mix(in srgb, var(--color-sky) 55%, white);
+    background: color-mix(in srgb, var(--color-sky) 55%, var(--color-elevate));
     color: var(--color-ocean);
   }
 
   &.sky {
-    background: color-mix(in srgb, var(--color-sky) 70%, white);
+    background: color-mix(in srgb, var(--color-sky) 70%, var(--color-elevate));
     color: var(--color-ocean);
     text-transform: none;
     letter-spacing: 0;
@@ -759,8 +751,7 @@
   margin-top: 1rem;
   background:
     radial-gradient(70% 80% at 0% 100%, color-mix(in srgb, #f3d0d0 35%, transparent), transparent 50%),
-    radial-gradient(70% 80% at 100% 0%, color-mix(in srgb, var(--color-sky) 40%, transparent), transparent 55%),
-    var(--color-surface);
+    radial-gradient(70% 80% at 100% 0%, color-mix(in srgb, var(--color-sky) 40%, transparent), transparent 55%);
 }
 
 .attention-grid {
@@ -772,7 +763,7 @@
   padding: 0.85rem 0.9rem;
   border: 1px solid var(--color-border);
   border-radius: 0.9rem;
-  background: color-mix(in srgb, var(--color-surface) 88%, white);
+  background: transparent;
   box-shadow: 0 1px 0 rgb(255 255 255 / 0.55) inset;
   transition:
     transform 0.18s ease,
@@ -789,17 +780,17 @@
 
   &.tone-overdue {
     --tone-accent: var(--color-danger);
-    background: linear-gradient(180deg, color-mix(in srgb, #f7e0e0 55%, white), var(--color-surface));
+    background: linear-gradient(180deg, color-mix(in srgb, #f7e0e0 55%, var(--color-elevate)), transparent);
   }
 
   &.tone-outstanding {
     --tone-accent: var(--color-warning);
-    background: linear-gradient(180deg, color-mix(in srgb, #f6e7c4 55%, white), var(--color-surface));
+    background: linear-gradient(180deg, color-mix(in srgb, #f6e7c4 55%, var(--color-elevate)), transparent);
   }
 
   &.tone-sky {
     --tone-accent: #5b87c7;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--color-sky) 45%, white), var(--color-surface));
+    background: linear-gradient(180deg, color-mix(in srgb, var(--color-sky) 45%, var(--color-elevate)), transparent);
   }
 
   h3 {

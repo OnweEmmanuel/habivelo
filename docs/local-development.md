@@ -37,7 +37,7 @@ docker compose exec api php artisan habivelo:send-rent-due-reminders
 
 Then open Mailpit at `http://localhost:8025`. Each email includes the tenant payment reference, landlord bank details (or demo placeholders), and the maintenance report link.
 
-For production, switch to Resend: set `MAIL_MAILER=resend` and `RESEND_API_KEY=...` (see `apps/api/.env.example`). Keep Mailpit for local development.
+For production, use Resend SMTP (see `apps/api/.env.example` and `docs/deployment.md`). Keep Mailpit for local development. On free Render hosting there is no Compose `scheduler`; use the secured HTTP trigger documented in the deployment guide.
 
 ## Logs
 

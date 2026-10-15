@@ -79,21 +79,21 @@
 }
 
 .btn-danger {
-  background: color-mix(in srgb, var(--color-danger) 10%, white);
+  background: color-mix(in srgb, var(--color-danger) 10%, var(--color-elevate));
   color: var(--color-danger);
-  border-color: color-mix(in srgb, var(--color-danger) 25%, white);
+  border-color: color-mix(in srgb, var(--color-danger) 25%, var(--color-elevate));
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-danger) 16%, white);
+  background: color-mix(in srgb, var(--color-danger) 16%, var(--color-elevate));
 }
 
 .limit-banner {
   margin-bottom: 1rem;
   padding: 0.85rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--color-warning) 35%, white);
+  border: 1px solid color-mix(in srgb, var(--color-warning) 35%, var(--color-elevate));
   border-radius: 0.85rem;
-  background: color-mix(in srgb, var(--color-warning) 12%, white);
+  background: color-mix(in srgb, var(--color-warning) 12%, var(--color-elevate));
   color: var(--color-warning);
   font-size: 0.9rem;
 }
@@ -101,7 +101,7 @@
 .panel {
   border: 1px solid var(--color-border);
   border-radius: 1.1rem;
-  background: var(--color-surface);
+  background: transparent;
   box-shadow: var(--shadow);
   padding: 1.15rem 1.2rem;
 }
@@ -130,7 +130,7 @@
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 0.9rem;
-  background: color-mix(in srgb, var(--color-sky) 70%, white);
+  background: color-mix(in srgb, var(--color-sky) 70%, var(--color-elevate));
   color: var(--color-ocean);
 }
 
@@ -145,7 +145,7 @@
   padding: 1rem 1.05rem;
   border: 1px solid var(--color-border);
   border-radius: 0.95rem;
-  background: color-mix(in srgb, var(--color-surface) 92%, var(--color-paper-deep));
+  background: transparent;
 }
 
 .card-top {
@@ -188,7 +188,7 @@
 }
 
 .chip.active {
-  background: color-mix(in srgb, var(--color-success) 14%, white);
+  background: color-mix(in srgb, var(--color-success) 14%, var(--color-elevate));
   color: var(--color-success);
 }
 
@@ -296,7 +296,7 @@
   padding: 0.45rem 0.75rem;
   border: 1px solid var(--color-border);
   border-radius: 0.65rem;
-  background: #fffdf8;
+  background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
   font-size: 0.88rem;
@@ -311,7 +311,7 @@
 .field input:read-only,
 .field input:disabled,
 .field select:disabled {
-  background: color-mix(in srgb, var(--color-paper-deep) 55%, white);
+  background: color-mix(in srgb, var(--color-paper-deep) 55%, var(--color-elevate));
   color: var(--color-text-muted);
   cursor: not-allowed;
 }
@@ -319,7 +319,7 @@
 .field select {
   appearance: none;
   padding-right: 2.35rem;
-  background-color: #fffdf8;
+  background-color: var(--color-surface);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
@@ -429,7 +429,7 @@
   padding: 0;
   border: 1px solid var(--color-border);
   border-radius: 0.85rem;
-  background: color-mix(in srgb, var(--color-surface) 92%, white);
+  background: transparent;
   overflow: auto;
 }
 
@@ -561,52 +561,52 @@
 
   &.tone-edit {
     color: var(--color-ocean-soft);
-    background: color-mix(in srgb, var(--color-sky) 45%, white);
+    background: color-mix(in srgb, var(--color-sky) 45%, var(--color-elevate));
     border-color: color-mix(in srgb, var(--color-sky-strong) 40%, var(--color-border));
 
     &:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--color-sky) 70%, white);
+      background: color-mix(in srgb, var(--color-sky) 70%, var(--color-elevate));
       color: var(--color-ocean);
     }
   }
 
   &.tone-link {
     color: var(--color-primary);
-    background: color-mix(in srgb, var(--color-primary) 10%, white);
-    border-color: color-mix(in srgb, var(--color-primary) 22%, white);
+    background: color-mix(in srgb, var(--color-primary) 10%, var(--color-elevate));
+    border-color: color-mix(in srgb, var(--color-primary) 22%, var(--color-elevate));
 
     &:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--color-primary) 16%, white);
+      background: color-mix(in srgb, var(--color-primary) 16%, var(--color-elevate));
     }
   }
 
   &.tone-success {
     color: var(--color-success);
-    background: color-mix(in srgb, var(--color-success) 12%, white);
-    border-color: color-mix(in srgb, var(--color-success) 24%, white);
+    background: color-mix(in srgb, var(--color-success) 12%, var(--color-elevate));
+    border-color: color-mix(in srgb, var(--color-success) 24%, var(--color-elevate));
 
     &:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--color-success) 18%, white);
+      background: color-mix(in srgb, var(--color-success) 18%, var(--color-elevate));
     }
   }
 
   &.tone-warning {
     color: var(--color-warning);
-    background: color-mix(in srgb, var(--color-warning) 12%, white);
-    border-color: color-mix(in srgb, var(--color-warning) 26%, white);
+    background: color-mix(in srgb, var(--color-warning) 12%, var(--color-elevate));
+    border-color: color-mix(in srgb, var(--color-warning) 26%, var(--color-elevate));
 
     &:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--color-warning) 18%, white);
+      background: color-mix(in srgb, var(--color-warning) 18%, var(--color-elevate));
     }
   }
 
   &.tone-danger {
     color: var(--color-danger);
-    background: color-mix(in srgb, var(--color-danger) 10%, white);
-    border-color: color-mix(in srgb, var(--color-danger) 24%, white);
+    background: color-mix(in srgb, var(--color-danger) 10%, var(--color-elevate));
+    border-color: color-mix(in srgb, var(--color-danger) 24%, var(--color-elevate));
 
     &:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--color-danger) 16%, white);
+      background: color-mix(in srgb, var(--color-danger) 16%, var(--color-elevate));
     }
   }
 
@@ -664,7 +664,7 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  background: color-mix(in srgb, var(--color-surface) 80%, var(--color-paper-deep));
+  background: transparent;
 }
 
 .data-table tbody tr:last-child td {
@@ -672,7 +672,7 @@
 }
 
 .data-table .sub-row td {
-  background: color-mix(in srgb, var(--color-surface) 88%, var(--color-sky));
+  background: transparent;
 }
 
 .cell-title {

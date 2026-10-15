@@ -74,12 +74,12 @@
 }
 
 .nav a:hover {
-  background: color-mix(in srgb, var(--color-paper-deep) 80%, white);
+  background: color-mix(in srgb, var(--color-paper-deep) 80%, var(--color-elevate));
   color: var(--color-text);
 }
 
 .nav a.active {
-  background: color-mix(in srgb, var(--color-sky) 70%, white);
+  background: color-mix(in srgb, var(--color-sky) 70%, var(--color-elevate));
   color: var(--color-ocean);
 }
 
@@ -102,7 +102,7 @@
 
   &:hover,
   &.active {
-    background: color-mix(in srgb, var(--color-sky) 55%, white);
+    background: color-mix(in srgb, var(--color-sky) 55%, var(--color-elevate));
   }
 }
 
@@ -140,7 +140,7 @@
 }
 
 .logout:hover {
-  background: color-mix(in srgb, var(--color-danger) 10%, white);
+  background: color-mix(in srgb, var(--color-danger) 10%, var(--color-elevate));
   color: var(--color-danger);
 }
 
@@ -189,8 +189,8 @@
   border-radius: 0.75rem;
   background: linear-gradient(
     135deg,
-    color-mix(in srgb, var(--color-sky) 70%, white),
-    color-mix(in srgb, var(--color-primary) 18%, white)
+    color-mix(in srgb, var(--color-sky) 70%, var(--color-elevate)),
+    color-mix(in srgb, var(--color-primary) 18%, var(--color-elevate))
   );
   color: var(--color-ocean);
   font: inherit;

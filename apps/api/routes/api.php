@@ -9,12 +9,18 @@ use App\Http\Controllers\HealthController;
 use App\Http\Controllers\MaintenanceRequestController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\RentChargeController;
+use App\Http\Controllers\SchedulerTriggerController;
 use App\Http\Controllers\TenancyController;
 use App\Http\Controllers\TenantController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthController::class);
 Route::get('/currency/rates', [CurrencyController::class, 'rates']);
+
+Route::post('/internal/scheduler/rent-reminders', [SchedulerTriggerController::class, 'rentReminders'])
+    ->middleware('throttle:6,1');
+Route::post('/internal/scheduler/run', [SchedulerTriggerController::class, 'scheduleRun'])
+    ->middleware('throttle:30,1');
 
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');

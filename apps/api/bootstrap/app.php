@@ -19,7 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
             ->timezone('Africa/Lagos');
     })
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Render (and most PaaS) terminate TLS at a reverse proxy.
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

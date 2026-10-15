@@ -1,17 +1,21 @@
-# habivelo
-Habivelo is a modern rental-property management platform for independent landlords—bringing properties, tenants, rent tracking, leases, and maintenance into one clear, reliable workspace.
+# Habivelo
 
-Habivelo currently contains infrastructure only. There are no product features, authentication flows, or property-management screens yet.
+Habivelo is a rental-property management platform for independent landlords—properties, tenants, tenancies, rent tracking, maintenance, and rent-due reminders in one workspace.
+
+## Stack
+
+- **Frontend:** Angular 22 (`apps/web`)
+- **Backend:** Laravel 13 JSON API + Sanctum (`apps/api`)
+- **Database:** PostgreSQL 17
+- **Local orchestration:** Docker Compose + Makefile
 
 ## Prerequisites
 
-- Docker Desktop
-- Docker Compose (included with Docker Desktop)
+- Docker Desktop (with Compose)
 
 ## First run
 
 ```bash
-cd /Users/3mmanu3l/Projects/habivelo
 make setup
 ```
 
@@ -40,11 +44,12 @@ PostgreSQL is published on `localhost:5433`.
 ```text
 apps/api/                  Laravel API
 apps/web/                  Angular frontend
-infrastructure/nginx/      future Nginx placeholder
-docs/architecture.md       application and deployment shape
-docs/local-development.md  day-to-day commands and troubleshooting
+infrastructure/nginx/      optional same-origin proxy (not used on Render)
+docs/architecture.md       system shape
+docs/local-development.md  day-to-day commands
+docs/deployment.md         Render + Neon production guide
 docker-compose.yml         local Docker Compose stack
-docker-compose.prod.yml    intended production topology
+docker-compose.prod.yml    production reference (not used by Render)
 Makefile
 .env.example
 ```
@@ -53,3 +58,4 @@ Makefile
 
 - [Architecture](docs/architecture.md)
 - [Local development](docs/local-development.md)
+- [Production deployment (Render + Neon)](docs/deployment.md)

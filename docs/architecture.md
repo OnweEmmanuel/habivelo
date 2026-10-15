@@ -1,14 +1,47 @@
 # Architecture
 
-Habivelo is a Docker Compose application with an Angular frontend, a Laravel JSON API, and PostgreSQL. Mailpit captures outbound mail in development. The repository currently contains this infrastructure only.
+Habivelo is a rental-property management platform for independent landlords.
 
 ## Applications
 
-Angular (`apps/web`) is a strict standalone application with routing and SCSS. Tailwind is integrated with the Angular CLI (`ng add tailwindcss`), which adds `src/tailwind.css`, PostCSS, and the Tailwind styles entry. Global semantic tokens live in `src/styles.scss`: background, surface, text, muted text, border, primary, success, warning, danger, radius, and shadow.
+| App | Stack | Role |
+| --- | --- | --- |
+| `apps/web` | Angular 22 (standalone, signals, SCSS + Tailwind 4) | Landlord SPA + public maintenance report page |
+| `apps/api` | Laravel 13 JSON API + Sanctum Bearer tokens | Auth, portfolio, rent, maintenance, account, reminders |
 
-The browser talks only to the Angular dev server on port 4200. `proxy.conf.json` forwards `/api/*` to `http://api:8000` on the Compose network. That keeps API calls same-origin during development. The stack does not use permissive CORS for this path.
+PostgreSQL stores application data. Local mail uses Mailpit; production mail uses Resend (or another Laravel mailer).
 
-Laravel (`apps/api`) is a JSON API. `GET /api/health` returns:
+## Local development
+
+Docker Compose (`docker-compose.yml`) runs:
+
+| Service | Role | Port |
+| --- | --- | --- |
+| `web` | Angular `ng serve` with `/api` proxy | 4200 |
+| `api` | Laravel (`Dockerfile` + volume mount) | 8000 |
+| `scheduler` | `php artisan schedule:work` | — |
+| `db` | PostgreSQL 17 | 5433 → 5432 |
+| `mailpit` | SMTP capture | 1025 / 8025 |
+
+The browser talks only to the Angular dev server. `apps/web/proxy.conf.json` forwards `/api/*` to `http://api:8000` on the Compose network (same-origin in the browser).
+
+## Production (Render + Neon)
+
+Documented in [deployment.md](deployment.md).
+
+| Piece | Host |
+| --- | --- |
+| Angular static build | Render Static Site |
+| Laravel API (`Dockerfile.prod`) | Render Web Service |
+| PostgreSQL | Neon |
+| Rent reminders | External cron → `POST /api/internal/scheduler/rent-reminders` |
+| Mail | Resend via env |
+
+The SPA is built with `API_BASE_URL` pointing at the API origin. CORS allows `FRONTEND_URL`. This differs from a same-origin nginx proxy; `infrastructure/nginx` remains optional for that alternate topology.
+
+## Health
+
+`GET /api/health` returns:
 
 ```json
 {
@@ -17,27 +50,4 @@ Laravel (`apps/api`) is a JSON API. `GET /api/health` returns:
 }
 ```
 
-PostgreSQL connection settings and the Mailpit SMTP host come from environment variables. Compose supplies them from the repository root `.env`. The Laravel application key stays in `apps/api/.env`.
-
-## Local Compose services
-
-| Service | Role | Published port |
-| --- | --- | --- |
-| `web` | Angular dev server, source-mounted with live reload | 4200 |
-| `api` | Laravel, source-mounted, hostname `api` | 8000 |
-| `db` | PostgreSQL, database and user `habivelo`, named volume | 5433 |
-| `mailpit` | SMTP capture and web inbox | 1025 and 8025 |
-
-Inside Compose, the API reaches PostgreSQL at `db:5432` and Mailpit at `mailpit:1025`.
-
-## Production direction
-
-`docker-compose.prod.yml` describes the intended production topology. It is not a finished deployment.
-
-- Angular is compiled to static assets.
-- Nginx serves those assets and proxies `/api` to Laravel, so the browser still uses one origin.
-- Laravel runs on a production PHP runtime.
-- PostgreSQL is a managed database outside Compose.
-- Secrets and connection settings come from the deployment environment, not from a committed env file.
-
-`infrastructure/nginx` is the placeholder for that future Nginx configuration.
+Laravel’s built-in `/up` endpoint is also available.
