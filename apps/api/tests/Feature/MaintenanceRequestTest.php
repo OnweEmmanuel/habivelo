@@ -97,6 +97,42 @@ class MaintenanceRequestTest extends TestCase
         ]);
     }
 
+    public function test_public_page_lists_only_this_tenants_recent_requests(): void
+    {
+        $user = User::factory()->create();
+        $property = Property::create(['user_id' => $user->id, 'name' => 'Garden Cottage']);
+        $tenant = Tenant::create(['user_id' => $user->id, 'name' => 'Bola', 'email' => 'bola@example.com']);
+        $neighbour = Tenant::create(['user_id' => $user->id, 'name' => 'Kemi', 'email' => 'kemi@example.com']);
+
+        foreach (range(1, 6) as $i) {
+            $row = MaintenanceRequest::create([
+                'property_id' => $property->id,
+                'tenant_id' => $tenant->id,
+                'title' => "Issue {$i}",
+                'priority' => MaintenanceRequest::PRIORITY_MEDIUM,
+                'status' => MaintenanceRequest::STATUS_QUEUED,
+                'source' => MaintenanceRequest::SOURCE_TENANT,
+            ]);
+            // Distinct timestamps so "newest first" is well defined.
+            $row->forceFill(['created_at' => now()->subDays(10 - $i)])->save();
+        }
+        MaintenanceRequest::create([
+            'property_id' => $property->id,
+            'tenant_id' => $neighbour->id,
+            'title' => 'Neighbour issue',
+            'priority' => MaintenanceRequest::PRIORITY_LOW,
+            'status' => MaintenanceRequest::STATUS_QUEUED,
+            'source' => MaintenanceRequest::SOURCE_TENANT,
+        ]);
+
+        $response = $this->getJson('/api/public/maintenance/'.$tenant->request_token)->assertOk();
+
+        $response->assertJsonCount(5, 'recent_requests')
+            ->assertJsonPath('recent_requests.0.title', 'Issue 6')
+            ->assertJsonPath('recent_requests.0.status', 'queued');
+        $this->assertNotContains('Neighbour issue', array_column($response->json('recent_requests'), 'title'));
+    }
+
     public function test_public_submit_requires_active_tenancy(): void
     {
         $user = User::factory()->create();

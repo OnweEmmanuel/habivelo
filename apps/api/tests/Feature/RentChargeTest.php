@@ -45,6 +45,7 @@ class RentChargeTest extends TestCase
         $list->assertJsonPath('charges.0.amount', 250000);
         $list->assertJsonPath('charges.0.tenancy.tenant.payment_reference', $tenant->fresh()->payment_reference);
         $this->assertNotEmpty($list->json('charges.0.tenancy.tenant.payment_reference'));
+        $list->assertJsonPath('charges.0.tenancy.tenant.request_url', $tenant->fresh()->requestUrl());
         $this->assertContains($list->json('charges.0.display_status'), ['upcoming', 'due', 'overdue', 'paid']);
     }
 

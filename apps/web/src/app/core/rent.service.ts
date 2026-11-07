@@ -25,6 +25,8 @@ export interface RentChargeRecord {
       email: string | null;
       phone?: string | null;
       payment_reference?: string | null;
+      /** The tenant's personal repair-report page. */
+      request_url?: string | null;
     } | null;
   };
 }

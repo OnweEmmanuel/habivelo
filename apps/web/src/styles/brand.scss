@@ -117,38 +117,6 @@ html.lenis body {
   }
 }
 
-// Signed-in area, transition layer: app pages not yet redesigned still read the old
-// --color-* / --font-* tokens. Re-point them at the dark brand palette so those pages fit
-// the new shell until each one is rebuilt with `hv-*` primitives. Remove once all are done.
-.hv-app {
-  --color-background: #111217;
-  --color-surface: #181a21;
-  --color-elevate: #1e2129;
-  --color-text: #dfe5eb;
-  --color-text-muted: #98a1ad;
-  --color-border: #2b2f3a;
-  --color-primary: #ef233c;
-  --color-primary-foreground: #ffffff;
-  --color-success: #4ade9b;
-  --color-warning: #ffc24b;
-  --color-danger: #ff4d63;
-  --color-ocean: #dfe5eb;
-  --color-ocean-soft: #98a1ad;
-  --color-sky: #272b35;
-  --color-sky-strong: #3a3f4b;
-  --color-sage: rgb(74 222 155 / 0.12);
-  --color-paper-deep: #181a21;
-  --color-night: #0b0c10;
-  --color-night-fg: #dfe5eb;
-  --color-night-muted: #98a1ad;
-  --font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-data: 'Plus Jakarta Sans', system-ui, sans-serif;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow-lift: 0 24px 60px -24px rgb(0 0 0 / 0.8);
-  --brand-gradient: linear-gradient(#dfe5eb, #dfe5eb);
-}
-
 .hv .hv-wrap {
   max-width: 1200px;
   margin: 0 auto;

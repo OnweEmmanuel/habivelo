@@ -193,14 +193,14 @@
                         <button
                           type="button"
                           class="hv-icon-btn"
-                          aria-label="Copy maintenance report link"
+                          aria-label="Share repair link"
                           [attr.aria-disabled]="!tenant.request_url || null"
                           [appTip]="
                             tenant.request_url
-                              ? 'Copy their repair report link'
+                              ? 'Share their repair link: WhatsApp, email or a QR card'
                               : 'No repair link yet'
                           "
-                          (click)="tenant.request_url && copyReportLink(tenant)"
+                          (click)="tenant.request_url && openShare(tenant)"
                         >
                           <app-fa [icon]="icons.report" />
                         </button>
@@ -273,6 +273,10 @@
     </section>
   }
 </div>
+
+@if (panel() === 'share' && selected(); as tenant) {
+  <app-share-repair-link [tenant]="tenant" (closed)="closePanel()" />
+}
 
 @if (panel() === 'link' && selected(); as tenant) {
   <app-tenancy-dialog

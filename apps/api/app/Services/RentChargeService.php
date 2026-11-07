@@ -90,7 +90,7 @@ class RentChargeService
         $tenancies = Tenancy::query()
             ->where('status', Tenancy::STATUS_ACTIVE)
             ->whereHas('property', fn ($q) => $q->where('user_id', $user->id))
-            ->with(['property:id,name,address,user_id', 'tenant:id,name,email,payment_reference'])
+            ->with(['property:id,name,address,user_id', 'tenant:id,name,email,payment_reference,request_token'])
             ->orderBy('start_date')
             ->get();
 

@@ -33,16 +33,17 @@ import {
 
 import { FaIcon } from '../shared/fa-icon';
 import { createTableState } from '../shared/table-state';
+import { ShareRepairLink } from '../shared/share-repair-link';
 import { TenancyDialog } from '../shared/tenancy-dialog';
 import { Tooltip } from '../shared/tooltip';
 import { ToastService } from '../shared/toast.service';
 
-type PanelMode = 'closed' | 'create' | 'edit' | 'link';
+type PanelMode = 'closed' | 'create' | 'edit' | 'link' | 'share';
 type TenantFilter = 'all' | 'housed' | 'unassigned';
 
 @Component({
   selector: 'app-tenants',
-  imports: [ReactiveFormsModule, FaIcon, TenancyDialog, Tooltip],
+  imports: [ReactiveFormsModule, FaIcon, TenancyDialog, Tooltip, ShareRepairLink],
   templateUrl: './tenants.html',
   styleUrl: './tenants.scss',
 })
@@ -143,6 +144,12 @@ export class Tenants implements OnInit {
     });
   }
 
+  /** Ways to hand this tenant their repair link: WhatsApp, email, copy or a QR card. */
+  openShare(tenant: TenantRecord): void {
+    this.selected.set(tenant);
+    this.panel.set('share');
+  }
+
   /** Start an agreement for this tenant right here, picking the property in the dialog. */
   openLink(tenant: TenantRecord): void {
     this.selected.set(tenant);
@@ -230,20 +237,6 @@ export class Tenants implements OnInit {
         this.notifyError(err);
       },
     });
-  }
-
-  async copyReportLink(tenant: TenantRecord): Promise<void> {
-    if (!tenant.request_url) {
-      this.toast.warning('No report link available yet.');
-      return;
-    }
-
-    try {
-      await navigator.clipboard.writeText(tenant.request_url);
-      this.toast.success(`Copied maintenance link for ${tenant.name}.`);
-    } catch {
-      this.toast.danger('Unable to copy link from this browser.');
-    }
   }
 
   async copyPaymentReference(tenant: TenantRecord): Promise<void> {

@@ -19,10 +19,21 @@ export interface MaintenanceRequestRecord {
   updated_at?: string;
 }
 
+export interface PublicMaintenanceRequest {
+  id: number;
+  title: string;
+  status: MaintenanceStatus;
+  priority: MaintenancePriority;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
 export interface PublicMaintenanceContext {
   tenant: { name: string };
   property: { name: string; address: string | null } | null;
   can_submit: boolean;
+  /** This tenant's own latest reports, newest first. */
+  recent_requests?: PublicMaintenanceRequest[];
 }
 
 @Injectable({ providedIn: 'root' })
