@@ -37,7 +37,8 @@ class EmailVerificationController extends Controller
         $user = User::query()->where('email', $validated['email'])->first();
 
         if ($user && ! $user->hasVerifiedEmail()) {
-            $user->sendEmailVerificationNotification();
+            // Report and carry on: the reply must look the same whether or not the account exists.
+            rescue(fn () => $user->sendEmailVerificationNotification());
         }
 
         return response()->json([

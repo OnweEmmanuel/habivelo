@@ -29,12 +29,21 @@ class AuthController extends Controller
             'plan' => 'free',
         ]);
 
-        $user->sendEmailVerificationNotification();
+        // The account exists either way; a mail outage must not turn signup into an error.
+        // The check-email page lets the user ask for the link again.
+        $sent = rescue(function () use ($user) {
+            $user->sendEmailVerificationNotification();
+
+            return true;
+        }, false);
 
         return response()->json([
-            'message' => 'Account created. Please check your email to verify your address before signing in.',
+            'message' => $sent
+                ? 'Account created. Please check your email to verify your address before signing in.'
+                : 'Account created, but we could not send the verification email just now. Use "Resend email" to try again.',
             'email' => $user->email,
             'verification_required' => true,
+            'verification_email_sent' => $sent,
         ], 201);
     }
 

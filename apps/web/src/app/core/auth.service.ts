@@ -64,6 +64,8 @@ interface RegisterResponse {
   message: string;
   email: string;
   verification_required: boolean;
+  /** False when the account was created but the verification email couldn't be sent. */
+  verification_email_sent?: boolean;
 }
 
 export interface PasswordCodeResponse {

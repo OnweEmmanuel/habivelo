@@ -74,9 +74,12 @@ export class Signup implements OnInit {
         password_confirmation: confirmPassword,
       })
       .subscribe({
-        next: () => {
+        next: (response) => {
           this.submitting.set(false);
-          void this.router.navigate(['/check-email'], { queryParams: { email } });
+          const sent = response.verification_email_sent !== false;
+          void this.router.navigate(['/check-email'], {
+            queryParams: sent ? { email } : { email, sent: 0 },
+          });
         },
         error: (error) => {
           this.submitting.set(false);
