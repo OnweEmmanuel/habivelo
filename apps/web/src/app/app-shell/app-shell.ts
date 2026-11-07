@@ -41,7 +41,6 @@ import { ConfirmService } from '../shared/confirm.service';
 import { CurrencyPicker } from '../shared/currency-picker';
 import { FaIcon } from '../shared/fa-icon';
 import { ToastHost } from '../shared/toast-host';
-import { ToastService } from '../shared/toast.service';
 
 interface NavItem {
   path: string;
@@ -67,12 +66,11 @@ export class AppShell implements OnInit, OnDestroy {
   private readonly document = inject(DOCUMENT);
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);
-  private readonly toast = inject(ToastService);
   protected readonly auth = inject(AuthService);
   protected readonly currency = inject(CurrencyService);
 
   protected readonly menuOpen = signal(false);
-  protected readonly isPro = computed(() => (this.auth.user()?.plan ?? 'free') === 'pro');
+  protected readonly isPro = computed(() => (this.auth.user()?.plan ?? 'free') !== 'free');
 
   protected readonly icons = {
     home: faHouseChimney,
@@ -175,10 +173,6 @@ export class AppShell implements OnInit, OnDestroy {
 
   protected onCurrencyChange(code: string): void {
     this.currency.setDisplayCurrency(code);
-  }
-
-  protected upgradeSoon(): void {
-    this.toast.info('Pro upgrades are coming soon. We’ll notify you when billing opens.');
   }
 
   protected logout(): void {

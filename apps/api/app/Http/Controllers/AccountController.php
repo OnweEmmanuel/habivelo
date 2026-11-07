@@ -113,7 +113,7 @@ class AccountController extends Controller
         $propertyCount = Property::query()->where('user_id', $user->id)->count();
         $tenantCount = Tenant::query()->where('user_id', $user->id)->count();
         $activeTenancyCount = PlanLimits::activeTenancyCount($user);
-        $plan = $user->plan ?: 'free';
+        $plan = PlanLimits::planKey($user);
         $isPro = PlanLimits::isPro($user);
 
         return [
@@ -134,13 +134,10 @@ class AccountController extends Controller
             ],
             'plan' => [
                 'key' => $plan,
-                'label' => $isPro ? 'Pro' : 'Free',
+                'label' => PlanLimits::label($user),
                 'is_pro' => $isPro,
-                'limits' => [
-                    'properties' => $isPro ? null : PlanLimits::FREE_PROPERTY_LIMIT,
-                    'tenants' => $isPro ? null : PlanLimits::FREE_TENANT_LIMIT,
-                    'tenancies' => $isPro ? null : PlanLimits::FREE_TENANCY_LIMIT,
-                ],
+                'limits' => PlanLimits::limits($user),
+                'features' => PlanLimits::PLANS[$plan]['features'],
                 'usage' => [
                     'properties' => $propertyCount,
                     'tenants' => $tenantCount,
@@ -155,7 +152,9 @@ class AccountController extends Controller
             ],
             'reminders' => [
                 'email_rent_reminders' => (bool) ($user->email_rent_reminders ?? true),
+                // WhatsApp is a Pro feature and isn't built yet.
                 'whatsapp_rent_reminders_available' => false,
+                'whatsapp_included' => PlanLimits::hasFeature($user, 'whatsapp_reminders'),
             ],
         ];
     }

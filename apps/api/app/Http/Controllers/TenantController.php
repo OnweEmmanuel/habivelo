@@ -30,9 +30,9 @@ class TenantController extends Controller
         return response()->json([
             'tenants' => $tenants->map(fn (Tenant $tenant) => $this->serialize($tenant)),
             'limits' => [
-                'plan' => $request->user()->plan ?? 'free',
-                'max_tenants' => PlanLimits::isPro($request->user()) ? null : PlanLimits::FREE_TENANT_LIMIT,
-                'max_tenancies' => PlanLimits::isPro($request->user()) ? null : PlanLimits::FREE_TENANCY_LIMIT,
+                'plan' => PlanLimits::planKey($request->user()),
+                'max_tenants' => PlanLimits::maxTenants($request->user()),
+                'max_tenancies' => PlanLimits::maxTenancies($request->user()),
                 'can_add' => PlanLimits::canAddTenant($request->user()),
                 'can_add_tenancy' => PlanLimits::canAddTenancy($request->user()),
             ],

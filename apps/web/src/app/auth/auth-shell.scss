@@ -306,7 +306,7 @@
     width: 44px;
     padding: 0;
     border: 1px solid var(--hv-line);
-    border-radius: 999px;
+    border-radius: var(--hv-radius);
 
     .hv-underline {
       display: none;

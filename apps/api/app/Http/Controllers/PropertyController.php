@@ -35,9 +35,9 @@ class PropertyController extends Controller
         return response()->json([
             'properties' => $properties->map(fn (Property $property) => $this->serialize($property)),
             'limits' => [
-                'plan' => $user->plan ?? 'free',
-                'max_properties' => PlanLimits::isPro($user) ? null : PlanLimits::FREE_PROPERTY_LIMIT,
-                'max_tenancies' => PlanLimits::isPro($user) ? null : PlanLimits::FREE_TENANCY_LIMIT,
+                'plan' => PlanLimits::planKey($user),
+                'max_properties' => PlanLimits::maxProperties($user),
+                'max_tenancies' => PlanLimits::maxTenancies($user),
                 'can_add' => PlanLimits::canAddProperty($user),
                 'can_add_tenancy' => PlanLimits::canAddTenancy($user),
                 'active_tenancies' => PlanLimits::activeTenancyCount($user),
@@ -50,7 +50,7 @@ class PropertyController extends Controller
         $user = $request->user();
 
         if (! PlanLimits::canAddProperty($user)) {
-            return response()->json(PlanLimits::propertyLimitPayload(), 403);
+            return response()->json(PlanLimits::propertyLimitPayload($user), 403);
         }
 
         $validated = $request->validate([

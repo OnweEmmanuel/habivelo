@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Services\ExchangeRateService;
+use App\Support\PlanLimits;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -117,7 +118,7 @@ class AuthController extends Controller
             'email' => $user->email,
             'email_verified_at' => $user->email_verified_at,
             'preferred_currency' => $user->preferred_currency ?: 'NGN',
-            'plan' => $user->plan ?: 'free',
+            'plan' => PlanLimits::planKey($user),
         ];
     }
 }

@@ -37,10 +37,17 @@
       @if (!isPro()) {
         <div class="plan">
           <span class="plan-badge">Free plan</span>
-          <p>One property and three tenants included. Pro is on its way for bigger portfolios.</p>
-          <button type="button" class="hv-btn hv-btn-primary hv-btn-sm" (click)="upgradeSoon()">
-            <app-fa [icon]="icons.crown" /> See Pro
-          </button>
+          <p>
+            Pro, coming soon, adds up to 5 properties, WhatsApp reminders and spreadsheet import.
+          </p>
+          <a
+            class="hv-btn hv-btn-primary hv-btn-sm"
+            routerLink="/app/account"
+            fragment="plan"
+            (click)="closeMenu()"
+          >
+            <app-fa [icon]="icons.crown" /> Compare plans
+          </a>
         </div>
       }
 

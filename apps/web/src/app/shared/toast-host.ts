@@ -157,7 +157,7 @@ const TONE_TITLES: Record<ToastTone, string> = {
       height: 30px;
       padding: 0;
       border: 0;
-      border-radius: 999px;
+      border-radius: var(--hv-radius-sm);
       background: transparent;
       color: var(--hv-ice-muted);
       font-size: 13px;

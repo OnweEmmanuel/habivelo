@@ -57,8 +57,8 @@ h1 {
 
   > app-fa {
     position: absolute;
-    left: 20px;
-    font-size: 15px;
+    left: 16px;
+    font-size: 14px;
     color: var(--hv-ice-dim);
     pointer-events: none;
     transition: color 300ms var(--hv-ease);
@@ -70,10 +70,10 @@ h1 {
 
   input {
     width: 100%;
-    height: 56px;
-    padding: 0 20px 0 48px;
+    height: 46px;
+    padding: 0 16px 0 44px;
     border: 2px solid var(--hv-line);
-    border-radius: 999px;
+    border-radius: var(--hv-radius);
     outline: none;
     background: var(--hv-raised);
     color: var(--hv-ice);
@@ -120,10 +120,10 @@ h1 {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 40px;
-  padding: 0 14px;
+  height: 34px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--hv-radius-sm);
   background: var(--hv-card);
   color: var(--hv-ice-muted);
   font: 700 0.8125rem var(--hv-body);
@@ -268,7 +268,7 @@ h1 {
     gap: 8px;
     padding: 6px 12px;
     border: 1px solid var(--hv-line);
-    border-radius: 999px;
+    border-radius: var(--hv-radius-xs);
     background: var(--hv-raised);
     font-size: 0.8125rem;
     font-weight: 600;

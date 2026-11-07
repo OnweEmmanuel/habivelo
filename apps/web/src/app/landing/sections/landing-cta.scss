@@ -68,10 +68,10 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 60px;
-  padding: 0 8px 0 20px;
+  height: 52px;
+  padding: 0 6px 0 16px;
   border: 2px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--hv-radius);
   background: var(--hv-obsidian);
   transition:
     border-color 300ms var(--hv-ease),
