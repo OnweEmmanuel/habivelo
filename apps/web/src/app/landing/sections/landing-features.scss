@@ -208,7 +208,7 @@
   min-width: 0;
   padding: 10px 16px;
   border: 1px dashed var(--hv-line-strong);
-  border-radius: 999px;
+  border-radius: var(--hv-radius);
   background: var(--hv-obsidian);
 
   code {
@@ -269,7 +269,7 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 999px;
+  border-radius: var(--hv-radius);
   background: var(--hv-red);
   color: #fff;
 }
@@ -287,7 +287,7 @@
   gap: 14px;
   padding: 10px 20px 10px 10px;
   border: 1px solid var(--hv-line);
-  border-radius: 999px;
+  border-radius: var(--hv-radius-lg);
   background: var(--hv-raised);
 
   .ico {
@@ -296,7 +296,7 @@
     height: 40px;
     margin: 0;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--hv-radius-sm);
     background: var(--hv-card);
     font-size: 16px;
   }

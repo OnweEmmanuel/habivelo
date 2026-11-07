@@ -141,7 +141,7 @@ h3 .ico {
 
 .hero-pct {
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: var(--hv-radius-xs);
   background: rgb(17 18 23 / 0.25);
   font-size: 0.875rem;
   font-weight: 800;
@@ -322,7 +322,7 @@ h3 .ico {
   align-items: center;
   gap: 4px;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--hv-radius-xs);
   background: var(--hv-raised);
   color: var(--hv-ice-muted);
   font-size: 0.75rem;
@@ -746,7 +746,7 @@ h3 .ico {
   width: 40px;
   height: 40px;
   border: 1px solid var(--hv-line);
-  border-radius: 999px;
+  border-radius: var(--hv-radius);
   background: var(--hv-card);
   font-size: 15px;
 }

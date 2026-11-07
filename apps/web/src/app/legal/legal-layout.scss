@@ -13,7 +13,7 @@
   top: 16px;
   z-index: 100;
   padding: 10px 16px;
-  border-radius: 999px;
+  border-radius: var(--hv-radius);
   background: var(--hv-red);
   color: #fff;
   font-weight: 700;

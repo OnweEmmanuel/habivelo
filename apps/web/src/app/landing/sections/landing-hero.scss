@@ -60,14 +60,14 @@
   gap: 10px;
   padding: 6px 16px 6px 6px;
   border: 1px solid var(--hv-line);
-  border-radius: 999px;
+  border-radius: var(--hv-radius);
   background: var(--hv-raised);
   font-size: 0.875rem;
   font-weight: 600;
 
   b {
     padding: 3px 10px;
-    border-radius: 999px;
+    border-radius: var(--hv-radius-xs);
     background: var(--hv-red);
     color: #fff;
     font-size: 0.75rem;

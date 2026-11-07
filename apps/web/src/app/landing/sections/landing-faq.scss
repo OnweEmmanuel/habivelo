@@ -64,7 +64,7 @@
   width: 34px;
   height: 34px;
   border: 1px solid var(--hv-line);
-  border-radius: 999px;
+  border-radius: var(--hv-radius-sm);
   background: var(--hv-raised);
   font-size: 14px;
   transition:

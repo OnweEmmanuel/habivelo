@@ -47,6 +47,12 @@ html.lenis body {
   --hv-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --hv-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
+  // Corner radii: one set for every control on the site.
+  --hv-radius: 10px; // buttons, fields, filters, nav items
+  --hv-radius-sm: 8px; // small icon buttons
+  --hv-radius-xs: 6px; // chips, tags, badges
+  --hv-radius-lg: 14px; // larger bars and grouped containers
+
   min-height: 100dvh;
   background: var(--hv-obsidian);
   color: var(--hv-ice);
@@ -210,16 +216,16 @@ html.lenis body {
 
 /* Buttons: one shape (pill), four kinds */
 .hv .hv-btn {
-  --h: 50px;
+  --h: 42px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   height: var(--h);
-  padding: 0 26px;
+  padding: 0 18px;
   border: 2px solid transparent;
-  border-radius: 999px;
-  font: 700 1.1875rem/1 var(--hv-body);
+  border-radius: var(--hv-radius);
+  font: 700 0.9375rem/1 var(--hv-body);
   letter-spacing: -0.01em;
   text-decoration: none;
   white-space: nowrap;
@@ -273,21 +279,21 @@ html.lenis body {
   background: var(--hv-red);
   color: #fff;
   box-shadow:
-    0 5px 0 var(--hv-red-deep),
-    0 10px 30px -6px rgb(239 35 60 / 0.55);
+    0 3px 0 var(--hv-red-deep),
+    0 8px 20px -8px rgb(239 35 60 / 0.55);
 
   &:hover {
-    transform: translateY(-2px);
+    transform: translateY(-1px);
     box-shadow:
-      0 7px 0 var(--hv-red-deep),
-      0 16px 40px -6px rgb(239 35 60 / 0.7);
+      0 4px 0 var(--hv-red-deep),
+      0 12px 28px -8px rgb(239 35 60 / 0.7);
   }
 
   &:active {
-    transform: translateY(4px);
+    transform: translateY(2px);
     box-shadow:
       0 1px 0 var(--hv-red-deep),
-      0 4px 12px -6px rgb(239 35 60 / 0.5);
+      0 4px 10px -6px rgb(239 35 60 / 0.5);
   }
 }
 
@@ -309,15 +315,15 @@ html.lenis body {
 .hv .hv-btn-dark {
   background: var(--hv-obsidian);
   color: var(--hv-ice);
-  box-shadow: 0 5px 0 #000;
+  box-shadow: 0 3px 0 #000;
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 7px 0 #000;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 0 #000;
   }
 
   &:active {
-    transform: translateY(4px);
+    transform: translateY(2px);
     box-shadow: 0 1px 0 #000;
   }
 }
@@ -339,15 +345,16 @@ html.lenis body {
 }
 
 .hv .hv-btn-sm {
-  --h: 40px;
-  padding: 0 18px;
-  font-size: 0.9375rem;
+  --h: 34px;
+  gap: 6px;
+  padding: 0 12px;
+  font-size: 0.8125rem;
 }
 
 .hv .hv-btn-lg {
-  --h: 60px;
-  padding: 0 32px;
-  font-size: 1.25rem;
+  --h: 48px;
+  padding: 0 22px;
+  font-size: 1rem;
 }
 
 /* Status chips: semantic colours sit outside the brand palette */
@@ -355,9 +362,9 @@ html.lenis body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 0.8125rem;
+  padding: 4px 10px;
+  border-radius: var(--hv-radius-xs);
+  font-size: 0.75rem;
   font-weight: 700;
   white-space: nowrap;
 
