@@ -21,11 +21,11 @@ export class LandingFaq {
     },
     {
       q: 'Is it really free?',
-      a: 'Yes. The Free plan covers one property, up to three tenants and three active leases, with no card and no time limit.',
+      a: 'Yes. The Free plan covers one property, up to three tenants and three active leases, with automatic email reminders, no card and no time limit.',
     },
     {
-      q: 'When is Pro available?',
-      a: 'Pro is coming soon for landlords who need more room than the Free plan gives. We are still shaping what it includes, so start on Free now and your records will carry over.',
+      q: 'What do Pro and Portfolio add?',
+      a: 'Pro gives you up to five properties with no cap on tenants, WhatsApp reminders and spreadsheet import. Portfolio removes every limit and adds team members, exports and your own branding. Both are coming soon, so start on Free now and your records carry over.',
     },
     {
       q: 'Do my tenants need an account?',

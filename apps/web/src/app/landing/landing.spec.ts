@@ -58,11 +58,15 @@ describe('Landing', () => {
     expect(signupLinks.some((link) => link.textContent?.includes('Start free'))).toBe(true);
   });
 
-  it('shows the real Free plan limits and Pro as coming soon', () => {
+  it('shows the three plans with their real limits, paid ones as coming soon', () => {
     const pricing = root.querySelector('#pricing')?.textContent ?? '';
     expect(pricing).toContain('1 property');
-    expect(pricing).toContain('Up to 3 tenants and 3 active leases');
-    expect(pricing).toContain('Coming soon');
+    expect(pricing).toContain('Up to 3 tenants and 3 active agreements');
+    expect(pricing).toContain('Automatic email reminders');
+    expect(pricing).toContain('Up to 5 properties');
+    expect(pricing).toContain('WhatsApp reminders as well as email');
+    expect(pricing).toContain('Portfolio');
+    expect(pricing.match(/Coming soon/g)?.length).toBe(2);
   });
 
   it('opens and closes FAQ answers', () => {

@@ -19,7 +19,13 @@ export interface RentChargeRecord {
     start_date: string;
     end_date: string;
     property: { id: number; name: string; address: string | null } | null;
-    tenant: { id: number; name: string; email: string | null; phone?: string | null } | null;
+    tenant: {
+      id: number;
+      name: string;
+      email: string | null;
+      phone?: string | null;
+      payment_reference?: string | null;
+    } | null;
   };
 }
 

@@ -26,8 +26,8 @@ class TenancyController extends Controller
         return response()->json([
             'tenancies' => $rows->map(fn (Tenancy $tenancy) => $this->serialize($tenancy)),
             'limits' => [
-                'plan' => $user->plan ?? 'free',
-                'max_tenancies' => PlanLimits::isPro($user) ? null : PlanLimits::FREE_TENANCY_LIMIT,
+                'plan' => PlanLimits::planKey($user),
+                'max_tenancies' => PlanLimits::maxTenancies($user),
                 'active_count' => PlanLimits::activeTenancyCount($user),
                 'can_add' => PlanLimits::canAddTenancy($user),
             ],
