@@ -106,9 +106,9 @@
               <h2>{{ data.plan.label }} plan</h2>
               <p>
                 @if (data.plan.is_pro) {
-                  Thanks for being on Pro. Billing management will appear here.
+                  Thanks for being on {{ data.plan.label }}. Billing management will appear here.
                 } @else {
-                  One property, three tenants and three active agreements, free.
+                  One property, three tenants and three agreements, with email reminders, free.
                 }
               </p>
             </div>
@@ -165,17 +165,30 @@
             </div>
           </div>
 
-          @if (!data.plan.is_pro) {
-            <div class="pro">
-              <div>
-                <b>Pro is coming soon</b>
-                <span>Room for more properties and tenants, plus more tools as you grow.</span>
-              </div>
-              <button type="button" class="hv-btn hv-btn-dark hv-btn-sm" (click)="upgradeSoon()">
-                Notify me
-              </button>
-            </div>
-          }
+          <div class="tiers" aria-label="Compare plans">
+            @for (tier of tiers; track tier.key) {
+              <article
+                class="tier"
+                [attr.data-tier]="tier.key"
+                [class.current]="tier.key === data.plan.key"
+              >
+                <div class="tier-top">
+                  <b>{{ tier.name }}</b>
+                  @if (tier.key === data.plan.key) {
+                    <span class="tier-tag current-tag">Your plan</span>
+                  } @else if (tier.comingSoon) {
+                    <span class="tier-tag">Coming soon</span>
+                  }
+                </div>
+                <span class="tier-line">{{ tier.tagline }}</span>
+                <ul>
+                  @for (item of tier.highlights; track item) {
+                    <li><app-fa [icon]="icons.check" /> {{ item }}</li>
+                  }
+                </ul>
+              </article>
+            }
+          </div>
         </section>
 
         <!-- Payment details -->
@@ -286,10 +299,19 @@
 
               <label class="toggle soon" for="whatsapp-rent-reminders">
                 <span class="toggle-text">
-                  <b>WhatsApp reminders <span class="soon-tag">Soon</span></b>
+                  <b>
+                    WhatsApp reminders
+                    <span class="soon-tag">{{
+                      data.reminders.whatsapp_included ? 'Soon' : 'Pro'
+                    }}</span>
+                  </b>
                   <span>
                     @if (whatsappNotice()) {
-                      Not available yet. We'll add it in a later update.
+                      {{
+                        data.reminders.whatsapp_included
+                          ? "Included in your plan. We'll switch it on in a later update."
+                          : 'Part of Pro and Portfolio, which are coming soon.'
+                      }}
                     } @else {
                       Reach tenants where they already chat.
                     }

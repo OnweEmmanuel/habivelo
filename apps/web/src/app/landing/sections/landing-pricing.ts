@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { faArrowRight, faCheck, faCircleCheck } from '@fortawesome/free-solid-svg-icons';
 
 import { FaIcon } from '../../shared/fa-icon';
+import { PLAN_TIERS } from '../../shared/plans';
 
 @Component({
   selector: 'app-landing-pricing',
@@ -13,18 +14,5 @@ import { FaIcon } from '../../shared/fa-icon';
 })
 export class LandingPricing {
   protected readonly icons = { check: faCheck, ok: faCircleCheck, arrow: faArrowRight };
-
-  // Limits mirror apps/api/app/Support/PlanLimits.php.
-  protected readonly free = [
-    '1 property',
-    'Up to 3 tenants and 3 active leases',
-    'Rent ledger, email reminders, repair links',
-  ] as const;
-
-  // Pro isn't defined yet, so promise direction, not specifics.
-  protected readonly pro = [
-    'Room for more properties and tenants',
-    'More tools as your portfolio grows',
-    'Everything in Free',
-  ] as const;
+  protected readonly tiers = PLAN_TIERS;
 }

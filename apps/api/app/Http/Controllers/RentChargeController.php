@@ -72,7 +72,7 @@ class RentChargeController extends Controller
         $this->tenancies->assertOwnedTenancy($request->user(), $rentCharge->tenancy);
 
         $charge = $this->charges->markPaid($rentCharge);
-        $charge->load(['tenancy.property:id,name,address', 'tenancy.tenant:id,name,email']);
+        $charge->load(['tenancy.property:id,name,address', 'tenancy.tenant:id,name,email,payment_reference']);
 
         return response()->json(['charge' => $this->serialize($charge, withTenancy: true)]);
     }
@@ -83,7 +83,7 @@ class RentChargeController extends Controller
         $this->tenancies->assertOwnedTenancy($request->user(), $rentCharge->tenancy);
 
         $charge = $this->charges->markUnpaid($rentCharge);
-        $charge->load(['tenancy.property:id,name,address', 'tenancy.tenant:id,name,email']);
+        $charge->load(['tenancy.property:id,name,address', 'tenancy.tenant:id,name,email,payment_reference']);
 
         return response()->json(['charge' => $this->serialize($charge, withTenancy: true)]);
     }
@@ -120,6 +120,8 @@ class RentChargeController extends Controller
                     'id' => $tenancy->tenant->id,
                     'name' => $tenancy->tenant->name,
                     'email' => $tenancy->tenant->email,
+                    // Lets the landlord copy a ready-made reminder that includes it.
+                    'payment_reference' => $tenancy->tenant->payment_reference,
                 ] : null,
             ];
         }

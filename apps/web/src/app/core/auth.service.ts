@@ -22,6 +22,8 @@ export interface AccountPaymentDetails {
 export interface AccountReminders {
   email_rent_reminders: boolean;
   whatsapp_rent_reminders_available: boolean;
+  /** Whether the plan includes WhatsApp (Pro and Portfolio), even before it's switched on. */
+  whatsapp_included?: boolean;
 }
 
 export interface AccountSnapshot {

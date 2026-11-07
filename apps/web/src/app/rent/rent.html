@@ -138,6 +138,17 @@
                           <app-fa [icon]="icons.check" />
                         </button>
                       }
+                      @if (charge.status !== 'paid') {
+                        <button
+                          type="button"
+                          class="hv-icon-btn"
+                          aria-label="Copy reminder message"
+                          appTip="Copy a reminder to send on WhatsApp or by text"
+                          (click)="copyReminder(charge)"
+                        >
+                          <app-fa [icon]="icons.message" />
+                        </button>
+                      }
                       <button
                         type="button"
                         class="hv-icon-btn"

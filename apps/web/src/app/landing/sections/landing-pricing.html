@@ -5,43 +5,41 @@
   </div>
 
   <div class="plans">
-    <div class="hv-card plan">
-      <div>
-        <h3>Free</h3>
-        <span class="muted">For your first property</span>
-      </div>
-      <div class="price"><b class="num">₦0</b><span class="muted">forever</span></div>
-      <ul>
-        @for (item of free; track item) {
-          <li><app-fa [icon]="icons.check" /> {{ item }}</li>
+    @for (tier of tiers; track tier.key) {
+      <div class="hv-card plan" [attr.data-tier]="tier.key">
+        @if (tier.comingSoon) {
+          <span class="tag">Coming soon</span>
         }
-      </ul>
-      <a class="hv-btn hv-btn-primary hv-btn-lg" routerLink="/signup"
-        >Start free <app-fa class="hv-arrow" [icon]="icons.arrow"
-      /></a>
-    </div>
-
-    <div class="hv-card plan pro">
-      <span class="tag">Coming soon</span>
-      <div>
-        <h3>Pro</h3>
-        <span class="muted">For a bigger portfolio</span>
-      </div>
-      <div class="price"><b>Soon</b><span class="muted">billing opens later</span></div>
-      <ul>
-        @for (item of pro; track item) {
-          <li><app-fa [icon]="icons.check" /> {{ item }}</li>
+        <div>
+          <h3>{{ tier.name }}</h3>
+          <span class="muted">{{ tier.tagline }}</span>
+        </div>
+        <div class="price">
+          @if (tier.comingSoon) {
+            <b>Soon</b><span class="muted">billing opens later</span>
+          } @else {
+            <b class="num">₦0</b><span class="muted">forever</span>
+          }
+        </div>
+        <ul>
+          @for (item of tier.highlights; track item) {
+            <li><app-fa [icon]="icons.check" /> {{ item }}</li>
+          }
+        </ul>
+        @if (!tier.comingSoon) {
+          <a class="hv-btn hv-btn-primary hv-btn-lg" routerLink="/signup"
+            >Start free <app-fa class="hv-arrow" [icon]="icons.arrow"
+          /></a>
+        } @else {
+          <p class="note">Start on Free today. Your records carry over when you upgrade.</p>
         }
-      </ul>
-      <p class="note">
-        Details are still being shaped. Start on Free today and your records carry over.
-      </p>
-    </div>
+      </div>
+    }
   </div>
 
   <ul class="reassure">
     <li><app-fa [icon]="icons.ok" /> No card to start</li>
+    <li><app-fa [icon]="icons.ok" /> Email reminders on every plan</li>
     <li><app-fa [icon]="icons.ok" /> Your records stay yours</li>
-    <li><app-fa [icon]="icons.ok" /> Turn reminders off any time</li>
   </ul>
 </div>

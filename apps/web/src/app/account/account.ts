@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
+import { ActivatedRoute } from '@angular/router';
 
 import { AccountSnapshot, AuthService } from '../core/auth.service';
 import {
@@ -16,6 +17,7 @@ import {
 
 import { passwordRules, securePassword } from '../auth/password-rules';
 import { FaIcon } from '../shared/fa-icon';
+import { PLAN_TIERS } from '../shared/plans';
 import { ToastService } from '../shared/toast.service';
 
 @Component({
@@ -29,6 +31,7 @@ export class Account implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
+  private readonly route = inject(ActivatedRoute);
 
   readonly loading = signal(true);
   readonly account = signal<AccountSnapshot | null>(null);
@@ -47,6 +50,8 @@ export class Account implements OnInit {
     lock: faLock,
     user: faUser,
   };
+
+  protected readonly tiers = PLAN_TIERS;
 
   /** Settings sections, in page order, for the side navigation. */
   protected readonly sections = [
@@ -116,12 +121,21 @@ export class Account implements OnInit {
     this.load();
   }
 
+  /** Jump to a section when linked with a fragment, e.g. /app/account#plan from the sidebar. */
+  private scrollToFragment(): void {
+    const fragment = this.route.snapshot.fragment;
+    if (fragment) {
+      setTimeout(() => this.scrollTo(fragment));
+    }
+  }
+
   protected load(): void {
     this.loading.set(true);
     this.auth.getAccount().subscribe({
       next: (account) => {
         this.applyAccount(account);
         this.loading.set(false);
+        this.scrollToFragment();
       },
       error: (error) => {
         this.toast.danger(this.auth.extractErrorMessage(error, 'Unable to load account.'));
@@ -229,10 +243,6 @@ export class Account implements OnInit {
         this.savingPassword.set(false);
       },
     });
-  }
-
-  protected upgradeSoon(): void {
-    this.toast.info('Pro upgrades are coming soon. We’ll notify you when billing opens.');
   }
 
   protected limitLabel(used: number, limit: number | null): string {

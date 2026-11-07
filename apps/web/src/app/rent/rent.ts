@@ -2,7 +2,7 @@ import { Component, HostListener, OnInit, computed, effect, inject, signal } fro
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 
-import { AuthService } from '../core/auth.service';
+import { AccountPaymentDetails, AuthService } from '../core/auth.service';
 import { CurrencyService } from '../core/currency.service';
 import {
   RentChargeRecord,
@@ -18,6 +18,7 @@ import {
   faChevronLeft,
   faChevronRight,
   faClock,
+  faCommentDots,
   faHandHoldingDollar,
   faListUl,
   faMagnifyingGlass,
@@ -68,6 +69,7 @@ export class Rent implements OnInit {
     property: faBuilding,
     check: faCheck,
     clock: faClock,
+    message: faCommentDots,
     rent: faHandHoldingDollar,
     schedule: faListUl,
     warn: faTriangleExclamation,
@@ -137,9 +139,60 @@ export class Rent implements OnInit {
     }
   }
 
+  /** Landlord's bank details, for the copy-ready reminder message. */
+  private readonly payment = signal<AccountPaymentDetails | null>(null);
+
   ngOnInit(): void {
     this.title.setTitle('Rent | Habivelo');
     this.reload();
+    this.auth.getAccount().subscribe({
+      next: (account) => this.payment.set(account.payment),
+      error: () => undefined,
+    });
+  }
+
+  /**
+   * A reminder the landlord can paste into WhatsApp or SMS themselves. Free on every plan;
+   * automatic WhatsApp sending is the paid version of this.
+   */
+  reminderText(charge: RentChargeRecord): string {
+    const tenant = charge.tenancy?.tenant;
+    const firstName = tenant?.name?.trim().split(/\s+/)[0] || 'there';
+    const property = charge.tenancy?.property?.name;
+    const where = property ? ` for ${property}` : '';
+    const due =
+      charge.display_status === 'overdue'
+        ? `was due on ${this.shortDate(charge.due_date)} and is still outstanding`
+        : `is due on ${this.shortDate(charge.due_date)}`;
+
+    const lines = [
+      `Hi ${firstName}, a friendly reminder that your rent of ${this.money(charge.amount)}${where} ${due}.`,
+    ];
+
+    const bank = this.payment();
+    const reference = tenant?.payment_reference;
+    if (bank?.bank_name && bank.account_number) {
+      const name = bank.account_name ? ` (${bank.account_name})` : '';
+      lines.push(`Please pay to ${bank.bank_name}, ${bank.account_number}${name}.`);
+    }
+    if (reference) {
+      lines.push(`Use ${reference} as your payment reference so I can match it to you.`);
+    }
+    if (bank?.payment_note) {
+      lines.push(bank.payment_note);
+    }
+    lines.push('Thank you.');
+    return lines.join(' ');
+  }
+
+  async copyReminder(charge: RentChargeRecord): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(this.reminderText(charge));
+      const name = charge.tenancy?.tenant?.name ?? 'the tenant';
+      this.toast.success(`Reminder for ${name} copied. Paste it into WhatsApp or a text.`);
+    } catch {
+      this.toast.danger('Unable to copy from this browser.');
+    }
   }
 
   reload(): void {
