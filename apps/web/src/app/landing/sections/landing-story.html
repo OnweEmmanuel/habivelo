@@ -1,0 +1,50 @@
+<div class="hv-wrap story">
+  <div class="hv-head">
+    <span class="hv-label">The problem</span>
+    <h2 id="problem-heading">Your rent lives in <em>four places.</em> It should live in one.</h2>
+    <p>
+      A spreadsheet only you understand. Bank alerts you match from memory. Repairs buried in chat
+      threads. Habivelo pulls it all into a single ledger, so you can see the month in one look.
+    </p>
+    <a class="hv-btn hv-btn-ghost more" href="/#features" (click)="select('features', $event)"
+      ><span class="hv-underline">See what is inside</span> <app-fa class="hv-arrow" [icon]="arrow"
+    /></a>
+  </div>
+
+  <div
+    class="stage"
+    role="img"
+    aria-label="Scattered notes, bank alerts and chats turning into one rent ledger"
+  >
+    <div class="notes" aria-hidden="true">
+      @for (note of notes; track note.source; let i = $index) {
+        <div class="note" [class]="'note n' + (i + 1)">
+          <span class="src"><app-fa [icon]="note.icon" /> {{ note.source }}</span>
+          <p>{{ note.text }}</p>
+        </div>
+      }
+    </div>
+
+    <div class="ledger" aria-hidden="true">
+      <div class="stamp">All in<br />one</div>
+      <div class="ledger-head">
+        <strong>November rent</strong><span class="muted">Sample portfolio</span>
+      </div>
+      @for (row of rows; track row.unit) {
+        <div class="lrow">
+          <div class="who">
+            <b>{{ row.unit }}</b
+            ><span>{{ row.detail }}</span>
+          </div>
+          <div class="end">
+            <span class="amt num">{{ row.amount }}</span>
+            <span class="hv-chip" [class]="'hv-chip ' + row.status"
+              ><app-fa [icon]="statusIcon[row.status]" /> {{ row.label }}</span
+            >
+          </div>
+        </div>
+      }
+      <div class="total"><span>Collected</span><span class="num">₦835,000 of ₦1,865,000</span></div>
+    </div>
+  </div>
+</div>

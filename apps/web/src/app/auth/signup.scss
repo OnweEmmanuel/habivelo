@@ -2,12 +2,32 @@
 
 .field-row {
   display: grid;
-  gap: 1rem;
+  gap: 6px 16px;
 }
 
 @media (min-width: 640px) {
   .field-row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
+  }
+}
+
+.terms {
+  margin-top: 14px;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  text-align: center;
+  color: var(--hv-ice-dim);
+
+  a {
+    font-weight: 600;
+    color: var(--hv-ice-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--hv-red);
+    text-underline-offset: 0.2em;
+
+    &:hover {
+      color: var(--hv-ice);
+    }
   }
 }

@@ -1,0 +1,43 @@
+<div class="hv-wrap">
+  <div class="final">
+    <span class="rings" aria-hidden="true"></span>
+    <h2 id="start-heading">Stop <span class="outline">chasing.</span><br />Start tracking.</h2>
+
+    <form class="signup" novalidate (submit)="submit($event, email)">
+      <p class="sub">
+        Add your first property in about two minutes. Free for one property and three tenants.
+      </p>
+      <label for="cta-email">Email address</label>
+      <div class="input" [class.invalid]="error()">
+        <app-fa [icon]="icons.mail" />
+        <input
+          #email
+          id="cta-email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          placeholder="you&#64;example.com"
+          required
+          [attr.aria-invalid]="error() ? 'true' : null"
+          aria-describedby="cta-email-msg"
+          (input)="clearError()"
+        />
+        <button
+          class="hv-btn hv-btn-primary hv-btn-sm"
+          type="submit"
+          [attr.aria-busy]="busy() ? 'true' : null"
+        >
+          Start free
+        </button>
+      </div>
+      <p class="msg" id="cta-email-msg" role="status" aria-live="polite">
+        @if (error(); as message) {
+          <app-fa [icon]="icons.error" /> {{ message }}
+        }
+      </p>
+      <p class="fine">
+        No card needed. Already have an account? <a routerLink="/login">Sign in</a>
+      </p>
+    </form>
+  </div>
+</div>

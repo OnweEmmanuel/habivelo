@@ -1,211 +1,292 @@
-<div class="page-head">
-  <div>
-    <h1 class="font-display">Rent</h1>
-    <p>
-      Current charge for each active agreement. Open a row to see the full paid and unpaid schedule for
-      that tenancy.
-    </p>
-  </div>
+<div class="page">
+  <header class="hv-page-head">
+    <div class="hv-page-title">
+      <span class="hv-label">Collections</span>
+      <h1>Rent <span class="hv-outline">roll.</span></h1>
+      <p>
+        The current charge for each active agreement, most urgent first. Open one to see its full
+        schedule.
+      </p>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="hv-skeleton" style="min-height: 150px"></div>
+    <div class="hv-card hv-table-card" aria-busy="true" aria-label="Loading rent">
+      <div class="hv-skeleton" style="min-height: 240px; border-radius: 0"></div>
+    </div>
+  } @else if (charges().length === 0) {
+    <section class="hv-card hv-empty">
+      <span class="hv-ico red"><app-fa [icon]="icons.rent" /></span>
+      <h2>No rent due yet</h2>
+      <p>
+        Start an agreement from <a routerLink="/app/properties">Properties</a> and monthly rent
+        charges will show up here.
+      </p>
+    </section>
+  } @else {
+    @let t = totals();
+    <section class="summary" aria-label="Rent summary">
+      <div class="collected">
+        <span class="hv-label">Collected</span>
+        <b class="num">{{ money(t.collected) }}</b>
+        <div class="collected-bar" aria-hidden="true">
+          <i [style.width.%]="t.percent"></i>
+        </div>
+        <span class="collected-of">{{ t.percent }}% of {{ money(t.expected) }} expected</span>
+      </div>
+      <div class="hv-card tile">
+        <span class="hv-ico"><app-fa [icon]="icons.clock" /></span>
+        <span class="tile-label">Outstanding</span>
+        <b class="num">{{ money(t.outstanding) }}</b>
+      </div>
+      <div class="hv-card tile" [class.alert]="count('overdue') > 0">
+        <span class="hv-ico" [class.red]="count('overdue') > 0">
+          <app-fa [icon]="icons.warn" />
+        </span>
+        <span class="tile-label">Overdue</span>
+        <b class="num">{{ count('overdue') }}</b>
+      </div>
+    </section>
+
+    <section class="hv-card hv-table-card" aria-label="Rent charges">
+      <div class="hv-table-tools">
+        <label class="hv-search">
+          <span class="sr-only">Search rent</span>
+          <app-fa [icon]="icons.search" />
+          <input
+            class="hv-input"
+            type="search"
+            placeholder="Search tenant or property"
+            autocomplete="off"
+            [value]="table.query()"
+            (input)="table.search($any($event.target).value)"
+          />
+        </label>
+        <div class="hv-filters" role="group" aria-label="Filter by status">
+          @for (f of filters; track f.id) {
+            <button
+              type="button"
+              class="hv-filter"
+              [class.on]="filter() === f.id"
+              [attr.aria-pressed]="filter() === f.id"
+              (click)="filter.set(f.id)"
+            >
+              {{ f.label }} <span class="num">{{ count(f.id) }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="hv-table-scroll">
+        <table class="hv-table">
+          <thead>
+            <tr>
+              <th scope="col">Tenant</th>
+              <th scope="col">Due</th>
+              <th scope="col" class="end">Amount</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="end"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (charge of table.visible(); track charge.id) {
+              <tr [attr.data-status]="charge.display_status">
+                <td>
+                  <div class="hv-cell-main">
+                    <span class="hv-avatar">{{ initials(charge.tenancy?.tenant?.name) }}</span>
+                    <div>
+                      <button type="button" class="hv-cell-link" (click)="openSchedule(charge)">
+                        {{ charge.tenancy?.tenant?.name || 'Tenant' }}
+                      </button>
+                      <span>{{ charge.tenancy?.property?.name || 'Property' }}</span>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="due">
+                    <span class="when" aria-hidden="true">
+                      <b>{{ day(charge.due_date) }}</b>
+                      <span>{{ month(charge.due_date) }}</span>
+                    </span>
+                    <span class="due-text">
+                      <b>{{ shortDate(charge.due_date) }}</b>
+                      <span>{{ timing(charge) }}</span>
+                    </span>
+                  </div>
+                </td>
+                <td class="end">
+                  <b class="num amount">{{ money(charge.amount) }}</b>
+                </td>
+                <td>
+                  <span class="hv-chip" [class]="chipTone(charge.display_status)">
+                    {{ statusLabel(charge.display_status) }}
+                  </span>
+                </td>
+                <td>
+                  <div class="hv-row-actions">
+                    <div class="hv-action-group" role="group" aria-label="Payment">
+                      @if (charge.status !== 'paid') {
+                        <button
+                          type="button"
+                          class="hv-icon-btn pay"
+                          aria-label="Mark paid"
+                          [appTip]="'Mark ' + money(charge.amount) + ' as paid'"
+                          [disabled]="savingId() === charge.id"
+                          (click)="markPaid(charge)"
+                        >
+                          <app-fa [icon]="icons.check" />
+                        </button>
+                      }
+                      <button
+                        type="button"
+                        class="hv-icon-btn"
+                        aria-label="View schedule"
+                        appTip="Full payment schedule for this agreement"
+                        (click)="openSchedule(charge)"
+                      >
+                        <app-fa [icon]="icons.schedule" />
+                      </button>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="hv-table-empty">
+                  @if (table.query()) {
+                    Nothing matches “{{ table.query() }}”.
+                  } @else {
+                    Nothing {{ filter() }} right now.
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (table.pageCount() > 1) {
+        <div class="hv-pager">
+          <span>{{ table.rangeLabel() }}</span>
+          <div>
+            <button
+              type="button"
+              class="hv-icon-btn"
+              aria-label="Previous page"
+              [disabled]="table.page() === 0"
+              (click)="table.prev()"
+            >
+              <app-fa [icon]="icons.prev" />
+            </button>
+            <button
+              type="button"
+              class="hv-icon-btn"
+              aria-label="Next page"
+              [disabled]="table.page() >= table.pageCount() - 1"
+              (click)="table.next()"
+            >
+              <app-fa [icon]="icons.next" />
+            </button>
+          </div>
+        </div>
+      }
+    </section>
+  }
 </div>
 
-@if (loading()) {
-  <p class="card-meta">Loading rent…</p>
-} @else if (charges().length === 0) {
-  <section class="panel empty">
-    <div class="empty-icon" aria-hidden="true">
-      <app-icon name="hand-coins" [size]="22" />
-    </div>
-    <h2 class="font-display">No rent due yet</h2>
-    <p>
-      Start an active tenancy from
-      <a routerLink="/app/properties">Properties</a>
-      to generate monthly rent charges.
-    </p>
-  </section>
-} @else {
-  <div class="table-wrap panel">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th scope="col">Tenant</th>
-          <th scope="col">Property</th>
-          <th scope="col">Amount</th>
-          <th scope="col">Due</th>
-          <th scope="col">Status</th>
-          <th scope="col" class="col-actions">Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (charge of charges(); track charge.id) {
-          <tr>
-            <td>
-              <button type="button" class="cell-title row-link" (click)="openSchedule(charge)">
-                {{ charge.tenancy?.tenant?.name || 'Tenant' }}
-              </button>
-            </td>
-            <td>
-              <p class="cell-meta">{{ charge.tenancy?.property?.name || '—' }}</p>
-            </td>
-            <td>
-              <p class="cell-meta font-data">{{ money(charge.amount) }}</p>
-            </td>
-            <td>
-              <p class="cell-meta font-data">{{ charge.due_date }}</p>
-            </td>
-            <td>
-              <span class="chip" [attr.data-status]="charge.display_status">
-                {{ statusLabel(charge.display_status) }}
-              </span>
-            </td>
-            <td class="col-actions">
-              <div class="row-actions">
-                <button
-                  type="button"
-                  class="icon-btn tone-edit"
-                  aria-label="View schedule"
-                  data-tooltip="View schedule"
-                  (click)="openSchedule(charge)"
-                >
-                  <app-icon name="list" [size]="16" />
-                </button>
-                @if (charge.status !== 'paid') {
-                  <button
-                    type="button"
-                    class="icon-btn tone-success"
-                    aria-label="Mark paid"
-                    data-tooltip="Mark paid"
-                    [disabled]="savingId() === charge.id"
-                    (click)="markPaid(charge)"
-                  >
-                    <app-icon name="check" [size]="16" />
-                  </button>
-                }
-              </div>
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
-}
-
 @if (panel() === 'schedule') {
-  <div class="modal-root" role="presentation">
-    <button type="button" class="modal-backdrop" aria-label="Close dialog" (click)="closePanel()"></button>
+  <div class="hv-modal" role="presentation">
+    <button
+      type="button"
+      class="hv-modal-backdrop"
+      aria-label="Close dialog"
+      (click)="closePanel()"
+    ></button>
     <div
-      class="modal-dialog xl"
+      class="hv-modal-dialog wide"
       role="dialog"
       aria-modal="true"
       aria-labelledby="rent-schedule-title"
     >
-      <div class="modal-head">
+      <div class="hv-modal-head">
         <div>
-          <h2 id="rent-schedule-title" class="font-display">
-            @if (schedule(); as data) {
-              Rent · {{ data.tenancy.tenant?.name || 'Tenant' }}
-            } @else {
-              Rent schedule
-            }
+          <span class="hv-label">Rent schedule</span>
+          <h2 id="rent-schedule-title">
+            {{ schedule()?.tenancy?.tenant?.name || 'Loading…' }}
           </h2>
           @if (schedule(); as data) {
-            <p class="modal-lead" style="margin: 0.35rem 0 0">
-              {{ data.tenancy.property?.name || 'Property' }}
-              · {{ data.tenancy.start_date }} → {{ data.tenancy.end_date }}
+            <p>
+              {{ data.tenancy.property?.name || 'Property' }} ·
+              {{ shortDate(data.tenancy.start_date) }} to {{ shortDate(data.tenancy.end_date) }}
             </p>
           }
         </div>
-        <button
-          type="button"
-          class="icon-btn tone-edit"
-          aria-label="Close"
-          data-tooltip="Close"
-          (click)="closePanel()"
-        >
-          <app-icon name="close" [size]="16" />
+        <button type="button" class="hv-icon-btn" aria-label="Close" (click)="closePanel()">
+          <app-fa [icon]="icons.close" />
         </button>
       </div>
 
-      <div class="modal-body-scroll">
-        @if (scheduleLoading()) {
-          <p class="card-meta">Loading schedule…</p>
-        } @else if (schedule(); as data) {
-          <div class="summary-row">
-            <p class="summary-tile">
-              <span>Expected</span>
-              <strong class="font-data">{{ money(data.summary.expected_total) }}</strong>
-            </p>
-            <p class="summary-tile">
-              <span>Collected</span>
-              <strong class="font-data">{{ money(data.summary.collected_total) }}</strong>
-            </p>
-            <p class="summary-tile">
-              <span>Paid</span>
-              <strong class="font-data">{{ data.summary.paid }}/{{ data.summary.total }}</strong>
-            </p>
+      @if (scheduleLoading() && !schedule()) {
+        <div class="hv-skeleton" style="min-height: 280px"></div>
+      } @else if (schedule(); as data) {
+        <div class="sched-summary">
+          <div>
+            <span>Expected</span>
+            <b class="num">{{ money(data.summary.expected_total) }}</b>
           </div>
+          <div>
+            <span>Collected</span>
+            <b class="num">{{ money(data.summary.collected_total) }}</b>
+          </div>
+          <div>
+            <span>Months paid</span>
+            <b class="num">{{ data.summary.paid }} of {{ data.summary.total }}</b>
+          </div>
+          <div class="hv-meter ok sched-meter" aria-hidden="true">
+            <i [style.width.%]="schedulePercent(data)"></i>
+          </div>
+        </div>
 
-          <div class="modal-table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th scope="col">Due date</th>
-                  <th scope="col">Amount</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Paid at</th>
-                  <th scope="col" class="col-actions">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (row of data.charges; track row.id) {
-                  <tr>
-                    <td>
-                      <p class="cell-meta font-data">{{ row.due_date }}</p>
-                    </td>
-                    <td>
-                      <p class="cell-meta font-data">{{ money(row.amount) }}</p>
-                    </td>
-                    <td>
-                      <span class="chip" [attr.data-status]="row.display_status">
-                        {{ statusLabel(row.display_status) }}
-                      </span>
-                    </td>
-                    <td>
-                      <p class="cell-meta">{{ paidAtLabel(row.paid_at) }}</p>
-                    </td>
-                    <td class="col-actions">
-                      <div class="row-actions">
-                        @if (row.status !== 'paid') {
-                          <button
-                            type="button"
-                            class="icon-btn tone-success"
-                            aria-label="Mark paid"
-                            data-tooltip="Mark paid"
-                            [disabled]="savingId() === row.id"
-                            (click)="markPaid(row, true)"
-                          >
-                            <app-icon name="check" [size]="16" />
-                          </button>
-                        } @else {
-                          <button
-                            type="button"
-                            class="icon-btn tone-warning"
-                            aria-label="Mark unpaid"
-                            data-tooltip="Mark unpaid"
-                            [disabled]="savingId() === row.id"
-                            (click)="markUnpaid(row)"
-                          >
-                            <app-icon name="refresh" [size]="16" />
-                          </button>
-                        }
-                      </div>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        }
-      </div>
+        <ol class="months" [class.busy]="scheduleLoading()">
+          @for (row of data.charges; track row.id) {
+            <li class="month" [attr.data-status]="row.display_status">
+              <span class="dot" aria-hidden="true"></span>
+              <div class="month-name">
+                <b>{{ monthYear(row.due_date) }}</b>
+                <span>{{ timing(row) }}</span>
+              </div>
+              <b class="num month-amount">{{ money(row.amount) }}</b>
+              <span class="hv-chip" [class]="chipTone(row.display_status)">
+                {{ statusLabel(row.display_status) }}
+              </span>
+              @if (row.status !== 'paid') {
+                <button
+                  type="button"
+                  class="hv-icon-btn pay"
+                  aria-label="Mark paid"
+                  appTip="Mark this month paid"
+                  [disabled]="savingId() === row.id"
+                  (click)="markPaid(row, true)"
+                >
+                  <app-fa [icon]="icons.check" />
+                </button>
+              } @else {
+                <button
+                  type="button"
+                  class="hv-icon-btn danger"
+                  aria-label="Mark unpaid"
+                  appTip="Undo: mark unpaid"
+                  [disabled]="savingId() === row.id"
+                  (click)="markUnpaid(row)"
+                >
+                  <app-fa [icon]="icons.undo" />
+                </button>
+              }
+            </li>
+          }
+        </ol>
+      }
     </div>
   </div>
 }

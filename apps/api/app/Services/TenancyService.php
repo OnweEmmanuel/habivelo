@@ -3,8 +3,8 @@
 namespace App\Services;
 
 use App\Models\Property;
-use App\Models\Tenant;
 use App\Models\Tenancy;
+use App\Models\Tenant;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Validation\ValidationException;

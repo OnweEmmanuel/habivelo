@@ -1,76 +1,99 @@
-.legal-page {
-  min-height: 100dvh;
-  color: var(--color-text);
-}
+// Styles for the legal text that privacy.html and terms.html project into app-legal-layout.
+// Section headings are numbered to match the "On this page" list.
 
-.legal-main {
-  max-width: 42rem;
-  margin: 0 auto;
-  padding: 2.5rem 1rem 4rem;
-}
-
-.legal-article {
-  h1 {
-    margin: 0 0 0.5rem;
-    font-size: clamp(1.85rem, 4vw, 2.4rem);
-    font-weight: 600;
-    letter-spacing: -0.03em;
-    line-height: 1.15;
-  }
-
-  .legal-updated {
-    margin: 0 0 2rem;
-    color: var(--color-text-muted);
-    font-size: 0.88rem;
-  }
-
-  .legal-lede {
-    margin: 0 0 2rem;
-    color: var(--color-text-muted);
-    font-size: 1.05rem;
-    line-height: 1.65;
-  }
+.prose {
+  counter-reset: legal-section;
 
   h2 {
-    margin: 2.25rem 0 0.75rem;
-    font-size: 1.2rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    counter-increment: legal-section;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin: 56px 0 16px;
+    font-family: var(--hv-display);
+    font-size: clamp(1.625rem, 3vw, 2.125rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    scroll-margin-top: 110px;
+    outline: none;
+
+    &::before {
+      content: counter(legal-section, decimal-leading-zero);
+      flex: none;
+      font-family: var(--hv-body);
+      font-size: 0.875rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--hv-red-bright);
+      transform: translateY(-0.35em);
+    }
+
+    &:first-child {
+      margin-top: 24px;
+    }
   }
 
   p,
   li {
-    color: var(--color-text);
-    line-height: 1.7;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    color: var(--hv-ice-muted);
   }
 
   p {
-    margin: 0 0 1rem;
+    margin: 0 0 16px;
+  }
+
+  strong {
+    font-weight: 700;
+    color: var(--hv-ice);
   }
 
   ul {
-    margin: 0 0 1rem;
-    padding-left: 1.25rem;
+    display: grid;
+    gap: 12px;
+    margin: 0 0 20px;
+    padding: 20px 24px;
+    border: 1px solid var(--hv-line);
+    border-radius: 20px;
+    background: var(--hv-card);
+    list-style: none;
   }
 
   li {
-    margin-bottom: 0.4rem;
+    position: relative;
+    padding-left: 22px;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.8em;
+      width: 10px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--hv-red);
+    }
   }
 
   a {
-    color: var(--color-primary);
+    font-weight: 600;
+    color: var(--hv-ice);
     text-decoration: underline;
-    text-underline-offset: 0.15em;
-  }
+    text-decoration-color: var(--hv-red);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+    transition: color 300ms var(--hv-ease);
 
-  a:hover {
-    color: var(--color-ocean);
+    &:hover {
+      color: var(--hv-red-bright);
+    }
   }
 }
 
-@media (min-width: 768px) {
-  .legal-main {
-    padding-inline: 1.5rem;
-    padding-top: 3.25rem;
+@media (max-width: 560px) {
+  .prose ul {
+    padding: 16px 18px;
   }
 }

@@ -1,0 +1,181 @@
+<div class="spot" aria-hidden="true"></div>
+<div class="hv-wrap grid">
+  <div class="copy">
+    <span class="kicker"><b>For landlords</b> Rent, tenants and repairs in one place</span>
+
+    <h1 id="hero-heading" aria-label="Rent day, without the chase.">
+      <span class="line" aria-hidden="true"><span class="in">Rent day,</span></span>
+      <span class="line" aria-hidden="true"><span class="in outline">without</span></span>
+      <span class="line" aria-hidden="true"
+        ><span class="in"
+          >the
+          <span class="hot"
+            >chase.<svg class="scribble" viewBox="0 0 300 30" preserveAspectRatio="none">
+              <path
+                class="scribble-path"
+                d="M4 20 C 60 6, 120 28, 180 14 S 270 8, 296 18"
+              /></svg></span></span
+      ></span>
+    </h1>
+
+    <p class="lede">
+      Habivelo tracks <strong>every lease, payment and repair</strong> for independent landlords,
+      and emails tenants a reminder before rent is due.
+    </p>
+
+    <div class="hero-actions">
+      <a class="hv-btn hv-btn-primary hv-btn-lg magnetic" routerLink="/signup"
+        >Start free <app-fa class="hv-arrow" [icon]="icons.arrow"
+      /></a>
+      <a class="hv-btn hv-btn-ghost hv-btn-lg" href="/#how" (click)="select('how', $event)"
+        ><app-fa [icon]="icons.play" /><span class="hv-underline">See how it works</span></a
+      >
+    </div>
+
+    <ul class="facts">
+      @for (fact of facts; track fact) {
+        <li><app-fa [icon]="icons.ok" /> {{ fact }}</li>
+      }
+    </ul>
+  </div>
+
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 560 500" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="290" cy="250" r="205" stroke="#2B2F3A" stroke-width="2" stroke-dasharray="2 10" />
+      <circle class="moon" cx="476" cy="78" r="26" fill="#EF233C" />
+      <g class="stars" fill="#DFE5EB">
+        <circle cx="70" cy="90" r="2.5" />
+        <circle cx="120" cy="40" r="1.8" />
+        <circle cx="520" cy="200" r="2" />
+        <circle cx="40" cy="230" r="1.6" />
+        <circle cx="380" cy="34" r="2" />
+      </g>
+
+      <!-- Low block of flats, left -->
+      <g class="building" stroke="#DFE5EB" stroke-width="4">
+        <rect
+          class="roofline"
+          x="64"
+          y="318"
+          width="86"
+          height="12"
+          rx="4"
+          fill="#EF233C"
+          stroke="none"
+        />
+        <rect class="draw" x="70" y="330" width="74" height="110" rx="6" fill="#181A21" />
+        @for (w of lowWindows; track $index) {
+          <rect
+            class="win"
+            [attr.x]="w.x"
+            [attr.y]="w.y"
+            width="22"
+            height="26"
+            rx="5"
+            [attr.fill]="w.lit ? lit : dark"
+            stroke="none"
+          />
+        }
+      </g>
+
+      <!-- Apartment tower, centre -->
+      <g class="building" stroke="#DFE5EB" stroke-width="4">
+        <rect
+          class="roofline"
+          x="150"
+          y="84"
+          width="182"
+          height="16"
+          rx="4"
+          fill="#EF233C"
+          stroke="none"
+        />
+        <rect class="draw" x="232" y="64" width="22" height="20" rx="3" fill="#181A21" />
+        <rect class="draw" x="158" y="100" width="166" height="340" rx="8" fill="#181A21" />
+        @for (w of towerWindows; track $index) {
+          <rect
+            class="win"
+            [attr.x]="w.x"
+            [attr.y]="w.y"
+            width="28"
+            height="30"
+            rx="6"
+            [attr.fill]="w.lit ? lit : dark"
+            stroke="none"
+          />
+        }
+        @for (b of balconies; track $index) {
+          <path class="draw" [attr.d]="b" stroke-width="3" />
+        }
+        <rect x="200" y="380" width="82" height="7" rx="3" fill="#EF233C" stroke="none" />
+        <rect class="draw door" x="222" y="392" width="38" height="48" rx="16" fill="#EF233C" />
+      </g>
+
+      <!-- Mid-rise, right -->
+      <g class="building" stroke="#DFE5EB" stroke-width="4">
+        <rect
+          class="roofline"
+          x="336"
+          y="196"
+          width="146"
+          height="14"
+          rx="4"
+          fill="#EF233C"
+          stroke="none"
+        />
+        <g class="tank">
+          <rect class="draw" x="440" y="164" width="28" height="24" rx="4" fill="#181A21" />
+          <path class="draw" d="M444 188 V196 M464 188 V196" stroke-width="3" />
+        </g>
+        <rect class="draw" x="342" y="210" width="134" height="230" rx="8" fill="#181A21" />
+        @for (w of midWindows; track $index) {
+          <rect
+            class="win"
+            [attr.x]="w.x"
+            [attr.y]="w.y"
+            width="26"
+            height="28"
+            rx="6"
+            [attr.fill]="w.lit ? lit : dark"
+            stroke="none"
+          />
+        }
+        <rect class="draw" x="388" y="400" width="42" height="40" rx="6" fill="#111217" />
+      </g>
+
+      <path d="M24 440 H536" stroke="#DFE5EB" stroke-width="4" />
+      <path d="M60 456 H220 M300 456 H500" stroke="#2B2F3A" stroke-width="4" />
+
+      <g class="plant" stroke="#DFE5EB" stroke-width="4">
+        <path class="draw" d="M40 440 V384" />
+        <path class="draw" d="M40 410 C 22 402, 18 384, 22 370 C 36 378, 42 392, 40 410" />
+        <path class="draw" d="M40 398 C 56 390, 62 372, 58 358 C 44 366, 38 380, 40 398" />
+      </g>
+      <g class="key" stroke="#DFE5EB" stroke-width="5">
+        <circle class="draw" cx="516" cy="310" r="14" />
+        <path class="draw" d="M516 324 V372 M516 354 H528 M516 364 H526" />
+      </g>
+
+      <g class="plane" transform="translate(500 82) rotate(35 18 14)">
+        <path d="M0 0 L36 14 L0 28 L8 14 Z" fill="#EF233C" />
+        <path d="M8 14 L36 14" stroke="#111217" stroke-width="2" />
+      </g>
+      <path
+        class="trail"
+        d="M290 132 C 330 40, 450 20, 520 96"
+        stroke="#DFE5EB"
+        stroke-width="2"
+        stroke-dasharray="3 9"
+        opacity="0.5"
+      />
+    </svg>
+    <div class="glass g1">
+      <span class="ic"><app-fa [icon]="icons.check" /></span>
+      <div><strong class="num">₦450,000 in</strong>Flat 4B · Ifeoma Chukwu</div>
+    </div>
+    <div class="glass g2">
+      <span class="ic"><app-fa [icon]="icons.plane" /></span>
+      <div><strong>Reminder sent</strong>Unit 12 rent due Wed 5 Nov</div>
+    </div>
+  </div>
+</div>

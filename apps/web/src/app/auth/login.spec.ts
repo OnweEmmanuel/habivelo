@@ -98,12 +98,8 @@ describe('Login', () => {
     });
   });
 
-  it('shows a local forgot-password message without navigating', () => {
-    fixture.componentInstance.showForgotPasswordMessage();
-    fixture.detectChanges();
-
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
-      'Password reset will be available in a later release.',
-    );
+  it('links to the forgot password page', () => {
+    const link = (fixture.nativeElement as HTMLElement).querySelector('a[href="/forgot-password"]');
+    expect(link?.textContent).toContain('Forgot password?');
   });
 });

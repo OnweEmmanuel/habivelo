@@ -1,0 +1,30 @@
+<div class="hv-wrap layout">
+  <div class="hv-head">
+    <span class="hv-label">Questions</span>
+    <h2 id="faq-heading">Before you <em>sign up.</em></h2>
+  </div>
+
+  <div class="faq">
+    @for (item of items; track item.q; let i = $index) {
+      <div class="qa" [class.open]="open().has(i)">
+        <h3>
+          <button
+            type="button"
+            [id]="'faq-q-' + i"
+            [attr.aria-expanded]="open().has(i)"
+            [attr.aria-controls]="'faq-a-' + i"
+            (click)="toggle(i)"
+          >
+            {{ item.q }}
+            <span class="pm"><app-fa [icon]="plus" /></span>
+          </button>
+        </h3>
+        <div class="ans" [id]="'faq-a-' + i" role="region" [attr.aria-labelledby]="'faq-q-' + i">
+          <div>
+            <p>{{ item.a }}</p>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>

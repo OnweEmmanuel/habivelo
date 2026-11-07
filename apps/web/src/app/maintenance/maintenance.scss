@@ -1,129 +1,224 @@
-@use '../shared/workspace-page';
+// Maintenance page. Shared pieces (page head, filters, dialogs, fields, buttons) live in
+// src/styles/workspace.scss; this file only lays out what is specific to repairs.
 
-.filter-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin-bottom: 1rem;
+.page {
+  display: grid;
+  gap: 16px;
+  animation: hv-rise 600ms var(--hv-ease) both;
 }
 
-.filter-chip {
-  min-height: 2rem;
-  padding: 0.3rem 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.45rem;
-  background: var(--color-surface);
-  color: var(--color-text-muted);
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 650;
-  cursor: pointer;
+.hv-page-title a,
+.hv-empty a {
+  font-weight: 700;
+  color: var(--hv-ice);
+  text-decoration-color: var(--hv-red);
+  text-underline-offset: 3px;
+}
 
-  &.active {
-    border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
-    background: color-mix(in srgb, var(--color-sky) 55%, var(--color-elevate));
-    color: var(--color-ocean);
+/* Priority colour, shared by cards and the form's choice cards */
+[data-priority='low'] {
+  --prio: var(--hv-paid);
+  --prio-bg: var(--hv-paid-bg);
+}
+
+[data-priority='medium'] {
+  --prio: var(--hv-due);
+  --prio-bg: var(--hv-due-bg);
+}
+
+[data-priority='high'] {
+  --prio: var(--hv-red-bright);
+  --prio-bg: var(--hv-red-tint);
+}
+
+/* Table cells specific to repairs */
+.hv-table-scroll.busy {
+  opacity: 0.55;
+  transition: opacity 300ms var(--hv-ease);
+}
+
+.issue,
+.where {
+  display: grid;
+  min-width: 0;
+  max-width: 300px;
+  line-height: 1.35;
+
+  > span {
+    overflow: hidden;
+    font-size: 0.8125rem;
+    color: var(--hv-ice-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
-.chip-priority,
-.chip-status,
-.chip-source {
-  font-size: 0.72rem;
+.issue {
+  min-width: 200px;
+
+  .hv-cell-link {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.where b {
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.prio {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--prio-bg);
+  color: var(--prio);
+  font-size: 0.8125rem;
   font-weight: 700;
-  line-height: 1.2;
-  text-transform: capitalize;
+  white-space: nowrap;
+
+  i {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: currentColor;
+  }
 }
 
-.chip-priority[data-priority='low'] {
-  background: var(--color-sage);
-  color: var(--color-success);
+.nowrap {
+  white-space: nowrap;
 }
 
-.chip-priority[data-priority='medium'] {
-  background: #fef3c7;
-  color: var(--color-warning);
+tr[data-status='done'],
+tr[data-status='cancelled'] {
+  .issue,
+  .where {
+    opacity: 0.6;
+  }
 }
 
-.chip-priority[data-priority='high'] {
-  background: #fee2e2;
-  color: var(--color-danger);
+tr[data-priority='high'][data-status='queued'] td:first-child,
+tr[data-priority='high'][data-status='in_progress'] td:first-child {
+  box-shadow: inset 3px 0 0 var(--hv-red);
 }
 
-.chip-status[data-status='queued'] {
-  background: var(--color-sky);
-  color: var(--color-ocean);
+.all-clear {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 16px 0;
+
+  b {
+    font-family: var(--hv-display);
+    font-size: 1.5rem;
+    text-transform: uppercase;
+    color: var(--hv-ice);
+  }
+
+  a {
+    font-weight: 700;
+    color: var(--hv-ice);
+    text-decoration-color: var(--hv-red);
+  }
 }
 
-.chip-status[data-status='in_progress'] {
-  background: #fef3c7;
-  color: var(--color-warning);
+/* Status tracker: queued, in progress, done */
+.track {
+  display: flex;
+  flex: 1;
+  gap: 10px;
+  min-width: 270px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    display: grid;
+    flex: 1;
+    justify-items: start;
+    gap: 6px;
+
+    // Connector to the next step
+    &:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 5px;
+      left: 14px;
+      right: 4px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--hv-line);
+    }
+
+    &.reached:not(.current)::after {
+      background: var(--hv-paid);
+    }
+  }
+
+  .node {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--hv-line-strong);
+    border-radius: 999px;
+    background: var(--hv-card);
+  }
+
+  .reached .node {
+    border-color: var(--hv-paid);
+    background: var(--hv-paid);
+  }
+
+  .current .node {
+    box-shadow: 0 0 0 4px var(--hv-paid-bg);
+  }
+
+  .step-label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--hv-ice-dim);
+    white-space: nowrap;
+  }
+
+  .current .step-label {
+    color: var(--hv-ice);
+  }
 }
 
-.chip-status[data-status='done'] {
-  background: var(--color-sage);
-  color: var(--color-success);
+/* Priority choice cards in the form */
+.prio-choice b {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  i {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--prio);
+  }
 }
 
-.chip-status[data-status='cancelled'] {
-  background: var(--color-paper-deep);
-  color: var(--color-text-muted);
+.prio-choice.selected {
+  border-color: var(--prio);
+  background: var(--prio-bg);
 }
 
-.chip-source[data-source='tenant'] {
-  background: color-mix(in srgb, var(--color-sky) 70%, var(--color-elevate));
-  color: var(--color-ocean);
+@keyframes hv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
 }
 
-.chip-source[data-source='landlord'] {
-  background: color-mix(in srgb, var(--color-paper-deep) 70%, var(--color-elevate));
-  color: var(--color-text);
-}
-
-.field-span {
-  grid-column: 1 / -1;
-}
-
-.table-wrap .data-table {
-  table-layout: fixed;
-  min-width: 56rem;
-}
-
-.table-wrap .data-table th,
-.table-wrap .data-table td {
-  vertical-align: middle;
-}
-
-.table-wrap .data-table th:nth-child(1),
-.table-wrap .data-table td:nth-child(1) {
-  width: 28%;
-}
-
-.table-wrap .data-table th:nth-child(2),
-.table-wrap .data-table td:nth-child(2),
-.table-wrap .data-table th:nth-child(3),
-.table-wrap .data-table td:nth-child(3) {
-  width: 14%;
-}
-
-.table-wrap .data-table th:nth-child(4),
-.table-wrap .data-table td:nth-child(4),
-.table-wrap .data-table th:nth-child(5),
-.table-wrap .data-table td:nth-child(5),
-.table-wrap .data-table th:nth-child(6),
-.table-wrap .data-table td:nth-child(6) {
-  width: 9%;
-}
-
-.table-wrap .data-table th.col-actions,
-.table-wrap .data-table td.col-actions {
-  width: 10.5rem;
-  text-align: right;
-}
-
-.table-wrap .data-table td .cell-meta {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
+@media (prefers-reduced-motion: reduce) {
+  .page {
+    animation: none;
+  }
 }

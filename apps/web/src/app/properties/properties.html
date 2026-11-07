@@ -1,468 +1,490 @@
-<div class="page-head">
-  <div>
-    <h1 class="font-display">Properties</h1>
-    <p>
-      Free plan: 1 property, up to 3 tenants and 3 active agreements. Multiple tenants can share one
-      property.
-    </p>
-  </div>
-  <button
-    type="button"
-    class="btn btn-primary"
-    [disabled]="limits() && !limits()!.can_add"
-    (click)="openCreate()"
-  >
-    <app-icon name="building" [size]="16" />
-    Add property
-  </button>
+<div class="page">
+  <header class="hv-page-head">
+    <div class="hv-page-title">
+      <span class="hv-label">Portfolio</span>
+      <h1>Your <span class="hv-outline">properties.</span></h1>
+      <p>Every building or unit you rent out. Tenants and agreements attach to these.</p>
+    </div>
+    <div class="hv-page-actions">
+      <button
+        type="button"
+        class="hv-btn hv-btn-primary"
+        [disabled]="!!limits() && !limits()!.can_add"
+        (click)="openCreate()"
+      >
+        <app-fa [icon]="icons.add" /> Add property
+      </button>
+    </div>
+  </header>
+
+  @if (limits(); as plan) {
+    @if (plan.plan !== 'pro') {
+      <section class="hv-card usage" aria-label="Free plan usage">
+        <div class="usage-intro">
+          <span class="hv-ico red"><app-fa [icon]="icons.crown" /></span>
+          <div>
+            <b>Free plan</b>
+            <span>Pro is coming soon for bigger portfolios.</span>
+          </div>
+        </div>
+        <div class="usage-meter">
+          <div class="usage-top">
+            <span>Properties</span>
+            <b class="num">{{ properties().length }} of {{ plan.max_properties ?? 1 }}</b>
+          </div>
+          <div class="hv-meter" [class.ok]="plan.can_add">
+            <i [style.width.%]="usage(properties().length, plan.max_properties ?? 1)"></i>
+          </div>
+        </div>
+        <div class="usage-meter">
+          <div class="usage-top">
+            <span>Active agreements</span>
+            <b class="num">{{ plan.active_tenancies ?? 0 }} of {{ plan.max_tenancies ?? 3 }}</b>
+          </div>
+          <div class="hv-meter" [class.ok]="plan.can_add_tenancy !== false">
+            <i [style.width.%]="usage(plan.active_tenancies ?? 0, plan.max_tenancies ?? 3)"></i>
+          </div>
+        </div>
+      </section>
+    }
+  }
+
+  @if (loading()) {
+    <div class="hv-card hv-table-card" aria-busy="true" aria-label="Loading properties">
+      <div class="hv-skeleton" style="min-height: 220px; border-radius: 0"></div>
+    </div>
+  } @else if (properties().length === 0) {
+    <section class="hv-card hv-empty">
+      <span class="hv-ico red"><app-fa [icon]="icons.property" /></span>
+      <h2>Add your first property</h2>
+      <p>Properties are the anchor of Habivelo. Tenants, agreements and rent all attach to them.</p>
+      <button type="button" class="hv-btn hv-btn-primary" (click)="openCreate()">
+        <app-fa [icon]="icons.add" /> Add a property
+      </button>
+    </section>
+  } @else {
+    <section class="hv-card hv-table-card" aria-label="Properties">
+      <div class="hv-table-tools">
+        <label class="hv-search">
+          <span class="sr-only">Search properties</span>
+          <app-fa [icon]="icons.search" />
+          <input
+            class="hv-input"
+            type="search"
+            placeholder="Search by name, address or tenant"
+            autocomplete="off"
+            [value]="table.query()"
+            (input)="table.search($any($event.target).value)"
+          />
+        </label>
+        <span class="hv-table-count">
+          {{ properties().length }} {{ properties().length === 1 ? 'property' : 'properties' }}
+        </span>
+      </div>
+
+      <div class="hv-table-scroll">
+        <table class="hv-table">
+          <thead>
+            <tr>
+              <th scope="col">Property</th>
+              <th scope="col">Tenants</th>
+              <th scope="col" class="end">Monthly rent</th>
+              <th scope="col">Next lease end</th>
+              <th scope="col" class="end"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (property of table.visible(); track property.id) {
+              <tr>
+                <td>
+                  <div class="hv-cell-main">
+                    <span class="hv-ico"><app-fa [icon]="icons.property" /></span>
+                    <div>
+                      <button type="button" class="hv-cell-link" (click)="openAgreements(property)">
+                        {{ property.name }}
+                      </button>
+                      <span [attr.title]="property.address || null">{{
+                        property.address?.trim() || 'No address yet'
+                      }}</span>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  @if (property.active_tenancies.length > 0) {
+                    <div class="tenants-cell">
+                      <div class="faces">
+                        @for (t of property.active_tenancies.slice(0, 3); track t.id) {
+                          <span class="hv-avatar" [attr.title]="t.tenant?.name">{{
+                            initials(t.tenant?.name)
+                          }}</span>
+                        }
+                      </div>
+                      <span class="num">{{ property.active_tenancies_count }} active</span>
+                    </div>
+                  } @else {
+                    <span class="muted">Vacant</span>
+                  }
+                </td>
+                <td class="end num strong">{{ money(monthlyRoll(property)) }}</td>
+                <td>
+                  <span [class.muted]="!nextLeaseEnd(property)">{{
+                    nextLeaseEnd(property) ?? 'None'
+                  }}</span>
+                </td>
+                <td>
+                  <div class="hv-row-actions">
+                    <!-- Agreements: view the list, or start a new one -->
+                    <div class="hv-action-group" role="group" aria-label="Agreements">
+                      <button
+                        type="button"
+                        class="hv-icon-btn primary"
+                        aria-label="View agreements"
+                        [appTip]="
+                          property.active_tenancies_count
+                            ? 'View ' +
+                              property.active_tenancies_count +
+                              ' agreement' +
+                              (property.active_tenancies_count === 1 ? '' : 's')
+                            : 'View agreements'
+                        "
+                        (click)="openAgreements(property)"
+                      >
+                        <app-fa [icon]="icons.lease" />
+                      </button>
+                      <button
+                        type="button"
+                        class="hv-icon-btn"
+                        aria-label="Start a tenancy"
+                        [attr.aria-disabled]="!canStartTenancy() || null"
+                        [appTip]="
+                          canStartTenancy()
+                            ? 'Start a tenancy: link a tenant here'
+                            : startTenancyBlocker()
+                        "
+                        (click)="canStartTenancy() && openTenancy(property)"
+                      >
+                        <app-fa [icon]="icons.addTenant" />
+                      </button>
+                    </div>
+                    <!-- The property itself -->
+                    <div class="hv-action-group" role="group" aria-label="Property">
+                      <button
+                        type="button"
+                        class="hv-icon-btn"
+                        aria-label="Edit property"
+                        appTip="Edit name or address"
+                        (click)="openEdit(property)"
+                      >
+                        <app-fa [icon]="icons.edit" />
+                      </button>
+                      <button
+                        type="button"
+                        class="hv-icon-btn danger"
+                        aria-label="Delete property"
+                        appTip="Delete property"
+                        (click)="deleteProperty(property)"
+                      >
+                        <app-fa [icon]="icons.remove" />
+                      </button>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="hv-table-empty">
+                  No properties match “{{ table.query() }}”.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (table.pageCount() > 1) {
+        <div class="hv-pager">
+          <span>{{ table.rangeLabel() }}</span>
+          <div>
+            <button
+              type="button"
+              class="hv-icon-btn"
+              aria-label="Previous page"
+              [disabled]="table.page() === 0"
+              (click)="table.prev()"
+            >
+              <app-fa [icon]="icons.prev" />
+            </button>
+            <button
+              type="button"
+              class="hv-icon-btn"
+              aria-label="Next page"
+              [disabled]="table.page() >= table.pageCount() - 1"
+              (click)="table.next()"
+            >
+              <app-fa [icon]="icons.next" />
+            </button>
+          </div>
+        </div>
+      }
+    </section>
+  }
 </div>
 
-@if (limits(); as plan) {
-  @if (!plan.can_add || plan.can_add_tenancy === false) {
-    <p class="limit-banner" role="status">
-      @if (!plan.can_add) {
-        Free plan includes {{ plan.max_properties ?? 1 }} property.
-      }
-      @if (plan.can_add_tenancy === false) {
-        Free plan includes up to {{ plan.max_tenancies ?? 3 }} active tenancies
-        ({{ plan.active_tenancies ?? 0 }} in use).
-      }
-      Upgrade to Pro for more.
-    </p>
-  }
-}
-
-@if (loading()) {
-  <p class="card-meta">Loading properties…</p>
-} @else if (properties().length === 0) {
-  <section class="panel empty">
-    <div class="empty-icon" aria-hidden="true">
-      <app-icon name="building" [size]="22" />
-    </div>
-    <h2 class="font-display">Add your first property</h2>
-    <p>Properties are the anchor of Habivelo — tenants and agreements attach to them.</p>
-    <button type="button" class="btn btn-primary" style="margin-top: 1rem" (click)="openCreate()">
-      Add a property
-    </button>
-  </section>
-} @else {
-  <div class="table-wrap panel">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th scope="col">Property</th>
-          <th scope="col">Address</th>
-          <th scope="col">Agreements</th>
-          <th scope="col" class="col-actions">Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (property of properties(); track property.id) {
-          <tr>
-            <td>
-              <button
-                type="button"
-                class="cell-title row-link"
-                (click)="openAgreements(property)"
-              >
-                {{ property.name }}
-              </button>
-            </td>
-            <td>
-              <p class="cell-meta cell-truncate" [attr.title]="property.address || null">
-                {{ truncateAddress(property.address) }}
-              </p>
-            </td>
-            <td>
-              <button
-                type="button"
-                class="chip chip-button"
-                [class.active]="property.active_tenancies_count > 0"
-                (click)="openAgreements(property)"
-              >
-                {{ property.active_tenancies_count }} active
-              </button>
-            </td>
-            <td class="col-actions">
-              <div class="row-actions">
-                <button
-                  type="button"
-                  class="icon-btn tone-edit"
-                  aria-label="View agreements"
-                  data-tooltip="View agreements"
-                  (click)="openAgreements(property)"
-                >
-                  <app-icon name="list" [size]="16" />
-                </button>
-                <button
-                  type="button"
-                  class="icon-btn tone-edit"
-                  aria-label="Edit property"
-                  data-tooltip="Edit property"
-                  (click)="openEdit(property)"
-                >
-                  <app-icon name="pencil" [size]="16" />
-                </button>
-                <button
-                  type="button"
-                  class="icon-btn tone-link"
-                  aria-label="Add tenancy"
-                  data-tooltip="Add tenancy"
-                  [disabled]="!canStartTenancy()"
-                  (click)="openTenancy(property)"
-                >
-                  <app-icon name="plus" [size]="16" />
-                </button>
-                <button
-                  type="button"
-                  class="icon-btn tone-danger"
-                  aria-label="Delete property"
-                  data-tooltip="Delete property"
-                  (click)="deleteProperty(property)"
-                >
-                  <app-icon name="trash" [size]="16" />
-                </button>
-              </div>
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
-}
-
-@if (panel() === 'agreements' && selected(); as property) {
-  <div class="modal-root" role="presentation">
-    <button type="button" class="modal-backdrop" aria-label="Close dialog" (click)="closePanel()"></button>
+<!-- Agreements for one property -->
+@if (agreementsOpen() && selected(); as property) {
+  <div class="hv-modal" role="presentation">
+    <button
+      type="button"
+      class="hv-modal-backdrop"
+      aria-label="Close dialog"
+      (click)="closePanel()"
+    ></button>
     <div
-      class="modal-dialog xl"
+      class="hv-modal-dialog xl"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="agreements-modal-title"
+      aria-labelledby="agreements-title"
     >
-      <div class="modal-head">
+      <div class="hv-modal-head">
         <div>
-          <h2 id="agreements-modal-title" class="font-display">Agreements · {{ property.name }}</h2>
+          <span class="hv-label">Agreements</span>
+          <h2 id="agreements-title">{{ property.name }}</h2>
+          <p>{{ property.address?.trim() || 'No address on file' }}</p>
         </div>
-        <button
-          type="button"
-          class="icon-btn tone-edit"
-          aria-label="Close"
-          data-tooltip="Close"
-          (click)="closePanel()"
-        >
-          <app-icon name="close" [size]="16" />
+        <button type="button" class="hv-icon-btn" aria-label="Close" (click)="closePanel()">
+          <app-fa [icon]="icons.close" />
         </button>
       </div>
 
-      <div class="agreements-toolbar">
-        <p class="modal-lead agreements-address">
-          {{ property.address?.trim() || 'No address on file' }}
-        </p>
+      @if (agreementsLoading()) {
+        <div class="hv-skeleton" style="min-height: 160px"></div>
+      } @else if (activeAgreements().length === 0) {
+        <div class="no-agreements">
+          <span class="hv-ico"><app-fa [icon]="icons.lease" /></span>
+          <p>No active agreements here yet. Start one to begin tracking rent for this property.</p>
+        </div>
+      } @else {
+        <ul class="agreements">
+          @for (tenancy of activeAgreements(); track tenancy.id) {
+            <li class="agreement">
+              <div class="ag-who">
+                <span class="hv-avatar">{{ initials(tenancy.tenant?.name) }}</span>
+                <div>
+                  <b>{{ tenancy.tenant?.name || 'Tenant' }}</b>
+                  <span>{{ tenancy.tenant?.email || 'No email' }}</span>
+                  @if (tenancy.tenant?.phone; as phone) {
+                    <span>{{ phone }}</span>
+                  }
+                </div>
+              </div>
+
+              <div class="ag-money">
+                <b class="num">{{ money(tenancy.rent_amount) }}</b>
+                <span>per month · due the {{ dueLabel(tenancy.rent_due_day) }}</span>
+              </div>
+
+              <div class="ag-term">
+                <div class="ag-dates">
+                  <span>{{ shortDate(tenancy.start_date) }}</span>
+                  <span>{{ shortDate(tenancy.end_date) }}</span>
+                </div>
+                <div class="hv-meter">
+                  <i [style.width.%]="leaseProgress(tenancy)"></i>
+                </div>
+                <span class="ag-left">{{ daysLeftLabel(tenancy.end_date) }}</span>
+              </div>
+
+              <div class="ag-actions">
+                <button
+                  type="button"
+                  class="hv-icon-btn"
+                  aria-label="Edit tenancy"
+                  appTip="Edit rent, due day or dates"
+                  (click)="openEditTenancy(property, tenancy)"
+                >
+                  <app-fa [icon]="icons.edit" />
+                </button>
+                @if (canRenew(tenancy)) {
+                  <button
+                    type="button"
+                    class="hv-icon-btn"
+                    aria-label="Renew agreement"
+                    appTip="Renew for another term"
+                    (click)="openRenew(property, tenancy)"
+                  >
+                    <app-fa [icon]="icons.renew" />
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="hv-icon-btn danger"
+                  aria-label="End tenancy"
+                  appTip="End this agreement"
+                  (click)="endTenancy(tenancy)"
+                >
+                  <app-fa [icon]="icons.end" />
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+
+      <div class="hv-modal-actions">
         <button
           type="button"
-          class="btn btn-primary"
+          class="hv-btn hv-btn-primary"
           [disabled]="agreementsLoading() || !canStartTenancy()"
           (click)="openTenancy(property)"
         >
-          Add tenancy
+          <app-fa [icon]="icons.add" /> Add tenancy
         </button>
-      </div>
-
-      <div class="modal-body-scroll">
-        @if (agreementsLoading()) {
-          <p class="card-meta">Loading agreements…</p>
-        } @else if (activeAgreements().length === 0) {
-          <p class="modal-lead">No active agreements for this property.</p>
-        } @else {
-          <div class="modal-table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th scope="col">Tenant</th>
-                  <th scope="col">Contact</th>
-                  <th scope="col">Rent</th>
-                  <th scope="col">Due day</th>
-                  <th scope="col">Period</th>
-                  <th scope="col">Status</th>
-                  <th scope="col" class="col-actions">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (tenancy of activeAgreements(); track tenancy.id) {
-                  <tr>
-                    <td>
-                      <p class="cell-title">{{ tenancy.tenant?.name || 'Tenant' }}</p>
-                    </td>
-                    <td>
-                      <p class="cell-meta">{{ tenancy.tenant?.email || 'No email' }}</p>
-                      @if (tenancy.tenant?.phone) {
-                        <p class="cell-meta">{{ tenancy.tenant?.phone }}</p>
-                      }
-                    </td>
-                    <td>
-                      <p class="cell-meta font-data">{{ money(tenancy.rent_amount) }}/mo</p>
-                    </td>
-                    <td>
-                      <p class="cell-meta">{{ dueLabel(tenancy.rent_due_day) }}</p>
-                    </td>
-                    <td>
-                      <p class="cell-meta">{{ tenancy.start_date }} → {{ tenancy.end_date }}</p>
-                    </td>
-                    <td>
-                      <span class="chip" [class.active]="tenancy.status === 'active'">
-                        {{ statusLabel(tenancy.status) }}
-                      </span>
-                    </td>
-                    <td class="col-actions">
-                      <div class="row-actions">
-                        <button
-                          type="button"
-                          class="icon-btn tone-edit"
-                          aria-label="Edit tenancy"
-                          data-tooltip="Edit tenancy"
-                          (click)="openEditTenancy(property, tenancy)"
-                        >
-                          <app-icon name="pencil" [size]="16" />
-                        </button>
-                        @if (canRenew(tenancy)) {
-                          <button
-                            type="button"
-                            class="icon-btn tone-success"
-                            aria-label="Renew agreement"
-                            data-tooltip="Renew agreement"
-                            (click)="openRenew(property, tenancy)"
-                          >
-                            <app-icon name="refresh" [size]="16" />
-                          </button>
-                        }
-                        <button
-                          type="button"
-                          class="icon-btn tone-warning"
-                          aria-label="End tenancy"
-                          data-tooltip="End tenancy"
-                          (click)="endTenancy(tenancy)"
-                        >
-                          <app-icon name="stop" [size]="16" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        }
+        <button type="button" class="hv-btn hv-btn-secondary" (click)="closePanel()">Done</button>
       </div>
     </div>
   </div>
 }
 
+<!-- Add or edit a property -->
 @if (panel() === 'create' || panel() === 'edit') {
-  <div class="modal-root" role="presentation">
-    <button type="button" class="modal-backdrop" aria-label="Close dialog" (click)="closePanel()"></button>
-    <div
-      class="modal-dialog"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="property-modal-title"
-    >
-      <div class="modal-head">
-        <h2 id="property-modal-title" class="font-display">
-          {{ panel() === 'edit' ? 'Edit property' : 'New property' }}
-        </h2>
-        <button
-          type="button"
-          class="icon-btn tone-edit"
-          aria-label="Close"
-          data-tooltip="Close"
-          (click)="closePanel()"
-        >
-          <app-icon name="close" [size]="16" />
+  <div class="hv-modal" role="presentation">
+    <button
+      type="button"
+      class="hv-modal-backdrop"
+      aria-label="Close dialog"
+      (click)="closePanel()"
+    ></button>
+    <div class="hv-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="property-title">
+      <div class="hv-modal-head">
+        <div>
+          <span class="hv-label">{{ panel() === 'edit' ? 'Edit' : 'New' }}</span>
+          <h2 id="property-title">{{ panel() === 'edit' ? 'Edit property' : 'Add a property' }}</h2>
+        </div>
+        <button type="button" class="hv-icon-btn" aria-label="Close" (click)="closePanel()">
+          <app-fa [icon]="icons.close" />
         </button>
       </div>
-      <form class="form-grid" [formGroup]="propertyForm" (ngSubmit)="saveProperty()" novalidate>
-        <div class="field">
+      <form class="hv-form" [formGroup]="propertyForm" (ngSubmit)="saveProperty()" novalidate>
+        <div class="hv-field">
           <label for="property-name">Name</label>
-          <input id="property-name" type="text" formControlName="name" placeholder="Flat 4B" />
+          <input
+            id="property-name"
+            class="hv-input"
+            type="text"
+            formControlName="name"
+            placeholder="Admiralty Court, Flat 4B…"
+          />
         </div>
-        <div class="field">
+        <div class="hv-field">
           <label for="property-address">Address</label>
           <textarea
             id="property-address"
+            class="hv-input"
             formControlName="address"
-            placeholder="Optional street address"
+            placeholder="Street, area and city (optional)"
           ></textarea>
         </div>
-        <div class="form-actions">
-          <button class="btn btn-primary" type="submit" [disabled]="propertyForm.invalid || saving()">
-            {{ saving() ? 'Saving…' : 'Save property' }}
+        <div class="hv-modal-actions">
+          <button
+            class="hv-btn hv-btn-primary"
+            type="submit"
+            [disabled]="propertyForm.invalid || saving()"
+            [attr.aria-busy]="saving() ? 'true' : null"
+          >
+            {{ saving() ? 'Saving…' : panel() === 'edit' ? 'Save changes' : 'Add property' }}
           </button>
-          <button class="btn btn-secondary" type="button" (click)="closePanel()">Cancel</button>
+          <button class="hv-btn hv-btn-secondary" type="button" (click)="closePanel()">
+            Cancel
+          </button>
         </div>
       </form>
     </div>
   </div>
 }
 
+<!-- Start or edit a tenancy -->
 @if ((panel() === 'tenancy' || panel() === 'edit-tenancy') && selected(); as property) {
-  <div class="modal-root" role="presentation">
-    <button type="button" class="modal-backdrop" aria-label="Close dialog" (click)="closePanel()"></button>
-    <div
-      class="modal-dialog wide"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="tenancy-modal-title"
-    >
-      <div class="modal-head">
-        <h2 id="tenancy-modal-title" class="font-display">
-          @if (panel() === 'edit-tenancy') {
-            Edit tenancy · {{ property.name }}
-          } @else {
-            Add tenancy · {{ property.name }}
-          }
-        </h2>
-        <button
-          type="button"
-          class="icon-btn tone-edit"
-          aria-label="Close"
-          data-tooltip="Close"
-          (click)="closePanel()"
-        >
-          <app-icon name="close" [size]="16" />
-        </button>
-      </div>
-      @if (availableTenants().length === 0) {
-        <p class="modal-lead">
-          All tenants already have an active agreement, or you need to
-          <a routerLink="/app/tenants">add a tenant</a> first.
-        </p>
-        <div class="form-actions">
-          <button class="btn btn-secondary" type="button" (click)="closePanel()">Close</button>
-        </div>
-      } @else {
-        <form class="form-grid two" [formGroup]="tenancyForm" (ngSubmit)="saveTenancy()" novalidate>
-          <div class="field">
-            <label for="tenancy-tenant">Tenant</label>
-            <select id="tenancy-tenant" formControlName="tenant_id">
-              <option value="" disabled>Select tenant</option>
-              @for (tenant of availableTenants(); track tenant.id) {
-                <option [value]="tenant.id">{{ tenant.name }}</option>
-              }
-            </select>
-          </div>
-          <div class="field">
-            <label for="tenancy-rent">Monthly rent (NGN)</label>
-            <input id="tenancy-rent" type="number" min="0" step="1000" formControlName="rent_amount" />
-          </div>
-          <div class="field">
-            <label for="tenancy-due">Rent due day</label>
-            <input id="tenancy-due" type="number" min="1" max="28" formControlName="rent_due_day" />
-          </div>
-          <div class="field">
-            <label for="tenancy-start">Start date</label>
-            <input id="tenancy-start" type="date" formControlName="start_date" />
-          </div>
-          <div class="field field-span">
-            <span class="field-label" id="tenancy-term-label">Term</span>
-            <div class="term-options" role="group" aria-labelledby="tenancy-term-label">
-              @for (option of termOptions; track option.months) {
-                <button
-                  type="button"
-                  class="term-option"
-                  [class.is-selected]="tenancyForm.controls.duration_months.value === option.months"
-                  (click)="setTenancyTerm(option.months)"
-                >
-                  <span class="term-label">{{ option.label }}</span>
-                  <span class="term-hint">{{ option.hint }}</span>
-                </button>
-              }
-            </div>
-            <p class="term-preview">
-              Ends
-              {{
-                computedEndDate(
-                  tenancyForm.controls.start_date.value,
-                  tenancyForm.controls.duration_months.value
-                )
-              }}
-            </p>
-          </div>
-          <div class="form-actions">
-            <button class="btn btn-primary" type="submit" [disabled]="tenancyForm.invalid || saving()">
-              @if (saving()) {
-                Saving…
-              } @else if (panel() === 'edit-tenancy') {
-                Save changes
-              } @else {
-                Start agreement
-              }
-            </button>
-            <button class="btn btn-secondary" type="button" (click)="closePanel()">Cancel</button>
-          </div>
-        </form>
-      }
-    </div>
-  </div>
+  <app-tenancy-dialog
+    [property]="property"
+    [tenancy]="panel() === 'edit-tenancy' ? selectedTenancy() : null"
+    [tenants]="tenants()"
+    [stacked]="agreementsOpen()"
+    (saved)="onTenancySaved()"
+    (closed)="dismiss()"
+  />
 }
 
+<!-- Renew an agreement -->
 @if (panel() === 'renew' && selected(); as property) {
-  <div class="modal-root" role="presentation">
-    <button type="button" class="modal-backdrop" aria-label="Close dialog" (click)="closePanel()"></button>
-    <div
-      class="modal-dialog"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="renew-modal-title"
-    >
-      <div class="modal-head">
-        <h2 id="renew-modal-title" class="font-display">
-          Renew · {{ selectedTenancy()?.tenant?.name || 'Agreement' }} · {{ property.name }}
-        </h2>
-        <button
-          type="button"
-          class="icon-btn tone-edit"
-          aria-label="Close"
-          data-tooltip="Close"
-          (click)="closePanel()"
-        >
-          <app-icon name="close" [size]="16" />
+  <div class="hv-modal" [class.stacked]="agreementsOpen()" role="presentation">
+    <button
+      type="button"
+      class="hv-modal-backdrop"
+      aria-label="Close dialog"
+      (click)="dismiss()"
+    ></button>
+    <div class="hv-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="renew-title">
+      <div class="hv-modal-head">
+        <div>
+          <span class="hv-label">{{ property.name }}</span>
+          <h2 id="renew-title">Renew for {{ selectedTenancy()?.tenant?.name || 'tenant' }}</h2>
+          <p>
+            A new agreement starts the day after this one ends. The current one is marked completed.
+          </p>
+        </div>
+        <button type="button" class="hv-icon-btn" aria-label="Close" (click)="dismiss()">
+          <app-fa [icon]="icons.close" />
         </button>
       </div>
-      <p class="modal-lead">
-        Creates a new agreement starting the day after the current one ends. The previous tenancy is
-        marked completed.
-      </p>
-      <form class="form-grid two" [formGroup]="renewForm" (ngSubmit)="saveRenew()" novalidate>
-        <div class="field field-span">
-          <span class="field-label" id="renew-term-label">Term</span>
-          <div class="term-options" role="group" aria-labelledby="renew-term-label">
+      <form class="hv-form" [formGroup]="renewForm" (ngSubmit)="saveRenew()" novalidate>
+        <div class="hv-field">
+          <span class="hv-field-label" id="renew-term-label">New term</span>
+          <div class="hv-choices" role="group" aria-labelledby="renew-term-label">
             @for (option of termOptions; track option.months) {
               <button
                 type="button"
-                class="term-option"
-                [class.is-selected]="renewForm.controls.duration_months.value === option.months"
+                class="hv-choice"
+                [class.selected]="renewForm.controls.duration_months.value === option.months"
+                [attr.aria-pressed]="renewForm.controls.duration_months.value === option.months"
                 (click)="setRenewTerm(option.months)"
               >
-                <span class="term-label">{{ option.label }}</span>
-                <span class="term-hint">{{ option.hint }}</span>
+                <b>{{ option.label }}</b>
+                <span>{{ option.hint }}</span>
               </button>
             }
           </div>
-          <p class="term-preview">
-            {{ renewStartPreview() }} →
-            {{ computedEndDate(renewStartPreview(), renewForm.controls.duration_months.value) }}
-          </p>
+          <span class="hv-hint">
+            <b>{{ shortDate(renewStartPreview()) }}</b> to
+            <b>{{
+              computedEndDate(renewStartPreview(), renewForm.controls.duration_months.value)
+            }}</b>
+          </span>
         </div>
-        <div class="field field-span">
-          <label for="renew-rent">New monthly rent (NGN, optional)</label>
-          <input id="renew-rent" type="number" min="0" step="1000" formControlName="rent_amount" />
+        <div class="hv-field">
+          <label for="renew-rent">New monthly rent (₦)</label>
+          <input
+            id="renew-rent"
+            class="hv-input"
+            type="number"
+            min="0"
+            step="1000"
+            inputmode="numeric"
+            formControlName="rent_amount"
+          />
+          <span class="hv-hint">Leave as is to keep the current rent.</span>
         </div>
-        <div class="form-actions">
-          <button class="btn btn-primary" type="submit" [disabled]="renewForm.invalid || saving()">
-            {{ saving() ? 'Saving…' : 'Renew agreement' }}
+        <div class="hv-modal-actions">
+          <button
+            class="hv-btn hv-btn-primary"
+            type="submit"
+            [disabled]="renewForm.invalid || saving()"
+            [attr.aria-busy]="saving() ? 'true' : null"
+          >
+            <app-fa [icon]="icons.renew" /> {{ saving() ? 'Saving…' : 'Renew agreement' }}
           </button>
-          <button class="btn btn-secondary" type="button" (click)="closePanel()">Cancel</button>
+          <button class="hv-btn hv-btn-secondary" type="button" (click)="dismiss()">
+            {{ agreementsOpen() ? 'Back' : 'Cancel' }}
+          </button>
         </div>
       </form>
     </div>

@@ -1,206 +1,98 @@
-<div id="top" class="landing paper-grain">
-  <app-landing-header />
+<div class="hv landing" #root>
+  <a class="skip" href="#main">Skip to content</a>
 
-  <main>
-    <section class="hero" aria-labelledby="hero-heading">
-      <div class="hero-copy">
-        <p class="eyebrow font-data">For independent landlords</p>
-        <h1
-          id="hero-heading"
-          class="font-display"
-          aria-label="Know what rent is due. Keep every tenant organised."
-        >
-          <span class="line-mask" aria-hidden="true"
-            ><span class="hero-line">Know what rent is due.</span></span
-          >
-          <span class="line-mask" aria-hidden="true"
-            ><span class="hero-line hero-line-delay">Keep every tenant organised.</span></span
-          >
-        </h1>
-        <p class="lede">
-          Track properties, rent, tenants, and maintenance in one calm place—built for landlords who
-          want clarity without the clutter.
-        </p>
-        <div class="hero-actions">
-          <a class="btn-primary" routerLink="/signup">Create your free account</a>
-          <a class="btn-secondary" href="#product" (click)="scrollTo('product', $event)">See the product</a>
-        </div>
-        <ul class="hero-facts">
-          <li>2 minute setup</li>
-          <li>No spreadsheets</li>
-          <li>Built for small portfolios</li>
-        </ul>
-      </div>
+  <app-landing-header
+    [solid]="navSolid()"
+    [active]="activeSection()"
+    (sectionSelected)="scrollToSection($event)"
+    (menuToggled)="onMenuToggled($event)"
+  />
 
-      <div class="hero-visual">
-        <app-earth-scene />
-      </div>
-    </section>
+  <main id="main" tabindex="-1">
+    <app-landing-hero
+      role="region"
+      id="top"
+      tabindex="-1"
+      aria-labelledby="hero-heading"
+      (sectionSelected)="scrollToSection($event)"
+    />
 
-    <section class="benefits" aria-label="Key benefits">
-      <div class="benefits-grid">
-        @for (benefit of benefits; track benefit.title; let i = $index) {
-          <article class="benefit-card" appReveal [style.--delay]="i * 80 + 'ms'">
-            <span class="benefit-icon" aria-hidden="true">
-              @switch (benefit.icon) {
-                @case ('rent') {
-                  <!-- Lucide-style wallet icon -->
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                    <path d="M19 7V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1" />
-                    <path d="M3 10h18a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H3z" />
-                    <circle cx="17" cy="13" r="1" fill="currentColor" stroke="none" />
-                  </svg>
-                }
-                @case ('tenants') {
-                  <!-- Lucide-style users icon -->
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                    <circle cx="9" cy="7" r="4" />
-                    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                  </svg>
-                }
-                @case ('maintenance') {
-                  <!-- Lucide-style wrench icon -->
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                    <path
-                      d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"
-                    />
-                  </svg>
-                }
-              }
-            </span>
-            <h2>{{ benefit.title }}</h2>
-            <p>{{ benefit.copy }}</p>
-          </article>
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        @for (copy of [0, 1]; track copy) {
+          <span>
+            @for (item of tickerItems; track item) {
+              {{ item }} <app-fa [icon]="asterisk" />
+            }
+          </span>
         }
       </div>
-    </section>
+    </div>
 
-    <section id="features" class="features" tabindex="-1" aria-labelledby="features-heading">
-      <div class="section-intro" appReveal>
-        <p class="eyebrow font-data">01 — Features</p>
-        <h2 id="features-heading" class="font-display">Everything you need to stay organised</h2>
-        <p>
-          Habivelo focuses on the daily work of independent landlords—clear rent status, tidy tenant
-          records, and maintenance that does not slip.
+    <app-landing-story
+      role="region"
+      id="problem"
+      class="hv-section"
+      tabindex="-1"
+      aria-labelledby="problem-heading"
+      (sectionSelected)="scrollToSection($event)"
+    />
+
+    <app-landing-features
+      role="region"
+      id="features"
+      class="hv-section"
+      tabindex="-1"
+      aria-labelledby="features-heading"
+    />
+
+    <section class="reveal-line" aria-label="Habivelo in one line">
+      <div class="hv-wrap">
+        <p class="big-line">
+          @for (word of lineWords; track $index) {
+            <span class="w">{{ word }}</span
+            >{{ ' ' }}
+          }
+          @for (word of lineRedWords; track $index) {
+            <span class="w r">{{ word }}</span
+            >{{ ' ' }}
+          }
         </p>
       </div>
-
-      <div class="feature-ladder">
-        @for (feature of features; track feature.title; let i = $index) {
-          <article class="feature-card" [attr.data-kind]="feature.kind" appReveal>
-            <div class="feature-copy">
-              <h3 class="font-display">{{ feature.title }}</h3>
-              <p>{{ feature.copy }}</p>
-            </div>
-            <div class="feature-art" aria-hidden="true">
-              @switch (feature.kind) {
-                @case ('rent') {
-                  <div class="mini-ui rent-ui">
-                    <div class="mini-row">
-                      <span>Flat 4B</span>
-                      <span class="chip paid">Paid</span>
-                    </div>
-                    <div class="mini-row">
-                      <span>Unit 12</span>
-                      <span class="chip due">Due</span>
-                    </div>
-                    <div class="mini-row">
-                      <span>Cottage</span>
-                      <span class="chip overdue">Overdue</span>
-                    </div>
-                  </div>
-                }
-                @case ('tenants') {
-                  <div class="mini-ui tenants-ui">
-                    <div class="avatar-row">
-                      <span class="avatar">SO</span>
-                      <div>
-                        <strong>S. Okonkwo</strong>
-                        <small>Lease ends Nov 2026</small>
-                      </div>
-                    </div>
-                    <div class="avatar-row">
-                      <span class="avatar soft">MA</span>
-                      <div>
-                        <strong>M. Adeyemi</strong>
-                        <small>Active · Garden Cottage</small>
-                      </div>
-                    </div>
-                  </div>
-                }
-                @case ('property') {
-                  <div class="mini-ui property-ui">
-                    <div class="map-block"></div>
-                    <div class="stat-row">
-                      <span><strong>6</strong> properties</span>
-                      <span><strong>91%</strong> occupied</span>
-                    </div>
-                  </div>
-                }
-                @case ('maintenance') {
-                  <div class="mini-ui maintenance-ui">
-                    <div class="ticket">
-                      <strong>Leaking tap</strong>
-                      <span class="chip sky">In progress</span>
-                    </div>
-                    <div class="ticket">
-                      <strong>Gate motor</strong>
-                      <span class="chip sky">Queued</span>
-                    </div>
-                  </div>
-                }
-              }
-            </div>
-          </article>
-        }
-      </div>
     </section>
 
-    <section id="product" class="product" tabindex="-1" aria-labelledby="product-heading">
-      <div class="section-intro" appReveal>
-        <p class="eyebrow font-data">02 — Product</p>
-        <h2 id="product-heading" class="font-display">A calm view of your portfolio</h2>
-        <p>
-          Preview the kind of clarity Habivelo is built for—collection progress, upcoming payments,
-          and maintenance in one place.
-        </p>
-      </div>
-      <div appReveal>
-        <app-dashboard-preview />
-      </div>
-    </section>
+    <app-landing-steps
+      role="region"
+      id="how"
+      class="hv-section steps"
+      tabindex="-1"
+      aria-labelledby="how-heading"
+    />
 
-    <section id="how" class="how" tabindex="-1" aria-labelledby="how-heading">
-      <div class="section-intro" appReveal>
-        <p class="eyebrow font-data">03 — How it works</p>
-        <h2 id="how-heading" class="font-display">Three simple steps</h2>
-        <p>Get organised without a complicated rollout.</p>
-      </div>
-      <ol class="steps">
-        @for (step of steps; track step.step; let i = $index) {
-          <li appReveal>
-            <span class="step-num font-data">{{ step.step }}</span>
-            <h3 class="font-display">{{ step.title }}</h3>
-            <p>{{ step.copy }}</p>
-          </li>
-        }
-      </ol>
-    </section>
+    <app-landing-pricing
+      role="region"
+      id="pricing"
+      class="hv-section"
+      tabindex="-1"
+      aria-labelledby="pricing-heading"
+    />
 
-    <section id="cta" class="final-cta night-grain" tabindex="-1" aria-labelledby="cta-heading">
-      <div class="cta-inner" appReveal>
-        <h2 id="cta-heading" class="font-display">Ready to get your rentals organised?</h2>
-        <p>
-          Habivelo is being prepared for independent landlords who want a clearer daily rhythm. Join
-          the wait—accounts open soon.
-        </p>
-        <a class="btn-primary on-dark" routerLink="/signup">Create your free account</a>
-        <p class="cta-note">No credit card required</p>
-      </div>
-    </section>
+    <app-landing-faq
+      role="region"
+      id="faq"
+      class="hv-section"
+      tabindex="-1"
+      aria-labelledby="faq-heading"
+    />
+
+    <app-landing-cta
+      role="region"
+      id="start"
+      class="hv-section"
+      tabindex="-1"
+      aria-labelledby="start-heading"
+    />
   </main>
 
-  <app-site-footer />
+  <app-landing-footer (sectionSelected)="scrollToSection($event)" />
 </div>

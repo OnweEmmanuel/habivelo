@@ -1,26 +1,48 @@
 @use './auth-form.shared';
 
-.verify-steps {
-  margin: 1.25rem 0 1.5rem;
-  padding: 1rem 1.1rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--color-surface) 88%, var(--color-sky));
-
-  ol {
-    margin: 0;
-    padding-left: 1.15rem;
-    color: var(--color-text-muted);
-    font-size: 0.95rem;
-    line-height: 1.55;
-  }
-
-  li + li {
-    margin-top: 0.45rem;
-  }
+.inbox {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 24px;
+  border-radius: 20px;
+  background: var(--hv-red);
+  color: #fff;
+  font-size: 26px;
+  transform: rotate(-6deg);
+  box-shadow: 0 16px 40px -12px rgb(239 35 60 / 0.6);
 }
 
-.auth-panel strong {
-  color: var(--color-text);
-  font-weight: 600;
+// Numbered steps: a real sequence, so the numbers carry meaning.
+.verify-steps {
+  display: grid;
+  gap: 10px;
+  margin: 28px 0 8px;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+
+  li {
+    counter-increment: step;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border: 1px solid var(--hv-line);
+    border-radius: 18px;
+    background: var(--hv-raised);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--hv-ice-muted);
+
+    &::before {
+      content: counter(step, decimal-leading-zero);
+      flex: none;
+      font-family: var(--hv-display);
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--hv-red-bright);
+    }
+  }
 }

@@ -1,35 +1,61 @@
-<div class="auth-shell paper-grain">
-  <header class="auth-header">
-    <a class="brand" routerLink="/" aria-label="Habivelo home">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span class="brand-wordmark font-display" data-brand="habivelo">Habivelo</span>
-    </a>
-    <a class="back-link" routerLink="/">Back to home</a>
-  </header>
+<div class="hv auth">
+  <div class="form-side" [class.wide]="wide()">
+    <header class="top">
+      <a class="brand" routerLink="/" aria-label="Habivelo home">
+        <span class="mark"><app-fa [icon]="icons.home" /></span>
+        habivelo
+      </a>
+      <a class="hv-btn hv-btn-ghost hv-btn-sm back" routerLink="/" aria-label="Back to home"
+        ><app-fa [icon]="icons.back" /><span class="hv-underline">Back to home</span></a
+      >
+    </header>
 
-  <div class="auth-layout" [class.is-wide]="wide()">
-    <div class="auth-form-column" [class.is-wide]="wide()">
+    <main class="form-wrap">
       <ng-content />
+    </main>
+
+    @if (!hideLegal()) {
+      <p class="legal">
+        <a routerLink="/terms">Terms of use</a>
+        <span aria-hidden="true">·</span>
+        <a routerLink="/privacy">Privacy policy</a>
+      </p>
+    }
+  </div>
+
+  <aside class="visual" aria-hidden="true">
+    <span class="rings"></span>
+    <p class="big">Rent day,<br /><span class="outline">without</span><br />the chase.</p>
+
+    <div class="ledger">
+      <div class="ledger-head">
+        <strong>November rent</strong>
+        <span>Sample</span>
+      </div>
+      @for (row of rows; track row.unit; let i = $index) {
+        <div class="lrow" [style.animation-delay.ms]="500 + i * 120">
+          <div class="who">
+            <b>{{ row.unit }}</b
+            ><span>{{ row.who }}</span>
+          </div>
+          <div class="end">
+            <span class="num">{{ row.amount }}</span>
+            <span class="hv-chip" [class]="row.status"
+              ><app-fa [icon]="icons[row.status]" /> {{ row.label }}</span
+            >
+          </div>
+        </div>
+      }
+      <div class="meter">
+        <div class="meter-top"><span>Collected</span><span class="num">72.4%</span></div>
+        <div class="track"><i></i></div>
+      </div>
     </div>
 
-    <aside class="auth-visual" aria-hidden="true">
-      <div class="visual-card">
-        <div class="orbit"></div>
-        <div class="globe">
-          <span class="land land-a"></span>
-          <span class="land land-b"></span>
-        </div>
-        <div class="home-lines">
-          <span></span>
-          <span></span>
-          <span></span>
-        </div>
-        <div class="status-chip">
-          <span class="dot"></span>
-          Portfolio overview ready
-        </div>
-      </div>
-      <p class="visual-copy font-display">One calm place for properties, tenants, and rent.</p>
-    </aside>
-  </div>
+    <ul class="perks">
+      @for (perk of perks; track perk) {
+        <li><app-fa [icon]="icons.ok" /> {{ perk }}</li>
+      }
+    </ul>
+  </aside>
 </div>

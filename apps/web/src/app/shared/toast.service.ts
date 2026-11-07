@@ -11,6 +11,8 @@ export interface ToastMessage {
   tone: ToastTone;
   message: string;
   leaving: boolean;
+  /** How long it stays up, so the host can draw a countdown bar. */
+  durationMs: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -62,7 +64,10 @@ export class ToastService {
     const id = this.nextId++;
     const durationMs = options?.durationMs ?? (tone === 'danger' ? 5600 : 4200);
 
-    this.itemsSignal.update((items) => [...items, { id, tone, message: text, leaving: false }]);
+    this.itemsSignal.update((items) => [
+      ...items,
+      { id, tone, message: text, leaving: false, durationMs },
+    ]);
 
     const timer = setTimeout(() => this.dismiss(id), durationMs);
     this.timers.set(id, timer);

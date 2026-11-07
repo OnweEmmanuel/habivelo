@@ -1,0 +1,258 @@
+:host {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  overflow: hidden;
+  margin-top: -78px;
+  padding-top: 78px;
+
+  // faint grid that fades out toward the edges
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background-image:
+      linear-gradient(var(--hv-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--hv-line) 1px, transparent 1px);
+    background-size: 64px 64px;
+    opacity: 0.35;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 75%);
+  }
+}
+
+.spot {
+  position: absolute;
+  z-index: -1;
+  left: var(--mx, 72%);
+  top: var(--my, 42%);
+  width: 720px;
+  height: 720px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(239 35 60 / 0.28), rgb(239 35 60 / 0) 62%);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition:
+    left 900ms var(--hv-ease),
+    top 900ms var(--hv-ease);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 32px;
+  padding-block: 64px 104px;
+}
+
+.copy {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 28px;
+  min-width: 0;
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px 6px 6px;
+  border: 1px solid var(--hv-line);
+  border-radius: 999px;
+  background: var(--hv-raised);
+  font-size: 0.875rem;
+  font-weight: 600;
+
+  b {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--hv-red);
+    color: #fff;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+}
+
+h1 {
+  font-size: clamp(3.25rem, 9vw, 7.5rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+
+.line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+}
+
+.in {
+  display: inline-block;
+}
+
+.outline {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--hv-ice);
+}
+
+.hot {
+  position: relative;
+  display: inline-block;
+  color: var(--hv-red);
+}
+
+.scribble {
+  position: absolute;
+  left: -4%;
+  bottom: -0.12em;
+  width: 108%;
+  height: 0.32em;
+  overflow: visible;
+
+  path {
+    fill: none;
+    stroke: var(--hv-ice);
+    stroke-width: 7;
+    stroke-linecap: round;
+  }
+}
+
+.lede {
+  max-width: 32rem;
+  font-size: 1.25rem;
+  line-height: 1.55;
+  color: var(--hv-ice-muted);
+
+  strong {
+    font-weight: 700;
+    color: var(--hv-ice);
+  }
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--hv-ice-muted);
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  app-fa {
+    color: var(--hv-paid);
+  }
+}
+
+.art {
+  position: relative;
+  justify-self: center;
+  width: 100%;
+  max-width: 600px;
+  aspect-ratio: 560 / 500;
+
+  > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+}
+
+.glass {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 240px;
+  padding: 12px 14px;
+  border: 1px solid var(--hv-line);
+  border-radius: 20px;
+  background: rgb(30 33 41 / 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 20px 50px -20px rgb(0 0 0 / 0.8);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+
+  strong {
+    display: block;
+    font-size: 0.9375rem;
+  }
+
+  .ic {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    font-size: 15px;
+  }
+}
+
+.g1 {
+  left: -8%;
+  top: 2%;
+
+  .ic {
+    background: var(--hv-paid-bg);
+    color: var(--hv-paid);
+  }
+}
+
+.g2 {
+  right: -4%;
+  bottom: 4%;
+
+  .ic {
+    background: var(--hv-red);
+    color: #fff;
+  }
+}
+
+@media (max-width: 1020px) {
+  .grid {
+    grid-template-columns: 1fr;
+    padding-block: 40px 80px;
+  }
+
+  .g1 {
+    left: 0;
+  }
+
+  .g2 {
+    right: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .glass {
+    max-width: 200px;
+    padding: 10px;
+    font-size: 0.75rem;
+  }
+
+  .lede {
+    font-size: 1.125rem;
+  }
+
+  .hero-actions .hv-btn {
+    width: 100%;
+  }
+}

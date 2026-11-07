@@ -1,57 +1,369 @@
-@use '../shared/workspace-page';
+// Rent page. Shared pieces (page head, dialogs, chips, buttons) live in
+// src/styles/workspace.scss and brand.scss; this file only lays out what is specific to rent.
 
-.chip[data-status='paid'] {
-  background: color-mix(in srgb, var(--color-success) 16%, var(--color-elevate));
-  color: var(--color-success);
-}
-
-.chip[data-status='due'] {
-  background: color-mix(in srgb, var(--color-warning) 16%, var(--color-elevate));
-  color: var(--color-warning);
-}
-
-.chip[data-status='overdue'] {
-  background: color-mix(in srgb, var(--color-danger) 14%, var(--color-elevate));
-  color: var(--color-danger);
-}
-
-.chip[data-status='upcoming'] {
-  background: color-mix(in srgb, var(--color-sky) 55%, var(--color-elevate));
-  color: var(--color-ocean);
-}
-
-.summary-row {
+.page {
   display: grid;
-  gap: 0.65rem;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-bottom: 0.9rem;
+  gap: 16px;
+  animation: hv-rise 600ms var(--hv-ease) both;
 }
 
-.summary-tile {
+.hv-empty a {
+  font-weight: 700;
+  color: var(--hv-ice);
+  text-decoration-color: var(--hv-red);
+}
+
+/* Summary: red collected card plus two tiles */
+.summary {
   display: grid;
-  gap: 0.25rem;
-  margin: 0;
-  padding: 0.7rem 0.8rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
-  background: transparent;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.collected {
+  position: relative;
+  display: grid;
+  align-content: end;
+  gap: 10px;
+  min-height: 170px;
+  padding: 24px 28px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--hv-red);
+  color: #fff;
+
+  &::after {
+    content: '';
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    width: 220px;
+    height: 220px;
+    border: 28px solid rgb(255 255 255 / 0.1);
+    border-radius: 999px;
+  }
+
+  .hv-label {
+    color: #fff;
+
+    &::before {
+      background: #fff;
+    }
+  }
+
+  > b {
+    font-family: var(--hv-display);
+    font-size: clamp(2.25rem, 4vw, 3.25rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+}
+
+.collected-bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(17 18 23 / 0.25);
+
+  i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: #fff;
+    transition: width 700ms var(--hv-ease);
+  }
+}
+
+.collected-of {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: rgb(255 255 255 / 0.85);
+}
+
+.tile {
+  display: grid;
+  align-content: space-between;
+  gap: 12px;
+  padding: 22px;
+
+  > b {
+    font-family: var(--hv-display);
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+
+  &.alert > b {
+    color: var(--hv-red-bright);
+  }
+}
+
+.tile-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--hv-ice-dim);
+}
+
+/* Table cells specific to rent */
+.due {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.when {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--hv-raised);
+  line-height: 1;
+
+  b {
+    font-family: var(--hv-display);
+    font-size: 1.125rem;
+    font-weight: 800;
+  }
 
   span {
-    color: var(--color-text-muted);
-    font-size: 0.72rem;
+    margin-top: 1px;
+    font-size: 0.5625rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-  }
-
-  strong {
-    color: var(--color-ocean);
-    font-size: 0.95rem;
+    color: var(--hv-ice-muted);
   }
 }
 
-@media (max-width: 719px) {
-  .summary-row {
-    grid-template-columns: 1fr;
+.due-text {
+  display: grid;
+  line-height: 1.35;
+
+  b {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  span {
+    font-size: 0.75rem;
+    color: var(--hv-ice-muted);
+  }
+}
+
+.amount {
+  font-family: var(--hv-display);
+  font-size: 1.0625rem;
+  white-space: nowrap;
+}
+
+tr[data-status='overdue'] {
+  .when {
+    background: var(--hv-red);
+    color: #fff;
+
+    span {
+      color: rgb(255 255 255 / 0.8);
+    }
+  }
+
+  .due-text span {
+    color: var(--hv-red-bright);
+  }
+}
+
+tr[data-status='paid'] {
+  .amount,
+  .when {
+    opacity: 0.55;
+  }
+}
+
+/* Schedule dialog */
+.sched-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+
+  > div:not(.hv-meter) {
+    display: grid;
+    gap: 4px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: var(--hv-raised);
+  }
+
+  span {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--hv-ice-dim);
+  }
+
+  b {
+    font-size: 1.0625rem;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+  }
+}
+
+.sched-meter {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+}
+
+.months {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: opacity 300ms var(--hv-ease);
+
+  &.busy {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+}
+
+.month {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto 104px auto;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+
+  & + & {
+    border-top: 1px solid var(--hv-line);
+  }
+
+  .hv-chip {
+    justify-self: start;
+  }
+
+  &[data-status='paid'] .dot {
+    border-color: var(--hv-paid);
+    background: var(--hv-paid);
+  }
+
+  &[data-status='overdue'] .dot {
+    border-color: var(--hv-red);
+    background: var(--hv-red);
+  }
+
+  &[data-status='due'] .dot {
+    border-color: var(--hv-due);
+  }
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--hv-line-strong);
+  border-radius: 999px;
+}
+
+.month-name {
+  display: grid;
+  line-height: 1.35;
+
+  b {
+    font-size: 0.9375rem;
+  }
+
+  span {
+    font-size: 0.8125rem;
+    color: var(--hv-ice-muted);
+  }
+}
+
+.month-amount {
+  font-size: 0.9375rem;
+}
+
+@keyframes hv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (max-width: 860px) {
+  .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .collected {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .collected {
+    min-height: 0;
+  }
+
+  .tile {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 16px 20px 16px 16px;
+
+    > b {
+      font-size: 1.375rem;
+    }
+  }
+
+  .sched-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .month {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'dot name action'
+      'dot amount chip';
+    row-gap: 6px;
+
+    .dot {
+      grid-area: dot;
+      align-self: start;
+      margin-top: 5px;
+    }
+
+    .month-name {
+      grid-area: name;
+    }
+
+    .month-amount {
+      grid-area: amount;
+    }
+
+    .hv-chip {
+      grid-area: chip;
+      justify-self: end;
+    }
+
+    .hv-icon-btn {
+      grid-area: action;
+      justify-self: end;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page {
+    animation: none;
   }
 }

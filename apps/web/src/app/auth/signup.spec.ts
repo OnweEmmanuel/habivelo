@@ -34,7 +34,7 @@ describe('Signup', () => {
 
   it('renders the create-account page', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).toContain('Start simply');
+    expect(text).toContain('Start free.');
     expect(text).toContain('Create your Habivelo account');
   });
 
@@ -76,9 +76,7 @@ describe('Signup', () => {
 
     expect(component.form.hasError('mismatch')).toBe(true);
     expect(component.confirmPasswordError()).toBe('Passwords do not match.');
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
-      'Passwords do not match.',
-    );
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Passwords do not match.');
   });
 
   it('posts registration payload on valid submit', () => {

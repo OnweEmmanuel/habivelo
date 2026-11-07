@@ -1,0 +1,30 @@
+<footer class="hv-wrap">
+  <div class="top">
+    <a class="brand" href="/#top" (click)="select('top', $event)" aria-label="Back to top">
+      <span class="mark"><app-fa [icon]="home" /></span>
+      habivelo
+    </a>
+    <div class="cols">
+      <nav aria-label="Product">
+        <b>Product</b>
+        @for (link of product; track link.id) {
+          <a [href]="'/#' + link.id" (click)="select(link.id, $event)">{{ link.label }}</a>
+        }
+      </nav>
+      <nav aria-label="Account">
+        <b>Account</b>
+        <a routerLink="/signup">Create account</a>
+        <a routerLink="/login">Sign in</a>
+      </nav>
+      <nav aria-label="Legal">
+        <b>Legal</b>
+        <a routerLink="/privacy">Privacy policy</a>
+        <a routerLink="/terms">Terms of service</a>
+      </nav>
+    </div>
+  </div>
+  <div class="wordmark" aria-hidden="true">habivelo</div>
+  <div class="legal">
+    <span>© {{ year }} Habivelo</span><span>Made for landlords who would rather not chase.</span>
+  </div>
+</footer>

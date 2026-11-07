@@ -1,0 +1,185 @@
+// Frame for legal pages. The document text itself is styled in legal.scss,
+// because it belongs to the page components that project it in.
+
+.legal {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+
+.skip {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--hv-red);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform 300ms var(--hv-ease);
+
+  &:focus {
+    transform: none;
+  }
+}
+
+.intro {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 24px;
+  padding-block: 88px 72px;
+
+  // Soft red glow and fading grid behind the title, echoing the landing hero.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -120px 0 0;
+    z-index: -1;
+    background:
+      radial-gradient(circle at 78% 30%, rgb(239 35 60 / 0.2), transparent 45%),
+      linear-gradient(var(--hv-line) 1px, transparent 1px) 0 0 / 64px 64px,
+      linear-gradient(90deg, var(--hv-line) 1px, transparent 1px) 0 0 / 64px 64px;
+    opacity: 0.6;
+    mask-image: radial-gradient(ellipse 70% 80% at 60% 30%, #000 25%, transparent 70%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 80% at 60% 30%, #000 25%, transparent 70%);
+    pointer-events: none;
+  }
+}
+
+h1 {
+  font-size: clamp(3rem, 8vw, 6.5rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+
+.outline {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--hv-ice);
+}
+
+.lede {
+  max-width: 44rem;
+  font-size: 1.1875rem;
+  line-height: 1.6;
+  color: var(--hv-ice-muted);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  font-size: 0.9375rem;
+  color: var(--hv-ice-muted);
+
+  b {
+    color: var(--hv-ice);
+  }
+}
+
+.related {
+  padding-left: 0;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  align-items: start;
+  gap: 64px;
+  padding-block: 32px 48px;
+  border-top: 1px solid var(--hv-line);
+}
+
+.toc {
+  position: sticky;
+  top: 110px;
+  display: grid;
+  gap: 16px;
+
+  ol {
+    display: grid;
+    gap: 2px;
+    max-height: calc(100dvh - 180px);
+    overflow-y: auto;
+    padding-right: 8px;
+  }
+
+  a {
+    display: flex;
+    gap: 12px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-decoration: none;
+    color: var(--hv-ice-muted);
+    transition:
+      color 300ms var(--hv-ease),
+      background-color 300ms var(--hv-ease);
+
+    &:hover {
+      background: var(--hv-raised);
+      color: var(--hv-ice);
+    }
+
+    &[aria-current='true'] {
+      background: var(--hv-card);
+      color: var(--hv-ice);
+
+      .n {
+        color: var(--hv-red-bright);
+      }
+    }
+  }
+
+  .n {
+    flex: none;
+    color: var(--hv-ice-dim);
+    transition: color 300ms var(--hv-ease);
+  }
+}
+
+.doc {
+  min-width: 0;
+  max-width: 46rem;
+  outline: none;
+}
+
+@media (max-width: 960px) {
+  .body {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  // On narrower screens the contents list becomes a compact card above the text.
+  .toc {
+    position: static;
+    padding: 20px;
+    border: 1px solid var(--hv-line);
+    border-radius: 24px;
+    background: var(--hv-raised);
+
+    ol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-height: none;
+      overflow: visible;
+    }
+  }
+}
+
+@media (max-width: 560px) {
+  .intro {
+    padding-block: 56px 48px;
+  }
+
+  .toc ol {
+    grid-template-columns: 1fr;
+  }
+}

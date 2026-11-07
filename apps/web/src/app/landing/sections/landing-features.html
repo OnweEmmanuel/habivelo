@@ -1,0 +1,102 @@
+<div class="hv-wrap">
+  <div class="hv-head">
+    <span class="hv-label">What you get</span>
+    <h2 id="features-heading">Less chasing. Fewer gaps. <em>A month end that adds up.</em></h2>
+  </div>
+
+  <div class="bento">
+    <article class="hv-card feat f-rent">
+      <div class="copy">
+        <span class="ico"><app-fa [icon]="icons.rent" /></span>
+        <h3>See every rent at a glance</h3>
+        <p>
+          Paid, due and overdue for every unit on one screen, with how much of the month is already
+          in. Each charge carries its own payment reference, so matching a bank alert takes seconds.
+        </p>
+      </div>
+      <div class="demo" aria-hidden="true">
+        <div class="meter">
+          <div class="top"><span>November collected</span><span class="num">72.4%</span></div>
+          <span class="big num" data-count="1350000">₦1,350,000</span>
+          <div class="track"><i></i></div>
+        </div>
+        <div class="mini">
+          <div class="who"><b>Garden Cottage</b><span class="num">Ref HBV-GC-1026</span></div>
+          <span class="hv-chip late">Overdue</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="hv-card feat f-rem">
+      <div class="copy">
+        <span class="ico"><app-fa [icon]="icons.bell" /></span>
+        <h3>Reminders that <em>go out for you</em></h3>
+        <p>
+          Tenants get an email before rent is due, with the amount and your bank details. You never
+          have to send the awkward message.
+        </p>
+      </div>
+      <div class="demo" aria-hidden="true">
+        <div class="mail">
+          <span class="muted">To: tunde.bakare&#64;…</span>
+          <span class="subj">Your rent of ₦385,000 is due Wednesday</span>
+          <div class="bank num">Pay to: Zenith Bank · 10•••••482 · K. Adeyemi</div>
+          <span class="sent"
+            ><app-fa [icon]="icons.sent" /> Sent automatically · Mon 3 Nov, 08:00</span
+          >
+        </div>
+      </div>
+    </article>
+
+    <article class="hv-card feat f-rep">
+      <div class="copy">
+        <span class="ico"><app-fa [icon]="icons.repair" /></span>
+        <h3>Tenants report repairs with a link</h3>
+        <p>
+          Share one private link per tenancy. Tenants describe the problem without an account, and
+          it lands in your maintenance list.
+        </p>
+      </div>
+      <div class="demo" aria-hidden="true">
+        <div class="linkbox">
+          <app-fa class="red" [icon]="icons.link" /><code>habivelo.app/report/k7Qm2x</code
+          ><app-fa class="muted" [icon]="icons.copy" />
+        </div>
+        <div class="mini">
+          <div class="who"><b>Kitchen tap leaking</b><span>Flat 2A · reported 2 Nov</span></div>
+          <span class="hv-chip due">Open</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="hv-card feat f-lease">
+      <div class="copy">
+        <span class="ico"><app-fa [icon]="icons.lease" /></span>
+        <h3>Renew a lease <em>without retyping it</em></h3>
+        <p>
+          Renewal carries the tenant, unit and rent forward and builds the next rent schedule.
+          Ending a lease keeps the full history.
+        </p>
+      </div>
+      <div class="demo" aria-hidden="true">
+        <div class="timeline">
+          <div class="tl-box"><span>Current lease</span><b class="num">Dec 2025 → Nov 2026</b></div>
+          <span class="tl-arrow"><app-fa [icon]="icons.arrow" /></span>
+          <div class="tl-box next"><span>Renewed</span><b class="num">Dec 2026 → Nov 2027</b></div>
+        </div>
+      </div>
+    </article>
+
+    <ul class="extras">
+      @for (extra of extras; track extra.title) {
+        <li class="extra">
+          <span class="ico"><app-fa [icon]="extra.icon" /></span>
+          <div>
+            <b>{{ extra.title }}</b
+            ><span>{{ extra.text }}</span>
+          </div>
+        </li>
+      }
+    </ul>
+  </div>
+</div>

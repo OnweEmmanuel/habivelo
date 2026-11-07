@@ -6,6 +6,7 @@ import { Landing } from './landing';
 
 describe('Landing', () => {
   let fixture: ComponentFixture<Landing>;
+  let root: HTMLElement;
 
   beforeEach(async () => {
     Object.defineProperty(window, 'matchMedia', {
@@ -30,44 +31,69 @@ describe('Landing', () => {
 
     fixture = TestBed.createComponent(Landing);
     fixture.detectChanges();
+    await fixture.whenStable();
+    root = fixture.nativeElement as HTMLElement;
   });
 
-  it('renders the Habivelo landing page', () => {
-    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).toContain('For independent landlords');
-    expect(text).toContain('Know what rent is due.');
-    expect(text).toContain('Keep every tenant organised.');
-  });
-
-  it('exposes the expected section anchors', () => {
-    const root = fixture.nativeElement as HTMLElement;
-    expect(root.querySelector('#features')).not.toBeNull();
-    expect(root.querySelector('#product')).not.toBeNull();
-    expect(root.querySelector('#how')).not.toBeNull();
-    expect(root.querySelector('#cta')).not.toBeNull();
-  });
-
-  it('uses a single page heading', () => {
+  it('renders the hero headline as one accessible heading', () => {
     const headings = fixture.debugElement.queryAll(By.css('h1'));
     expect(headings.length).toBe(1);
+    expect(headings[0].nativeElement.getAttribute('aria-label')).toBe(
+      'Rent day, without the chase.',
+    );
+    expect(root.textContent).toContain('For landlords');
+  });
+
+  it('exposes the section anchors the nav links to', () => {
+    for (const id of ['top', 'problem', 'features', 'how', 'pricing', 'faq', 'start']) {
+      expect(root.querySelector(`#${id}`)).not.toBeNull();
+    }
   });
 
   it('routes auth CTAs to login and signup', () => {
-    const root = fixture.nativeElement as HTMLElement;
     const loginLinks = [...root.querySelectorAll('a[href="/login"]')];
     const signupLinks = [...root.querySelectorAll('a[href="/signup"]')];
 
-    expect(loginLinks.length).toBeGreaterThan(0);
-    expect(signupLinks.length).toBeGreaterThan(0);
     expect(loginLinks.some((link) => link.textContent?.includes('Sign in'))).toBe(true);
-    expect(
-      signupLinks.some((link) => link.textContent?.includes('Create your free account')),
-    ).toBe(true);
     expect(signupLinks.some((link) => link.textContent?.includes('Start free'))).toBe(true);
   });
 
+  it('shows the real Free plan limits and Pro as coming soon', () => {
+    const pricing = root.querySelector('#pricing')?.textContent ?? '';
+    expect(pricing).toContain('1 property');
+    expect(pricing).toContain('Up to 3 tenants and 3 active leases');
+    expect(pricing).toContain('Coming soon');
+  });
+
+  it('opens and closes FAQ answers', () => {
+    const button = root.querySelector<HTMLButtonElement>('#faq button')!;
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+
+    button.click();
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+
+    button.click();
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('validates the closing signup email before leaving the page', () => {
+    const form = root.querySelector<HTMLFormElement>('#start form')!;
+    const input = form.querySelector<HTMLInputElement>('input[type="email"]')!;
+
+    form.dispatchEvent(new Event('submit', { cancelable: true }));
+    fixture.detectChanges();
+    expect(form.textContent).toContain('Enter your email address');
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+
+    input.value = 'landlord@';
+    form.dispatchEvent(new Event('submit', { cancelable: true }));
+    fixture.detectChanges();
+    expect(form.textContent).toContain('That email looks incomplete');
+  });
+
   it('links privacy and terms from the footer', () => {
-    const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector('a[href="/privacy"]')).not.toBeNull();
     expect(root.querySelector('a[href="/terms"]')).not.toBeNull();
   });

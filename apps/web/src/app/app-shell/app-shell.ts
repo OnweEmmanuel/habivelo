@@ -1,20 +1,52 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, HostListener, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  Component,
+  HostListener,
+  OnDestroy,
+  OnInit,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import {
+  IsActiveMatchOptions,
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
+import {
+  faBars,
+  faBuilding,
+  faChartPie,
+  faCrown,
+  faGear,
+  faHouseChimney,
+  faMoneyBillWave,
+  faRightFromBracket,
+  faScrewdriverWrench,
+  faUserGroup,
+  faXmark,
+  type IconDefinition,
+} from '@fortawesome/free-solid-svg-icons';
+import { filter, map } from 'rxjs';
 
 import { AuthService } from '../core/auth.service';
 import { CurrencyService } from '../core/currency.service';
 import { ConfirmDialog } from '../shared/confirm-dialog';
 import { ConfirmService } from '../shared/confirm.service';
 import { CurrencyPicker } from '../shared/currency-picker';
-import { Icon } from '../shared/icons';
+import { FaIcon } from '../shared/fa-icon';
 import { ToastHost } from '../shared/toast-host';
 import { ToastService } from '../shared/toast.service';
 
 interface NavItem {
   path: string;
   label: string;
-  icon: string;
+  icon: IconDefinition;
 }
 
 @Component({
@@ -23,7 +55,7 @@ interface NavItem {
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
-    Icon,
+    FaIcon,
     CurrencyPicker,
     ToastHost,
     ConfirmDialog,
@@ -33,22 +65,82 @@ interface NavItem {
 })
 export class AppShell implements OnInit, OnDestroy {
   private readonly document = inject(DOCUMENT);
+  private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);
   private readonly toast = inject(ToastService);
   protected readonly auth = inject(AuthService);
   protected readonly currency = inject(CurrencyService);
 
   protected readonly menuOpen = signal(false);
-  protected readonly showUpgrade = computed(() => (this.auth.user()?.plan ?? 'free') !== 'pro');
+  protected readonly isPro = computed(() => (this.auth.user()?.plan ?? 'free') === 'pro');
+
+  protected readonly icons = {
+    home: faHouseChimney,
+    menu: faBars,
+    close: faXmark,
+    logout: faRightFromBracket,
+    crown: faCrown,
+  };
+
+  // Query strings and fragments never change which section is active.
+  protected readonly exactMatch: IsActiveMatchOptions = {
+    paths: 'exact',
+    queryParams: 'ignored',
+    fragment: 'ignored',
+    matrixParams: 'ignored',
+  };
+  protected readonly prefixMatch: IsActiveMatchOptions = { ...this.exactMatch, paths: 'subset' };
 
   protected readonly nav: NavItem[] = [
-    { path: '/app', label: 'Dashboard', icon: 'layout-dashboard' },
-    { path: '/app/properties', label: 'Properties', icon: 'building' },
-    { path: '/app/tenants', label: 'Tenants', icon: 'users' },
-    { path: '/app/rent', label: 'Rent', icon: 'hand-coins' },
-    { path: '/app/maintenance', label: 'Maintenance', icon: 'wrench' },
-    { path: '/app/account', label: 'Account', icon: 'settings' },
+    { path: '/app', label: 'Dashboard', icon: faChartPie },
+    { path: '/app/properties', label: 'Properties', icon: faBuilding },
+    { path: '/app/tenants', label: 'Tenants', icon: faUserGroup },
+    { path: '/app/rent', label: 'Rent', icon: faMoneyBillWave },
+    { path: '/app/maintenance', label: 'Maintenance', icon: faScrewdriverWrench },
+    { path: '/app/account', label: 'Account', icon: faGear },
   ];
+
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  /** Section shown in the top bar: the longest nav path that matches the current URL. */
+  protected readonly section = computed(() => {
+    const path = this.url().split(/[?#]/)[0];
+    return (
+      [...this.nav]
+        .sort((a, b) => b.path.length - a.path.length)
+        .find((item) => path === item.path || path.startsWith(`${item.path}/`)) ?? this.nav[0]
+    );
+  });
+
+  protected readonly initials = computed(() => {
+    const name = this.auth.user()?.name?.trim() ?? '';
+    const parts = name.split(/\s+/).filter(Boolean);
+    return (
+      (
+        (parts[0]?.[0] ?? '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')
+      ).toUpperCase() || 'H'
+    );
+  });
+
+  protected readonly firstName = computed(
+    () => this.auth.user()?.name?.trim().split(/\s+/)[0] ?? '',
+  );
+
+  protected readonly today = new Date().toLocaleDateString('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
+
+  constructor() {
+    afterNextRender(() => this.document.body.classList.add('hv-page'));
+  }
 
   ngOnInit(): void {
     this.currency.loadRates().subscribe();
@@ -57,6 +149,7 @@ export class AppShell implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.document.body.style.overflow = '';
+    this.document.body.classList.remove('hv-page');
   }
 
   @HostListener('document:keydown.escape')
