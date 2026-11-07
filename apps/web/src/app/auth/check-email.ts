@@ -27,6 +27,12 @@ export class CheckEmail implements OnInit {
     this.title.setTitle('Verify your email | Habivelo');
     const email = this.route.snapshot.queryParamMap.get('email') ?? '';
     this.email.set(email);
+    // Signup created the account but the email didn't go out; say so instead of "check your inbox".
+    if (this.route.snapshot.queryParamMap.get('sent') === '0') {
+      this.status.set(
+        "Your account is ready, but we couldn't send the verification email just now. Use the button above to try again.",
+      );
+    }
   }
 
   resend(): void {

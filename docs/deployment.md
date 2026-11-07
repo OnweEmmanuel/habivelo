@@ -8,7 +8,7 @@ Target topology for a free-tier-friendly setup:
 | Laravel JSON API | Render **Web Service** (Docker, `apps/api/Dockerfile.prod`) |
 | PostgreSQL | **Neon** (managed) |
 | Rent reminder schedule | External free cron → secured API endpoint (not Compose `scheduler`) |
-| Mail | Resend (or any Laravel mailer via env) |
+| Mail | Resend via its HTTP API (`MAIL_MAILER=resend`); SMTP is blocked on Render's free plan |
 
 Local-only (do **not** expect these on Render): Compose `db`, `mailpit`, `web` (`ng serve`), `scheduler`, and `docker-compose.yml`.
 
@@ -52,12 +52,8 @@ Run migrations **once** after the API is deployable (see step 4). Do not rely on
 | `CACHE_STORE` | `database` |
 | `SESSION_DRIVER` | `database` |
 | `QUEUE_CONNECTION` | `database` (mail is sync today; no worker required) |
-| `MAIL_MAILER` | `smtp` (Resend SMTP; no extra PHP package) |
-| `MAIL_HOST` | `smtp.resend.com` |
-| `MAIL_PORT` | `465` |
-| `MAIL_SCHEME` | `smtps` |
-| `MAIL_USERNAME` | `resend` |
-| `MAIL_PASSWORD` | Resend API key |
+| `MAIL_MAILER` | `resend` (Resend's HTTP API over port 443). Render's free plan blocks outbound SMTP ports 25, 465 and 587, so SMTP hangs and requests end in a 502. |
+| `RESEND_API_KEY` | Resend API key (keep secret) |
 | `MAIL_FROM_ADDRESS` | Verified sender/domain in Resend |
 | `MAIL_FROM_NAME` | `Habivelo` |
 | `CRON_SECRET` | Long random string (scheduler HTTP trigger) |
@@ -105,14 +101,13 @@ Only set `RUN_MIGRATIONS=true` if you accept migrate-on-boot and run a **single*
 
 ---
 
-## 4. Email (Resend SMTP)
+## 4. Email (Resend API)
 
 1. Create a Resend account and API key (free tier is enough to start).
-2. Verify a domain or use Resend’s allowed onboarding sender.
-3. On the API service set SMTP env vars to Resend (`smtp.resend.com`, user `resend`, password = API key). See the table above.
-4. Confirm signup verification email and rent reminders after cron is wired.
-
-Optional: `MAIL_MAILER=resend` + `RESEND_API_KEY` requires `composer require resend/resend-php` in `apps/api` (not bundled by default).
+2. Verify your sending domain in Resend and add the DNS records it gives you (in Cloudflare if the domain lives there). Until then Resend only delivers to your own Resend account email.
+3. On the API service set `MAIL_MAILER=resend`, `RESEND_API_KEY`, `MAIL_FROM_ADDRESS` (an address on the verified domain) and `MAIL_FROM_NAME`. Remove any old `MAIL_HOST`/`MAIL_PORT`/`MAIL_USERNAME`/`MAIL_PASSWORD`/`MAIL_SCHEME`.
+4. Don't use SMTP on Render's free plan: outbound SMTP ports are blocked, so sends hang until the request times out.
+5. If mail is down, signup still creates the account and the check-email page offers "Resend verification email".
 
 ---
 

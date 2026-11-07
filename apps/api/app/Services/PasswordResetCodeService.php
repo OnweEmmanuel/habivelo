@@ -8,6 +8,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 /**
  * Issues and checks the 6-digit codes used to reset a forgotten password.
@@ -55,7 +56,16 @@ final class PasswordResetCodeService
             ],
         );
 
-        Mail::to($user->email)->send(new PasswordResetCodeMail($user, $code, self::TTL_MINUTES));
+        try {
+            Mail::to($user->email)->send(new PasswordResetCodeMail($user, $code, self::TTL_MINUTES));
+        } catch (Throwable $exception) {
+            // Drop the unsent code so the cooldown doesn't block an immediate retry. The caller
+            // still gives its usual reply, so a mail outage never reveals which emails have accounts.
+            DB::table('password_reset_codes')->where('user_id', $user->id)->delete();
+            report($exception);
+
+            return false;
+        }
 
         return true;
     }
