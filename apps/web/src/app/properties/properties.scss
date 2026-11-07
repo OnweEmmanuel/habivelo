@@ -1,68 +1,225 @@
-@use '../shared/workspace-page';
+// Properties page. Shared pieces (page head, dialogs, fields, buttons) live in
+// src/styles/workspace.scss; this file only lays out what is specific to properties.
 
-.field-span {
-  grid-column: 1 / -1;
-}
-
-.field-label {
-  font-size: 0.88rem;
-  font-weight: 600;
-}
-
-.term-options {
+.page {
   display: grid;
-  gap: 0.55rem;
-  margin-top: 0.35rem;
+  gap: 16px;
+  animation: hv-rise 600ms var(--hv-ease) both;
 }
 
-.term-option {
+/* Free plan usage */
+.usage {
   display: grid;
-  gap: 0.15rem;
-  width: 100%;
-  padding: 0.7rem 0.85rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.8rem;
-  background: var(--color-surface);
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    border-color 0.15s ease,
-    background 0.15s ease,
-    box-shadow 0.15s ease;
+  grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 24px;
+  padding: 18px 24px;
+}
 
-  &:hover {
-    border-color: color-mix(in srgb, var(--color-sky-strong) 45%, var(--color-border));
-    background: color-mix(in srgb, var(--color-sky) 35%, var(--color-elevate));
+.usage-intro {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  div {
+    display: grid;
+    line-height: 1.35;
   }
 
-  &.is-selected {
-    border-color: color-mix(in srgb, var(--color-primary) 55%, var(--color-border));
-    background: color-mix(in srgb, var(--color-sky) 55%, var(--color-elevate));
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sky) 65%, transparent);
+  span:not(.hv-ico) {
+    font-size: 0.875rem;
+    color: var(--hv-ice-muted);
   }
 }
 
-.term-label {
-  font-size: 0.9rem;
+.usage-meter {
+  display: grid;
+  gap: 8px;
+}
+
+.usage-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.875rem;
+
+  span {
+    color: var(--hv-ice-muted);
+  }
+}
+
+/* Table cells specific to properties */
+.tenants-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  font-size: 0.875rem;
+}
+
+.faces {
+  display: flex;
+
+  .hv-avatar {
+    width: 30px;
+    height: 30px;
+    margin-left: -8px;
+    border: 2px solid var(--hv-card);
+    font-size: 0.6875rem;
+
+    &:first-child {
+      margin-left: 0;
+    }
+  }
+}
+
+tr:hover .faces .hv-avatar {
+  border-color: var(--hv-raised);
+}
+
+.strong {
   font-weight: 700;
-  color: var(--color-ocean);
+  white-space: nowrap;
 }
 
-.term-hint {
-  color: var(--color-text-muted);
+/* Agreements dialog */
+.agreements {
+  display: grid;
+  gap: 10px;
+}
+
+.agreement {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.2fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 18px;
+  border: 1px solid var(--hv-line);
+  border-radius: 22px;
+  background: var(--hv-raised);
+}
+
+.ag-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+
+  div {
+    display: grid;
+    min-width: 0;
+    line-height: 1.35;
+  }
+
+  span {
+    overflow: hidden;
+    font-size: 0.8125rem;
+    color: var(--hv-ice-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.ag-money {
+  display: grid;
+  line-height: 1.3;
+
+  b {
+    font-family: var(--hv-display);
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+
+  span {
+    font-size: 0.8125rem;
+    color: var(--hv-ice-muted);
+  }
+}
+
+.ag-term {
+  display: grid;
+  gap: 6px;
+}
+
+.ag-dates {
+  display: flex;
+  justify-content: space-between;
   font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--hv-ice-muted);
 }
 
-.term-preview {
-  margin: 0.55rem 0 0;
-  color: var(--color-text-muted);
-  font-size: 0.82rem;
+.ag-left {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--hv-ice);
 }
 
-@media (min-width: 640px) {
-  .term-options {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+.ag-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.no-agreements {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border: 1px dashed var(--hv-line-strong);
+  border-radius: 20px;
+  color: var(--hv-ice-muted);
+
+  a {
+    font-weight: 700;
+    color: var(--hv-ice);
+    text-decoration-color: var(--hv-red);
+  }
+}
+
+@keyframes hv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (max-width: 1100px) {
+  .usage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .usage-intro {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 860px) {
+  .agreement {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .ag-term {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+
+  .ag-actions {
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 560px) {
+  .usage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .agreement {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page {
+    animation: none;
   }
 }

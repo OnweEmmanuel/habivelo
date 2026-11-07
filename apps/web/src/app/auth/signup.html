@@ -1,20 +1,24 @@
-<app-auth-shell wide>
+<app-auth-shell wide hideLegal>
   <section class="auth-panel" aria-labelledby="signup-heading">
-    <p class="eyebrow font-data">Start simply</p>
-    <h1 id="signup-heading" class="font-display">Create your Habivelo account</h1>
-    <p class="lede">Set up your landlord workspace in a few minutes.</p>
+    <span class="hv-label">Create your Habivelo account</span>
+    <h1 id="signup-heading">Start <span class="outline">free.</span></h1>
+    <p class="lede">
+      Set up your landlord workspace in a few minutes. Free for one property and three tenants, no
+      card needed.
+    </p>
 
     <form class="auth-form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
       <div class="field-row">
         <div class="field">
           <label for="signup-name">Full name</label>
           <div class="field-control">
+            <app-fa [icon]="icons.user" />
             <input
               id="signup-name"
               type="text"
               formControlName="name"
               autocomplete="name"
-              placeholder="Alex Landlord"
+              placeholder="Ada Okafor"
               [attr.aria-invalid]="nameError() ? true : null"
               [attr.aria-describedby]="nameError() ? 'signup-name-error' : null"
               [class.is-invalid]="!!nameError()"
@@ -28,19 +32,24 @@
         <div class="field">
           <label for="signup-email">Email</label>
           <div class="field-control">
+            <app-fa [icon]="icons.email" />
             <input
               id="signup-email"
               type="email"
               formControlName="email"
               autocomplete="email"
               inputmode="email"
-              placeholder="you@example.com"
+              placeholder="you&#64;example.com"
               [attr.aria-invalid]="emailError() ? true : null"
               [attr.aria-describedby]="emailError() ? 'signup-email-error' : null"
               [class.is-invalid]="!!emailError()"
             />
           </div>
-          <p id="signup-email-error" class="field-error" [attr.role]="emailError() ? 'alert' : null">
+          <p
+            id="signup-email-error"
+            class="field-error"
+            [attr.role]="emailError() ? 'alert' : null"
+          >
             {{ emailError() }}
           </p>
         </div>
@@ -50,20 +59,17 @@
         <div class="field">
           <label for="signup-password">Password</label>
           <div class="field-control">
+            <app-fa [icon]="icons.lock" />
             <input
               id="signup-password"
               class="has-toggle"
               [type]="showPassword() ? 'text' : 'password'"
               formControlName="password"
               autocomplete="new-password"
-              placeholder="e.g. SecurePass1"
+              placeholder="Create a password"
               [attr.aria-invalid]="passwordError() ? true : null"
               [attr.aria-describedby]="
-                passwordError()
-                  ? 'signup-password-error'
-                  : showPasswordHint()
-                    ? 'signup-password-hint'
-                    : null
+                passwordError() ? 'signup-password-error' : 'signup-password-rules'
               "
               [class.is-invalid]="!!passwordError()"
             />
@@ -74,16 +80,13 @@
               [attr.aria-pressed]="showPassword()"
               [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
             >
+              <app-fa [icon]="showPassword() ? icons.hide : icons.show" />
               {{ showPassword() ? 'Hide' : 'Show' }}
             </button>
           </div>
           <div class="field-meta">
             @if (passwordError(); as error) {
               <p id="signup-password-error" class="field-error" role="alert">{{ error }}</p>
-            } @else if (showPasswordHint()) {
-              <p id="signup-password-hint" class="field-hint">
-                At least 8 characters with upper, lower, and a number.
-              </p>
             }
           </div>
         </div>
@@ -91,6 +94,7 @@
         <div class="field">
           <label for="signup-confirm-password">Confirm password</label>
           <div class="field-control">
+            <app-fa [icon]="icons.lock" />
             <input
               id="signup-confirm-password"
               class="has-toggle"
@@ -111,6 +115,7 @@
                 showConfirmPassword() ? 'Hide confirm password' : 'Show confirm password'
               "
             >
+              <app-fa [icon]="showConfirmPassword() ? icons.hide : icons.show" />
               {{ showConfirmPassword() ? 'Hide' : 'Show' }}
             </button>
           </div>
@@ -126,18 +131,37 @@
         </div>
       </div>
 
-      <button class="submit" type="submit" [disabled]="form.invalid || submitting()">
+      <ul class="rules" id="signup-password-rules" aria-label="Password requirements">
+        @for (rule of passwordRules(); track rule.label) {
+          <li [class.met]="rule.met">
+            <app-fa [icon]="rule.met ? icons.ok : icons.dot" />
+            {{ rule.label }}
+            <span class="sr-only">{{ rule.met ? '(done)' : '(not yet)' }}</span>
+          </li>
+        }
+      </ul>
+
+      <button
+        class="submit hv-btn hv-btn-primary hv-btn-lg"
+        type="submit"
+        [disabled]="form.invalid || submitting()"
+        [attr.aria-busy]="submitting() ? 'true' : null"
+      >
         {{ submitting() ? 'Creating account…' : 'Create your account' }}
+        @if (!submitting()) {
+          <app-fa class="hv-arrow" [icon]="icons.arrow" />
+        }
       </button>
 
       <p class="terms">
         By creating an account, you agree to Habivelo’s
-        <a routerLink="/terms">Terms of Use</a> and
-        <a routerLink="/privacy">Privacy Policy</a>.
+        <a routerLink="/terms">Terms of use</a> and <a routerLink="/privacy">Privacy policy</a>.
       </p>
 
       @if (submittedNotice(); as notice) {
-        <p class="status-message is-error" role="alert">{{ notice }}</p>
+        <p class="status-message is-error" role="alert">
+          <app-fa [icon]="icons.error" /><span>{{ notice }}</span>
+        </p>
       }
     </form>
 

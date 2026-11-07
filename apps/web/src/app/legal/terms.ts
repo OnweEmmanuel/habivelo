@@ -2,12 +2,11 @@ import { Component, OnInit, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 
-import { LandingHeader } from '../landing/landing-header';
-import { SiteFooter } from '../shared/site-footer';
+import { LegalLayout } from './legal-layout';
 
 @Component({
   selector: 'app-terms',
-  imports: [LandingHeader, SiteFooter, RouterLink],
+  imports: [LegalLayout, RouterLink],
   templateUrl: './terms.html',
   styleUrl: './legal.scss',
 })

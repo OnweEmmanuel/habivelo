@@ -38,7 +38,7 @@ export class CurrencyService {
   readonly loaded = this.loadedSignal.asReadonly();
   readonly symbol = computed(() => {
     const code = this.displayCurrencySignal();
-    return this.currenciesSignal().find((c) => c.code === code)?.symbol ?? code;
+    return this.symbolFor(code);
   });
 
   readonly displayLabel = computed(() => {
@@ -90,15 +90,55 @@ export class CurrencyService {
 
   formatFromNgn(amountNgn: number, target = this.displayCurrencySignal()): string {
     const value = this.convertFromNgn(amountNgn, target);
+    const digits = target === 'NGN' ? 0 : 2;
+    const rounded = Math.round(Math.abs(value) * 10 ** digits) / 10 ** digits;
+    // Whole amounts stay clean ("R900"); anything with cents shows both digits ("R27,345.50").
+    const number = new Intl.NumberFormat('en-NG', {
+      minimumFractionDigits: Number.isInteger(rounded) ? 0 : digits,
+      maximumFractionDigits: digits,
+    }).format(rounded);
+    return `${value < 0 ? '-' : ''}${this.symbolPrefix(target)}${number}`;
+  }
+
+  /** Short form for chart axes and tight spaces, e.g. "₦1.4M" or "R82K". */
+  formatCompactFromNgn(amountNgn: number, target = this.displayCurrencySignal()): string {
+    const value = this.convertFromNgn(amountNgn, target);
+    const number = new Intl.NumberFormat('en', {
+      notation: 'compact',
+      maximumFractionDigits: 1,
+    }).format(Math.abs(value));
+    return `${value < 0 ? '-' : ''}${this.symbolPrefix(target)}${number}`;
+  }
+
+  /**
+   * The currency's own sign (₦, R, $, د.إ) rather than its code, ready to sit before a number.
+   * Signs that end in a letter get a narrow space so "Kč 900" stays readable;
+   * right-to-left signs are isolated so they don't flip the number's direction.
+   */
+  symbolPrefix(code = this.displayCurrencySignal()): string {
+    const symbol = this.symbolFor(code);
+    const rtl = /[\u0590-\u08FF]/.test(symbol);
+    const display = rtl ? `\u2068${symbol}\u2069` : symbol;
+    const needsGap = rtl || (symbol.length > 1 && /\p{L}$/u.test(symbol));
+    return needsGap ? `${display}\u202F` : display;
+  }
+
+  symbolFor(code: string): string {
+    const known = this.currenciesSignal().find((c) => c.code === code)?.symbol;
+    if (known) {
+      return known;
+    }
     try {
-      return new Intl.NumberFormat('en-NG', {
+      const part = new Intl.NumberFormat('en', {
         style: 'currency',
-        currency: target,
-        maximumFractionDigits: target === 'NGN' ? 0 : 2,
-      }).format(value);
+        currency: code,
+        currencyDisplay: 'narrowSymbol',
+      })
+        .formatToParts(0)
+        .find((p) => p.type === 'currency');
+      return part?.value ?? code;
     } catch {
-      const symbol = this.currenciesSignal().find((c) => c.code === target)?.symbol ?? target;
-      return `${symbol}${Math.round(value).toLocaleString('en-NG')}`;
+      return code;
     }
   }
 

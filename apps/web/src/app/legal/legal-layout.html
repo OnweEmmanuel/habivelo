@@ -1,0 +1,48 @@
+<div class="hv legal">
+  <a class="skip" href="#legal-doc">Skip to content</a>
+  <app-landing-header [solid]="true" />
+
+  <main>
+    <header class="hv-wrap intro">
+      <span class="hv-label">Legal</span>
+      <h1>
+        {{ titleLead() }} <span class="outline">{{ titleTail() }}</span>
+      </h1>
+      <div class="lede"><ng-content select="[legalLede]" /></div>
+      <p class="meta">
+        <span
+          >Last updated <b>{{ updated() }}</b></span
+        >
+        <a class="hv-btn hv-btn-ghost hv-btn-sm related" [routerLink]="related().path"
+          ><span class="hv-underline">{{ related().label }}</span>
+          <app-fa class="hv-arrow" [icon]="arrow"
+        /></a>
+      </p>
+    </header>
+
+    <div class="hv-wrap body">
+      <aside class="toc" aria-label="On this page">
+        <span class="hv-label">On this page</span>
+        <ol>
+          @for (entry of toc(); track entry.id; let i = $index) {
+            <li>
+              <a
+                [href]="'#' + entry.id"
+                [attr.aria-current]="active() === entry.id ? 'true' : null"
+                (click)="jump(entry.id, $event)"
+                ><span class="n num">{{ (i + 1).toString().padStart(2, '0') }}</span>
+                {{ entry.label }}</a
+              >
+            </li>
+          }
+        </ol>
+      </aside>
+
+      <article class="doc" id="legal-doc" tabindex="-1">
+        <ng-content />
+      </article>
+    </div>
+  </main>
+
+  <app-landing-footer />
+</div>

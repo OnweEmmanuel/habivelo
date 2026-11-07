@@ -1,45 +1,66 @@
-<header class="site-header" [class.is-scrolled]="scrolled()" [class.is-open]="menuOpen()">
-  <div class="header-inner">
-    <a class="brand" routerLink="/" (click)="goHome($event)" aria-label="Habivelo home">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span class="brand-wordmark font-display" data-brand="habivelo">Habivelo</span>
+<header class="nav" [class.solid]="solid() || menuOpen()" [class.menu-open]="menuOpen()">
+  <div class="hv-wrap bar">
+    <a class="brand" href="/#top" (click)="select('top', $event)" aria-label="Habivelo home">
+      <span class="mark"><app-fa [icon]="icons.home" /></span>
+      habivelo
     </a>
 
-    <nav class="desktop-nav" aria-label="Primary">
-      <a href="/#features" (click)="scrollTo('features', $event)">Features</a>
-      <a href="/#product" (click)="scrollTo('product', $event)">Product</a>
-      <a href="/#how" (click)="scrollTo('how', $event)">How it works</a>
+    <nav class="links" aria-label="Primary">
+      @for (link of links; track link.id) {
+        <a
+          [href]="'/#' + link.id"
+          [attr.aria-current]="active() === link.id ? 'true' : null"
+          (click)="select(link.id, $event)"
+          >{{ link.label }}</a
+        >
+      }
     </nav>
 
-    <div class="desktop-actions">
-      <a class="btn-ghost" routerLink="/login">Sign in</a>
-      <a class="btn-primary" routerLink="/signup">Start free</a>
+    <div class="actions">
+      <a class="hv-btn hv-btn-ghost hv-btn-sm signin" routerLink="/login"
+        ><span class="hv-underline">Sign in</span></a
+      >
+      <a class="hv-btn hv-btn-primary hv-btn-sm" routerLink="/signup">Start free</a>
+      <button
+        type="button"
+        class="toggle"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="mobile-nav"
+        [attr.aria-label]="menuOpen() ? 'Close menu' : 'Open menu'"
+        (click)="toggleMenu()"
+      >
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+      </button>
     </div>
-
-    <button
-      type="button"
-      class="menu-toggle"
-      [attr.aria-expanded]="menuOpen()"
-      aria-controls="mobile-nav"
-      [attr.aria-label]="menuOpen() ? 'Close menu' : 'Open menu'"
-      (click)="toggleMenu()"
-    >
-      <span class="menu-bar" aria-hidden="true"></span>
-      <span class="menu-bar" aria-hidden="true"></span>
-    </button>
   </div>
 
-  @if (menuOpen()) {
-    <div id="mobile-nav" class="mobile-panel">
-      <nav aria-label="Mobile">
-        <a href="/#features" (click)="scrollTo('features', $event)">Features</a>
-        <a href="/#product" (click)="scrollTo('product', $event)">Product</a>
-        <a href="/#how" (click)="scrollTo('how', $event)">How it works</a>
-      </nav>
-      <div class="mobile-actions">
-        <a class="btn-ghost" routerLink="/login" (click)="closeMenu()">Sign in</a>
-        <a class="btn-primary" routerLink="/signup" (click)="closeMenu()">Start free</a>
-      </div>
+  <div id="mobile-nav" class="panel" [attr.aria-hidden]="!menuOpen()" [inert]="!menuOpen()">
+    <nav aria-label="Mobile">
+      @for (link of links; track link.id; let i = $index) {
+        <a
+          [href]="'/#' + link.id"
+          [style.transition-delay.ms]="80 + i * 60"
+          (click)="select(link.id, $event)"
+          >{{ link.label }} <app-fa [icon]="icons.arrow"
+        /></a>
+      }
+    </nav>
+    <div class="panel-actions">
+      <a
+        class="hv-btn hv-btn-primary hv-btn-lg"
+        routerLink="/signup"
+        [style.transition-delay.ms]="320"
+        (click)="closeMenu()"
+        >Start free <app-fa class="hv-arrow" [icon]="icons.arrow"
+      /></a>
+      <a
+        class="hv-btn hv-btn-secondary hv-btn-lg"
+        routerLink="/login"
+        [style.transition-delay.ms]="380"
+        (click)="closeMenu()"
+        >Sign in</a
+      >
     </div>
-  }
+  </div>
 </header>

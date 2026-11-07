@@ -8,6 +8,7 @@ use App\Models\Tenancy;
 use App\Models\Tenant;
 use App\Services\TenancyService;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -224,7 +225,7 @@ class MaintenanceRequestController extends Controller
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Builder<Tenancy>
+     * @return Builder<Tenancy>
      */
     private function currentActiveTenancy(int $tenantId)
     {

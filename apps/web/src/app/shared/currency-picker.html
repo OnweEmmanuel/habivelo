@@ -37,11 +37,7 @@
         [attr.aria-activedescendant]="filtered().length ? optionId(activeIndex()) : null"
       >
         @for (item of filtered(); track item.code; let i = $index) {
-          <li
-            role="option"
-            [id]="optionId(i)"
-            [attr.aria-selected]="item.code === value()"
-          >
+          <li role="option" [id]="optionId(i)" [attr.aria-selected]="item.code === value()">
             <button
               type="button"
               class="option"

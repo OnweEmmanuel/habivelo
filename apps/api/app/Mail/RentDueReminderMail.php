@@ -50,7 +50,7 @@ class RentDueReminderMail extends Mailable
                 'tenantName' => $this->tenant->name,
                 'propertyName' => $this->propertyName,
                 'amountLabel' => $rates->formatFromNgn((float) $this->charge->amount, $currency),
-                'dueDate' => $this->charge->due_date?->toDateString(),
+                'dueDate' => $this->charge->due_date?->format('l j F Y'),
                 'paymentReference' => $this->tenant->payment_reference,
                 'bankName' => $this->paymentDetails['bank_name'],
                 'accountName' => $this->paymentDetails['account_name'],

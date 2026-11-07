@@ -1,14 +1,26 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 
 import { AccountSnapshot, AuthService } from '../core/auth.service';
-import { Icon } from '../shared/icons';
+import {
+  faBell,
+  faBuildingColumns,
+  faCheck,
+  faCircleExclamation,
+  faCrown,
+  faLock,
+  faUser,
+} from '@fortawesome/free-solid-svg-icons';
+
+import { passwordRules, securePassword } from '../auth/password-rules';
+import { FaIcon } from '../shared/fa-icon';
 import { ToastService } from '../shared/toast.service';
 
 @Component({
   selector: 'app-account',
-  imports: [ReactiveFormsModule, Icon],
+  imports: [ReactiveFormsModule, FaIcon],
   templateUrl: './account.html',
   styleUrl: './account.scss',
 })
@@ -25,6 +37,25 @@ export class Account implements OnInit {
   readonly savingReminders = signal(false);
   readonly savingPassword = signal(false);
   readonly whatsappNotice = signal(false);
+
+  protected readonly icons = {
+    reminders: faBell,
+    bank: faBuildingColumns,
+    check: faCheck,
+    warn: faCircleExclamation,
+    crown: faCrown,
+    lock: faLock,
+    user: faUser,
+  };
+
+  /** Settings sections, in page order, for the side navigation. */
+  protected readonly sections = [
+    { id: 'profile', label: 'Profile', icon: faUser },
+    { id: 'plan', label: 'Plan', icon: faCrown },
+    { id: 'payment', label: 'Payment details', icon: faBuildingColumns },
+    { id: 'reminders', label: 'Reminders', icon: faBell },
+    { id: 'security', label: 'Password', icon: faLock },
+  ];
 
   readonly profileForm = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(255)]],
@@ -43,9 +74,42 @@ export class Account implements OnInit {
 
   readonly passwordForm = this.fb.nonNullable.group({
     current_password: ['', [Validators.required]],
-    password: ['', [Validators.required, Validators.minLength(8)]],
+    password: ['', [Validators.required, securePassword]],
     password_confirmation: ['', [Validators.required]],
   });
+
+  private readonly newPassword = toSignal(this.passwordForm.controls.password.valueChanges, {
+    initialValue: '',
+  });
+
+  protected rules(): ReturnType<typeof passwordRules> {
+    return passwordRules(this.newPassword() ?? '');
+  }
+
+  protected initials(name: string): string {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    return (
+      (parts[0]?.[0] ?? '?') + (parts.length > 1 ? parts[parts.length - 1][0] : '')
+    ).toUpperCase();
+  }
+
+  protected atLimit(used: number, max: number | null): boolean {
+    return max !== null && used >= max;
+  }
+
+  protected usage(used: number, max: number | null): number {
+    return max ? Math.min(100, Math.round((used / max) * 100)) : 0;
+  }
+
+  /** True when no payment details are saved, so reminder emails fall back to sample ones. */
+  protected paymentMissing(): boolean {
+    const p = this.account()?.payment;
+    return !p?.bank_name && !p?.account_number;
+  }
+
+  protected scrollTo(id: string): void {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 
   ngOnInit(): void {
     this.title.setTitle('Account | Habivelo');
@@ -108,7 +172,9 @@ export class Account implements OnInit {
           this.savingPayment.set(false);
         },
         error: (error) => {
-          this.toast.danger(this.auth.extractErrorMessage(error, 'Unable to update payment details.'));
+          this.toast.danger(
+            this.auth.extractErrorMessage(error, 'Unable to update payment details.'),
+          );
           this.savingPayment.set(false);
         },
       });
@@ -120,7 +186,9 @@ export class Account implements OnInit {
     this.auth.updateReminders({ email_rent_reminders: enabled }).subscribe({
       next: (account) => {
         this.applyAccount(account);
-        this.toast.success(enabled ? 'Email rent reminders enabled.' : 'Email rent reminders disabled.');
+        this.toast.success(
+          enabled ? 'Email rent reminders enabled.' : 'Email rent reminders disabled.',
+        );
         this.savingReminders.set(false);
       },
       error: (error) => {
@@ -167,8 +235,8 @@ export class Account implements OnInit {
     this.toast.info('Pro upgrades are coming soon. We’ll notify you when billing opens.');
   }
 
-  protected limitLabel(limit: number | null): string {
-    return limit === null ? 'Unlimited' : String(limit);
+  protected limitLabel(used: number, limit: number | null): string {
+    return limit === null ? String(used) : `${used} of ${limit}`;
   }
 
   private applyAccount(account: AccountSnapshot): void {
@@ -183,5 +251,8 @@ export class Account implements OnInit {
     this.remindersForm.patchValue({
       email_rent_reminders: account.reminders?.email_rent_reminders ?? true,
     });
+    this.profileForm.markAsPristine();
+    this.paymentForm.markAsPristine();
+    this.remindersForm.markAsPristine();
   }
 }

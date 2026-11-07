@@ -3,15 +3,18 @@ import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { AuthService } from '../core/auth.service';
+import { FaIcon } from '../shared/fa-icon';
+import { AUTH_ICONS } from './auth-icons';
 import { AuthShell } from './auth-shell';
 
 @Component({
   selector: 'app-check-email',
-  imports: [AuthShell, RouterLink],
+  imports: [AuthShell, FaIcon, RouterLink],
   templateUrl: './check-email.html',
   styleUrl: './check-email.scss',
 })
 export class CheckEmail implements OnInit {
+  protected readonly icons = AUTH_ICONS;
   private readonly route = inject(ActivatedRoute);
   private readonly auth = inject(AuthService);
   private readonly title = inject(Title);

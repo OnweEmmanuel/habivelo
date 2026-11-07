@@ -4,15 +4,18 @@ import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { AuthService, authErrorIsVerificationRequired } from '../core/auth.service';
+import { FaIcon } from '../shared/fa-icon';
+import { AUTH_ICONS } from './auth-icons';
 import { AuthShell } from './auth-shell';
 
 @Component({
   selector: 'app-login',
-  imports: [AuthShell, ReactiveFormsModule, RouterLink],
+  imports: [AuthShell, FaIcon, ReactiveFormsModule, RouterLink],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
 export class Login implements OnInit {
+  protected readonly icons = AUTH_ICONS;
   private readonly fb = inject(FormBuilder);
   private readonly title = inject(Title);
   private readonly auth = inject(AuthService);
@@ -22,7 +25,6 @@ export class Login implements OnInit {
   readonly showPassword = signal(false);
   readonly submittedNotice = signal<string | null>(null);
   readonly successNotice = signal<string | null>(null);
-  readonly forgotNotice = signal<string | null>(null);
   readonly submitting = signal(false);
   readonly verificationEmail = signal<string | null>(null);
 
@@ -42,14 +44,13 @@ export class Login implements OnInit {
     if (this.route.snapshot.queryParamMap.get('verified') === '1') {
       this.successNotice.set('Email verified. You can sign in now.');
     }
+    if (this.route.snapshot.queryParamMap.get('reset') === '1') {
+      this.successNotice.set('Password updated. Sign in with your new password.');
+    }
   }
 
   togglePassword(): void {
     this.showPassword.update((value) => !value);
-  }
-
-  showForgotPasswordMessage(): void {
-    this.forgotNotice.set('Password reset will be available in a later release.');
   }
 
   resendVerification(): void {

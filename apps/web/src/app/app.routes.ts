@@ -1,43 +1,57 @@
 import { Routes } from '@angular/router';
 
-import { Account } from './account/account';
-import { AppShell } from './app-shell/app-shell';
-import { CheckEmail } from './auth/check-email';
-import { Login } from './auth/login';
-import { Signup } from './auth/signup';
 import { authGuard, guestGuard } from './core/auth.guard';
-import { Dashboard } from './dashboard/dashboard';
-import { Health } from './health';
 import { Landing } from './landing/landing';
-import { Privacy } from './legal/privacy';
-import { Terms } from './legal/terms';
-import { Maintenance } from './maintenance/maintenance';
-import { MaintenanceReport } from './maintenance/report';
-import { Properties } from './properties/properties';
-import { Rent } from './rent/rent';
-import { Tenants } from './tenants/tenants';
 
+// The landing page ships in the main bundle so first visits paint fast.
+// Every other page loads its own chunk when someone opens it.
 export const routes: Routes = [
   { path: '', component: Landing },
-  { path: 'privacy', component: Privacy },
-  { path: 'terms', component: Terms },
-  { path: 'login', component: Login, canActivate: [guestGuard] },
-  { path: 'signup', component: Signup, canActivate: [guestGuard] },
-  { path: 'check-email', component: CheckEmail, canActivate: [guestGuard] },
-  { path: 'report/:token', component: MaintenanceReport },
+  { path: 'privacy', loadComponent: () => import('./legal/privacy').then((m) => m.Privacy) },
+  { path: 'terms', loadComponent: () => import('./legal/terms').then((m) => m.Terms) },
+  {
+    path: 'login',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./auth/login').then((m) => m.Login),
+  },
+  {
+    path: 'signup',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./auth/signup').then((m) => m.Signup),
+  },
+  {
+    path: 'forgot-password',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./auth/forgot-password').then((m) => m.ForgotPassword),
+  },
+  {
+    path: 'check-email',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./auth/check-email').then((m) => m.CheckEmail),
+  },
+  {
+    path: 'report/:token',
+    loadComponent: () => import('./maintenance/report').then((m) => m.MaintenanceReport),
+  },
   {
     path: 'app',
-    component: AppShell,
     canActivate: [authGuard],
+    loadComponent: () => import('./app-shell/app-shell').then((m) => m.AppShell),
     children: [
-      { path: '', component: Dashboard },
-      { path: 'properties', component: Properties },
-      { path: 'tenants', component: Tenants },
-      { path: 'rent', component: Rent },
-      { path: 'maintenance', component: Maintenance },
-      { path: 'account', component: Account },
+      { path: '', loadComponent: () => import('./dashboard/dashboard').then((m) => m.Dashboard) },
+      {
+        path: 'properties',
+        loadComponent: () => import('./properties/properties').then((m) => m.Properties),
+      },
+      { path: 'tenants', loadComponent: () => import('./tenants/tenants').then((m) => m.Tenants) },
+      { path: 'rent', loadComponent: () => import('./rent/rent').then((m) => m.Rent) },
+      {
+        path: 'maintenance',
+        loadComponent: () => import('./maintenance/maintenance').then((m) => m.Maintenance),
+      },
+      { path: 'account', loadComponent: () => import('./account/account').then((m) => m.Account) },
       { path: 'settings', redirectTo: 'account', pathMatch: 'full' },
     ],
   },
-  { path: '_dev/health', component: Health },
+  { path: '_dev/health', loadComponent: () => import('./health').then((m) => m.Health) },
 ];

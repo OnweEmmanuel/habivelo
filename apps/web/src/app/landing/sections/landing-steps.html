@@ -1,0 +1,32 @@
+<div class="hv-wrap">
+  <div class="hv-head">
+    <span class="hv-label">How it works</span>
+    <h2 id="how-heading">Set up once. <em>Check in when rent lands.</em></h2>
+  </div>
+
+  <div class="steps-wrap">
+    <span class="steps-line" aria-hidden="true"><i></i></span>
+    <ol class="steps">
+      @for (step of steps; track step.n) {
+        <li class="step">
+          <span class="n" aria-hidden="true">{{ step.n }}</span>
+          <h3>{{ step.title }}</h3>
+          <p>{{ step.copy }}</p>
+          <div class="tiny" aria-hidden="true">
+            @for (field of step.fields; track field[0]) {
+              <div class="f">
+                <span>{{ field[0] }}</span
+                ><b class="num">{{ field[1] }}</b>
+              </div>
+            } @empty {
+              <div class="f">
+                <span>10 Nov</span
+                ><span class="hv-chip paid"><app-fa [icon]="check" /> Marked paid</span>
+              </div>
+            }
+          </div>
+        </li>
+      }
+    </ol>
+  </div>
+</div>

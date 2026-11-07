@@ -73,7 +73,7 @@ class DashboardController extends Controller
 
         $upcomingWindowEnd = $today->copy()->addDays(14);
         $upcoming = $charges
-            ->filter(function (RentCharge $charge) use ($today, $upcomingWindowEnd) {
+            ->filter(function (RentCharge $charge) use ($upcomingWindowEnd) {
                 if ($charge->status !== RentCharge::STATUS_PENDING) {
                     return false;
                 }

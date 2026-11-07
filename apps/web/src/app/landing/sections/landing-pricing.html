@@ -1,0 +1,47 @@
+<div class="hv-wrap">
+  <div class="hv-head">
+    <span class="hv-label">Pricing</span>
+    <h2 id="pricing-heading">Start at <em>₦0.</em> Upgrade when you add more units.</h2>
+  </div>
+
+  <div class="plans">
+    <div class="hv-card plan">
+      <div>
+        <h3>Free</h3>
+        <span class="muted">For your first property</span>
+      </div>
+      <div class="price"><b class="num">₦0</b><span class="muted">forever</span></div>
+      <ul>
+        @for (item of free; track item) {
+          <li><app-fa [icon]="icons.check" /> {{ item }}</li>
+        }
+      </ul>
+      <a class="hv-btn hv-btn-primary hv-btn-lg" routerLink="/signup"
+        >Start free <app-fa class="hv-arrow" [icon]="icons.arrow"
+      /></a>
+    </div>
+
+    <div class="hv-card plan pro">
+      <span class="tag">Coming soon</span>
+      <div>
+        <h3>Pro</h3>
+        <span class="muted">For a bigger portfolio</span>
+      </div>
+      <div class="price"><b>Soon</b><span class="muted">billing opens later</span></div>
+      <ul>
+        @for (item of pro; track item) {
+          <li><app-fa [icon]="icons.check" /> {{ item }}</li>
+        }
+      </ul>
+      <p class="note">
+        Details are still being shaped. Start on Free today and your records carry over.
+      </p>
+    </div>
+  </div>
+
+  <ul class="reassure">
+    <li><app-fa [icon]="icons.ok" /> No card to start</li>
+    <li><app-fa [icon]="icons.ok" /> Your records stay yours</li>
+    <li><app-fa [icon]="icons.ok" /> Turn reminders off any time</li>
+  </ul>
+</div>

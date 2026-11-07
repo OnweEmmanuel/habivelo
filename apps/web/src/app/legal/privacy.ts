@@ -2,12 +2,11 @@ import { Component, OnInit, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 
-import { LandingHeader } from '../landing/landing-header';
-import { SiteFooter } from '../shared/site-footer';
+import { LegalLayout } from './legal-layout';
 
 @Component({
   selector: 'app-privacy',
-  imports: [LandingHeader, SiteFooter, RouterLink],
+  imports: [LegalLayout, RouterLink],
   templateUrl: './privacy.html',
   styleUrl: './legal.scss',
 })

@@ -27,15 +27,17 @@
         <p class="eyebrow font-data">Maintenance request</p>
         <h1 class="font-display">Report an issue</h1>
         <p class="lede">
-          Hi {{ data.tenant.name }}@if (data.property) {
+          Hi {{ data.tenant.name }}
+          @if (data.property) {
             , for {{ data.property.name }}
-          }.
-          Tell your landlord what’s wrong and they’ll see it in Habivelo.
+          }
+          . Tell your landlord what’s wrong and they’ll see it in Habivelo.
         </p>
 
         @if (!data.can_submit) {
           <p class="banner" role="status">
-            There’s no active agreement on file for this tenant, so requests can’t be submitted right now.
+            There’s no active agreement on file for this tenant, so requests can’t be submitted
+            right now.
           </p>
         } @else {
           <form class="report-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>

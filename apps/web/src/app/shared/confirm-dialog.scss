@@ -1,13 +1,27 @@
-@use './workspace-page';
+// Confirmation dialog. Frame, buttons and bottom-sheet behaviour come from src/styles/workspace.scss.
 
 .confirm-root {
   z-index: 100;
 }
 
 .confirm-dialog {
-  width: min(100%, 26rem);
+  width: min(440px, 100%);
+  gap: 18px;
 }
 
-.confirm-dialog .modal-lead {
-  margin: 0 0 1.1rem;
+.confirm-text {
+  display: grid;
+  gap: 8px;
+
+  h2 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+  }
+
+  p {
+    color: var(--hv-ice-muted);
+  }
 }

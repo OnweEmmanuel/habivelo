@@ -64,6 +64,12 @@ interface RegisterResponse {
   verification_required: boolean;
 }
 
+export interface PasswordCodeResponse {
+  message: string;
+  expires_in_minutes: number;
+  resend_after_seconds: number;
+}
+
 const TOKEN_KEY = 'habivelo_token';
 const USER_KEY = 'habivelo_user';
 
@@ -113,6 +119,26 @@ export class AuthService {
     return this.http.post<{ message: string }>('/api/email/resend', { email });
   }
 
+  /** Forgot password, step 1: email a 6-digit code (same answer whether or not the account exists). */
+  requestPasswordResetCode(email: string): Observable<PasswordCodeResponse> {
+    return this.http.post<PasswordCodeResponse>('/api/password/code', { email });
+  }
+
+  /** Step 2: check the code before showing the new password fields. */
+  verifyPasswordResetCode(email: string, code: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>('/api/password/verify', { email, code });
+  }
+
+  /** Step 3: set the new password. Ends every other session for the account. */
+  resetPassword(payload: {
+    email: string;
+    code: string;
+    password: string;
+    password_confirmation: string;
+  }): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>('/api/password/reset', payload);
+  }
+
   refreshUser(): Observable<AuthUser | null> {
     if (!this.tokenSignal()) {
       return of(null);
@@ -138,15 +164,15 @@ export class AuthService {
   }
 
   getAccount(): Observable<AccountSnapshot> {
-    return this.http.get<AccountSnapshot>('/api/account').pipe(
-      tap((response) => this.persistUser(response.user)),
-    );
+    return this.http
+      .get<AccountSnapshot>('/api/account')
+      .pipe(tap((response) => this.persistUser(response.user)));
   }
 
   updateProfile(name: string): Observable<AccountSnapshot> {
-    return this.http.patch<AccountSnapshot & { message: string }>('/api/account', { name }).pipe(
-      tap((response) => this.persistUser(response.user)),
-    );
+    return this.http
+      .patch<AccountSnapshot & { message: string }>('/api/account', { name })
+      .pipe(tap((response) => this.persistUser(response.user)));
   }
 
   updatePayment(payload: AccountPaymentDetails): Observable<AccountSnapshot> {
@@ -169,7 +195,10 @@ export class AuthService {
     return this.http.patch<{ message: string }>('/api/account/password', payload);
   }
 
-  extractErrorMessage(error: unknown, fallback = 'Something went wrong. Please try again.'): string {
+  extractErrorMessage(
+    error: unknown,
+    fallback = 'Something went wrong. Please try again.',
+  ): string {
     if (!(error instanceof HttpErrorResponse)) {
       return fallback;
     }

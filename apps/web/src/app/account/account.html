@@ -1,271 +1,396 @@
-<div class="page-head">
-  <div>
-    <h1 class="font-display">Account</h1>
-    <p>Your profile, plan, and security settings for this Habivelo workspace.</p>
-  </div>
-</div>
+<div class="page">
+  <header class="hv-page-head">
+    <div class="hv-page-title">
+      <span class="hv-label">Settings</span>
+      <h1>Your <span class="hv-outline">account.</span></h1>
+      <p>Profile, plan, where tenants pay you, reminders and your password.</p>
+    </div>
+  </header>
 
-@if (loading()) {
-  <p class="card-meta">Loading account…</p>
-} @else if (account(); as data) {
-  <div class="account-grid">
-    <section class="panel overview-panel">
-      <div class="overview-top">
-        <div class="avatar" aria-hidden="true">{{ data.user.name.charAt(0).toUpperCase() }}</div>
-        <div>
-          <h2 class="font-display">{{ data.user.name }}</h2>
-          <p class="meta">{{ data.user.email }}</p>
-          <div class="chip-row">
-            <span class="chip role">{{ data.role_label }}</span>
-            <span class="chip plan" [class.is-pro]="data.plan.is_pro">{{ data.plan.label }} plan</span>
+  @if (loading()) {
+    <div class="layout">
+      <div class="hv-skeleton" style="min-height: 240px"></div>
+      <div class="hv-skeleton" style="min-height: 520px"></div>
+    </div>
+  } @else if (account(); as data) {
+    <div class="layout">
+      <!-- Identity and section navigation -->
+      <aside class="side">
+        <section class="hv-card me">
+          <span class="me-avatar">{{ initials(data.user.name) }}</span>
+          <h2>{{ data.user.name }}</h2>
+          <p>{{ data.user.email }}</p>
+          <div class="me-chips">
+            <span class="hv-chip idle">{{ data.role_label }}</span>
+            <span class="hv-chip" [class.paid]="data.plan.is_pro" [class.late]="!data.plan.is_pro">
+              {{ data.plan.label }} plan
+            </span>
           </div>
-        </div>
-      </div>
+        </section>
 
-      <div class="stat-row">
-        <article>
-          <p class="stat-label">Properties</p>
-          <p class="stat-value font-data">{{ data.stats.property_count }}</p>
-          <p class="stat-hint">
-            of {{ limitLabel(data.plan.limits.properties) }}
-          </p>
-        </article>
-        <article>
-          <p class="stat-label">Tenants</p>
-          <p class="stat-value font-data">{{ data.stats.tenant_count }}</p>
-          <p class="stat-hint">of {{ limitLabel(data.plan.limits.tenants) }}</p>
-        </article>
-        <article>
-          <p class="stat-label">Active agreements</p>
-          <p class="stat-value font-data">{{ data.stats.active_tenancy_count }}</p>
-          <p class="stat-hint">of {{ limitLabel(data.plan.limits.tenancies) }}</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="panel plan-panel">
-      <div class="panel-head">
-        <div>
-          <h2 class="font-display">Plan</h2>
-          <p>
-            @if (data.plan.is_pro) {
-              You’re on Pro with full portfolio capacity.
-            } @else {
-              Free includes 1 property, 3 tenants, and 3 active agreements.
-            }
-          </p>
-        </div>
-        <span class="plan-badge" [class.is-pro]="data.plan.is_pro">{{ data.plan.label }}</span>
-      </div>
-
-      @if (!data.plan.is_pro) {
-        <div class="upgrade-card">
-          <div>
-            <h3 class="font-display">Upgrade to Pro</h3>
-            <p>Unlock more properties, tenants, and active agreements when you’re ready to grow.</p>
-          </div>
-          <button type="button" class="btn btn-primary" (click)="upgradeSoon()">
-            Upgrade
-            <app-icon name="arrow-right" [size]="16" />
-          </button>
-        </div>
-      } @else {
-        <p class="muted">Thanks for being on Pro. Billing management will appear here later.</p>
-      }
-    </section>
-
-    <section class="panel form-panel">
-      <div class="panel-head">
-        <div>
-          <h2 class="font-display">Profile</h2>
-          <p>Update how your name appears across Habivelo.</p>
-        </div>
-      </div>
-
-      <form class="account-form" [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
-        <div class="field">
-          <label for="account-name">Full name</label>
-          <input
-            id="account-name"
-            type="text"
-            formControlName="name"
-            autocomplete="name"
-            [class.is-invalid]="profileForm.controls.name.touched && profileForm.controls.name.invalid"
-          />
-          @if (profileForm.controls.name.touched && profileForm.controls.name.invalid) {
-            <p class="field-error">Name is required.</p>
+        <nav class="hv-card section-nav" aria-label="Account sections">
+          @for (section of sections; track section.id) {
+            <button type="button" (click)="scrollTo(section.id)">
+              <span class="nav-ico"><app-fa [icon]="section.icon" /></span>
+              {{ section.label }}
+              @if (section.id === 'payment' && paymentMissing()) {
+                <span class="nav-flag" title="Not set up yet"></span>
+              }
+            </button>
           }
-        </div>
+        </nav>
+      </aside>
 
-        <div class="field">
-          <label for="account-email">Email</label>
-          <input id="account-email" type="email" [value]="data.user.email" disabled />
-          <p class="field-hint">Email can’t be changed here. Contact support if you need to move this account.</p>
-        </div>
+      <div class="sections">
+        <!-- Profile -->
+        <section id="profile" class="hv-card block">
+          <div class="block-head">
+            <span class="hv-ico"><app-fa [icon]="icons.user" /></span>
+            <div>
+              <h2>Profile</h2>
+              <p>How your name appears across Habivelo and in emails to tenants.</p>
+            </div>
+          </div>
+          <form class="hv-form two" [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+            <div class="hv-field span">
+              <label for="account-name">Full name</label>
+              <input
+                id="account-name"
+                class="hv-input"
+                type="text"
+                formControlName="name"
+                autocomplete="name"
+              />
+              @if (profileForm.controls.name.touched && profileForm.controls.name.invalid) {
+                <span class="hv-hint error">Your name is required.</span>
+              }
+            </div>
+            <div class="hv-field">
+              <label for="account-email">Email</label>
+              <input
+                id="account-email"
+                class="hv-input"
+                type="email"
+                [value]="data.user.email"
+                disabled
+              />
+              <span class="hv-hint">Contact support to move this account to another email.</span>
+            </div>
+            <div class="hv-field">
+              <label for="account-role">Role</label>
+              <input
+                id="account-role"
+                class="hv-input"
+                type="text"
+                [value]="data.role_label"
+                disabled
+              />
+            </div>
+            <div class="block-actions span">
+              <button
+                type="submit"
+                class="hv-btn hv-btn-primary"
+                [disabled]="savingProfile() || profileForm.pristine"
+              >
+                {{ savingProfile() ? 'Saving…' : 'Save profile' }}
+              </button>
+            </div>
+          </form>
+        </section>
 
-        <div class="field">
-          <label for="account-role">Role</label>
-          <input id="account-role" type="text" [value]="data.role_label" disabled />
-        </div>
+        <!-- Plan -->
+        <section id="plan" class="hv-card block">
+          <div class="block-head">
+            <span class="hv-ico red"><app-fa [icon]="icons.crown" /></span>
+            <div>
+              <h2>{{ data.plan.label }} plan</h2>
+              <p>
+                @if (data.plan.is_pro) {
+                  Thanks for being on Pro. Billing management will appear here.
+                } @else {
+                  One property, three tenants and three active agreements, free.
+                }
+              </p>
+            </div>
+          </div>
 
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary" [disabled]="savingProfile()">
-            {{ savingProfile() ? 'Saving…' : 'Save profile' }}
-          </button>
-        </div>
-      </form>
-    </section>
+          <div class="usage">
+            <div class="use">
+              <div class="use-top">
+                <span>Properties</span>
+                <b class="num">{{
+                  limitLabel(data.stats.property_count, data.plan.limits.properties)
+                }}</b>
+              </div>
+              <div
+                class="hv-meter"
+                [class.ok]="!atLimit(data.stats.property_count, data.plan.limits.properties)"
+              >
+                <i
+                  [style.width.%]="usage(data.stats.property_count, data.plan.limits.properties)"
+                ></i>
+              </div>
+            </div>
+            <div class="use">
+              <div class="use-top">
+                <span>Tenants</span>
+                <b class="num">{{
+                  limitLabel(data.stats.tenant_count, data.plan.limits.tenants)
+                }}</b>
+              </div>
+              <div
+                class="hv-meter"
+                [class.ok]="!atLimit(data.stats.tenant_count, data.plan.limits.tenants)"
+              >
+                <i [style.width.%]="usage(data.stats.tenant_count, data.plan.limits.tenants)"></i>
+              </div>
+            </div>
+            <div class="use">
+              <div class="use-top">
+                <span>Active agreements</span>
+                <b class="num">{{
+                  limitLabel(data.stats.active_tenancy_count, data.plan.limits.tenancies)
+                }}</b>
+              </div>
+              <div
+                class="hv-meter"
+                [class.ok]="!atLimit(data.stats.active_tenancy_count, data.plan.limits.tenancies)"
+              >
+                <i
+                  [style.width.%]="
+                    usage(data.stats.active_tenancy_count, data.plan.limits.tenancies)
+                  "
+                ></i>
+              </div>
+            </div>
+          </div>
 
-    <section class="panel form-panel">
-      <div class="panel-head">
-        <div>
-          <h2 class="font-display">Payment details</h2>
-          <p>Shown in rent due emails so tenants know where to pay. Leave blank to use demo placeholders.</p>
-        </div>
+          @if (!data.plan.is_pro) {
+            <div class="pro">
+              <div>
+                <b>Pro is coming soon</b>
+                <span>Room for more properties and tenants, plus more tools as you grow.</span>
+              </div>
+              <button type="button" class="hv-btn hv-btn-dark hv-btn-sm" (click)="upgradeSoon()">
+                Notify me
+              </button>
+            </div>
+          }
+        </section>
+
+        <!-- Payment details -->
+        <section id="payment" class="hv-card block">
+          <div class="block-head">
+            <span class="hv-ico"><app-fa [icon]="icons.bank" /></span>
+            <div>
+              <h2>Payment details</h2>
+              <p>Included in rent reminder emails so tenants know where to pay.</p>
+            </div>
+          </div>
+
+          @if (paymentMissing()) {
+            <div class="notice" role="status">
+              <app-fa [icon]="icons.warn" />
+              <p>
+                <b>Not set up yet.</b> Until you add your bank details, reminder emails show sample
+                details instead of yours.
+              </p>
+            </div>
+          }
+
+          <form class="hv-form two" [formGroup]="paymentForm" (ngSubmit)="savePayment()" novalidate>
+            <div class="hv-field">
+              <label for="bank-name">Bank name</label>
+              <input
+                id="bank-name"
+                class="hv-input"
+                type="text"
+                formControlName="bank_name"
+                placeholder="e.g. Zenith Bank"
+                autocomplete="off"
+              />
+            </div>
+            <div class="hv-field">
+              <label for="account-number">Account number</label>
+              <input
+                id="account-number"
+                class="hv-input num"
+                type="text"
+                formControlName="account_number"
+                placeholder="0123456789"
+                inputmode="numeric"
+                autocomplete="off"
+              />
+            </div>
+            <div class="hv-field span">
+              <label for="account-name-pay">Account name</label>
+              <input
+                id="account-name-pay"
+                class="hv-input"
+                type="text"
+                formControlName="account_name"
+                placeholder="Name on the account"
+                autocomplete="off"
+              />
+            </div>
+            <div class="hv-field span">
+              <label for="payment-note">Note for tenants</label>
+              <input
+                id="payment-note"
+                class="hv-input"
+                type="text"
+                formControlName="payment_note"
+                placeholder="Optional, e.g. use your payment reference as the narration"
+                autocomplete="off"
+              />
+            </div>
+            <div class="block-actions span">
+              <button
+                type="submit"
+                class="hv-btn hv-btn-primary"
+                [disabled]="savingPayment() || paymentForm.pristine"
+              >
+                {{ savingPayment() ? 'Saving…' : 'Save payment details' }}
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Reminders -->
+        <section id="reminders" class="hv-card block">
+          <div class="block-head">
+            <span class="hv-ico"><app-fa [icon]="icons.reminders" /></span>
+            <div>
+              <h2>Reminders</h2>
+              <p>
+                On the due date, tenants get the amount, their payment reference and a repair link.
+              </p>
+            </div>
+          </div>
+
+          <form [formGroup]="remindersForm" (ngSubmit)="saveEmailReminders()" novalidate>
+            <div class="toggles">
+              <label class="toggle" for="email-rent-reminders">
+                <span class="toggle-text">
+                  <b>Email reminders</b>
+                  <span>Sent on the due date for anything unpaid.</span>
+                </span>
+                <input
+                  id="email-rent-reminders"
+                  type="checkbox"
+                  role="switch"
+                  formControlName="email_rent_reminders"
+                />
+                <span class="switch" aria-hidden="true"></span>
+              </label>
+
+              <label class="toggle soon" for="whatsapp-rent-reminders">
+                <span class="toggle-text">
+                  <b>WhatsApp reminders <span class="soon-tag">Soon</span></b>
+                  <span>
+                    @if (whatsappNotice()) {
+                      Not available yet. We'll add it in a later update.
+                    } @else {
+                      Reach tenants where they already chat.
+                    }
+                  </span>
+                </span>
+                <input
+                  id="whatsapp-rent-reminders"
+                  type="checkbox"
+                  role="switch"
+                  [checked]="false"
+                  (change)="onWhatsappToggle($event)"
+                />
+                <span class="switch" aria-hidden="true"></span>
+              </label>
+            </div>
+
+            <div class="block-actions">
+              <button
+                type="submit"
+                class="hv-btn hv-btn-primary"
+                [disabled]="savingReminders() || remindersForm.pristine"
+              >
+                {{ savingReminders() ? 'Saving…' : 'Save reminders' }}
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Password -->
+        <section id="security" class="hv-card block">
+          <div class="block-head">
+            <span class="hv-ico"><app-fa [icon]="icons.lock" /></span>
+            <div>
+              <h2>Password</h2>
+              <p>Changing it signs you out everywhere, including this browser.</p>
+            </div>
+          </div>
+
+          <form
+            class="hv-form two"
+            [formGroup]="passwordForm"
+            (ngSubmit)="savePassword()"
+            novalidate
+          >
+            <div class="hv-field span">
+              <label for="current-password">Current password</label>
+              <input
+                id="current-password"
+                class="hv-input"
+                type="password"
+                formControlName="current_password"
+                autocomplete="current-password"
+              />
+            </div>
+            <div class="hv-field">
+              <label for="new-password">New password</label>
+              <input
+                id="new-password"
+                class="hv-input"
+                type="password"
+                formControlName="password"
+                autocomplete="new-password"
+              />
+            </div>
+            <div class="hv-field">
+              <label for="confirm-password">Confirm new password</label>
+              <input
+                id="confirm-password"
+                class="hv-input"
+                type="password"
+                formControlName="password_confirmation"
+                autocomplete="new-password"
+              />
+              @if (
+                passwordForm.controls.password_confirmation.value &&
+                passwordForm.controls.password_confirmation.value !==
+                  passwordForm.controls.password.value
+              ) {
+                <span class="hv-hint error">Passwords don't match yet.</span>
+              }
+            </div>
+            <ul class="rules span" aria-label="Password requirements">
+              @for (rule of rules(); track rule.label) {
+                <li [class.met]="rule.met">
+                  <span class="tick"><app-fa [icon]="icons.check" /></span>
+                  {{ rule.label }}
+                </li>
+              }
+            </ul>
+            <div class="block-actions span">
+              <button
+                type="submit"
+                class="hv-btn hv-btn-primary"
+                [disabled]="savingPassword() || passwordForm.invalid"
+              >
+                {{ savingPassword() ? 'Updating…' : 'Update password' }}
+              </button>
+            </div>
+          </form>
+        </section>
       </div>
-
-      <form class="account-form" [formGroup]="paymentForm" (ngSubmit)="savePayment()" novalidate>
-        <div class="field">
-          <label for="bank-name">Bank name</label>
-          <input
-            id="bank-name"
-            type="text"
-            formControlName="bank_name"
-            placeholder="Demo Bank"
-            autocomplete="organization"
-          />
-        </div>
-        <div class="field">
-          <label for="account-name-pay">Account name</label>
-          <input
-            id="account-name-pay"
-            type="text"
-            formControlName="account_name"
-            placeholder="Habivelo Demo Landlord"
-            autocomplete="name"
-          />
-        </div>
-        <div class="field">
-          <label for="account-number">Account number</label>
-          <input
-            id="account-number"
-            type="text"
-            formControlName="account_number"
-            placeholder="0123456789"
-            inputmode="numeric"
-          />
-        </div>
-        <div class="field">
-          <label for="payment-note">Note</label>
-          <input
-            id="payment-note"
-            type="text"
-            formControlName="payment_note"
-            placeholder="Optional transfer instructions"
-          />
-        </div>
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary" [disabled]="savingPayment()">
-            {{ savingPayment() ? 'Saving…' : 'Save payment details' }}
-          </button>
-        </div>
-      </form>
-    </section>
-
-    <section class="panel form-panel">
-      <div class="panel-head">
-        <div>
-          <h2 class="font-display">Reminders</h2>
-          <p>Email tenants on rent due day with amount, payment reference, and a maintenance report link.</p>
-        </div>
-      </div>
-
-      <form class="account-form" [formGroup]="remindersForm" (ngSubmit)="saveEmailReminders()" novalidate>
-        <label class="toggle-row" for="email-rent-reminders">
-          <span>
-            <span class="toggle-title">Email rent reminders</span>
-            <span class="toggle-meta">Sent on the due date for pending charges.</span>
-          </span>
-          <input
-            id="email-rent-reminders"
-            type="checkbox"
-            formControlName="email_rent_reminders"
-            role="switch"
-          />
-        </label>
-
-        <label class="toggle-row is-disabled" for="whatsapp-rent-reminders">
-          <span>
-            <span class="toggle-title">WhatsApp rent reminders</span>
-            <span class="toggle-meta">Coming soon.</span>
-          </span>
-          <input
-            id="whatsapp-rent-reminders"
-            type="checkbox"
-            role="switch"
-            [checked]="false"
-            (change)="onWhatsappToggle($event)"
-          />
-        </label>
-
-        @if (whatsappNotice()) {
-          <p class="coming-soon" role="status">WhatsApp reminders are a feature that will be added later.</p>
-        }
-
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary" [disabled]="savingReminders()">
-            {{ savingReminders() ? 'Saving…' : 'Save reminder preferences' }}
-          </button>
-        </div>
-      </form>
-    </section>
-
-    <section class="panel form-panel">
-      <div class="panel-head">
-        <div>
-          <h2 class="font-display">Password</h2>
-          <p>Choose a strong password you don’t use elsewhere.</p>
-        </div>
-      </div>
-
-      <form class="account-form" [formGroup]="passwordForm" (ngSubmit)="savePassword()" novalidate>
-        <div class="field">
-          <label for="current-password">Current password</label>
-          <input
-            id="current-password"
-            type="password"
-            formControlName="current_password"
-            autocomplete="current-password"
-          />
-        </div>
-
-        <div class="field">
-          <label for="new-password">New password</label>
-          <input
-            id="new-password"
-            type="password"
-            formControlName="password"
-            autocomplete="new-password"
-          />
-          <p class="field-hint">At least 8 characters, with mixed case and a number.</p>
-        </div>
-
-        <div class="field">
-          <label for="confirm-password">Confirm new password</label>
-          <input
-            id="confirm-password"
-            type="password"
-            formControlName="password_confirmation"
-            autocomplete="new-password"
-          />
-        </div>
-
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary" [disabled]="savingPassword()">
-            {{ savingPassword() ? 'Updating…' : 'Update password' }}
-          </button>
-        </div>
-      </form>
-    </section>
-  </div>
-}
+    </div>
+  }
+</div>

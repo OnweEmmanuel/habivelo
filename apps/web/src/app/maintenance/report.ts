@@ -4,7 +4,11 @@ import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { AuthService } from '../core/auth.service';
-import { MaintenancePriority, MaintenanceService, PublicMaintenanceContext } from '../core/maintenance.service';
+import {
+  MaintenancePriority,
+  MaintenanceService,
+  PublicMaintenanceContext,
+} from '../core/maintenance.service';
 
 @Component({
   selector: 'app-maintenance-report',

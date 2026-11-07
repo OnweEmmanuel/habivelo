@@ -2,7 +2,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, HostListener, OnInit, effect, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
 
 import { AuthService } from '../core/auth.service';
 import { CurrencyService } from '../core/currency.service';
@@ -15,16 +14,35 @@ import {
   TenantRecord,
 } from '../core/portfolio.service';
 import { ConfirmService } from '../shared/confirm.service';
-import { Icon } from '../shared/icons';
+import {
+  faArrowRight,
+  faArrowsRotate,
+  faBuilding,
+  faChevronLeft,
+  faChevronRight,
+  faMagnifyingGlass,
+  faCrown,
+  faFileSignature,
+  faLocationDot,
+  faPen,
+  faPlus,
+  faStop,
+  faTrashCan,
+  faUserPlus,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons';
+
+import { FaIcon } from '../shared/fa-icon';
+import { createTableState } from '../shared/table-state';
+import { TERM_OPTIONS, TenancyDialog, TermMonths, termEndIso } from '../shared/tenancy-dialog';
 import { ToastService } from '../shared/toast.service';
+import { Tooltip } from '../shared/tooltip';
 
 type PanelMode = 'closed' | 'create' | 'edit' | 'tenancy' | 'edit-tenancy' | 'renew' | 'agreements';
 
-type TermMonths = 1 | 6 | 12;
-
 @Component({
   selector: 'app-properties',
-  imports: [ReactiveFormsModule, RouterLink, Icon],
+  imports: [ReactiveFormsModule, FaIcon, TenancyDialog, Tooltip],
   templateUrl: './properties.html',
   styleUrl: './properties.scss',
 })
@@ -46,29 +64,40 @@ export class Properties implements OnInit {
   readonly selectedTenancy = signal<ActiveTenancySummary | null>(null);
   readonly agreementsProperty = signal<PropertyRecord | null>(null);
   readonly agreementsLoading = signal(false);
+  /** Agreements stays open underneath while a tenancy or renew dialog is on top. */
+  readonly agreementsOpen = signal(false);
+
+  readonly table = createTableState(
+    this.properties,
+    (p) =>
+      `${p.name} ${p.address ?? ''} ${p.active_tenancies.map((t) => t.tenant?.name ?? '').join(' ')}`,
+  );
   readonly saving = signal(false);
 
-  /** Term shown when the edit panel opened; used to avoid rewriting end_date on unrelated saves. */
-  private originalTermMonths: TermMonths | null = null;
+  protected readonly icons = {
+    arrow: faArrowRight,
+    renew: faArrowsRotate,
+    property: faBuilding,
+    crown: faCrown,
+    lease: faFileSignature,
+    pin: faLocationDot,
+    edit: faPen,
+    add: faPlus,
+    end: faStop,
+    remove: faTrashCan,
+    addTenant: faUserPlus,
+    close: faXmark,
+    prev: faChevronLeft,
+    next: faChevronRight,
+    search: faMagnifyingGlass,
+  };
 
   readonly propertyForm = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(255)]],
     address: [''],
   });
 
-  readonly termOptions: { months: TermMonths; label: string; hint: string }[] = [
-    { months: 12, label: '12 months', hint: 'Standard fixed term' },
-    { months: 6, label: '6 months', hint: 'Shorter fixed term' },
-    { months: 1, label: 'Month to month', hint: 'Renews one month at a time' },
-  ];
-
-  readonly tenancyForm = this.fb.nonNullable.group({
-    tenant_id: ['', Validators.required],
-    rent_amount: ['', [Validators.required, Validators.min(0)]],
-    rent_due_day: [5, [Validators.required, Validators.min(1), Validators.max(28)]],
-    start_date: ['', Validators.required],
-    duration_months: [12 as TermMonths, Validators.required],
-  });
+  readonly termOptions = TERM_OPTIONS;
 
   readonly renewForm = this.fb.nonNullable.group({
     duration_months: [12 as TermMonths, Validators.required],
@@ -88,7 +117,7 @@ export class Properties implements OnInit {
       return;
     }
     if (this.panel() !== 'closed') {
-      this.closePanel();
+      this.dismiss();
     }
   }
 
@@ -137,15 +166,6 @@ export class Properties implements OnInit {
   openTenancy(property: PropertyRecord): void {
     this.selected.set(property);
     this.selectedTenancy.set(null);
-    this.originalTermMonths = null;
-    const today = this.todayIso();
-    this.tenancyForm.reset({
-      tenant_id: '',
-      rent_amount: '',
-      rent_due_day: 5,
-      start_date: today,
-      duration_months: 12,
-    });
     this.panel.set('tenancy');
   }
 
@@ -172,18 +192,11 @@ export class Properties implements OnInit {
           : null,
     });
 
-    this.originalTermMonths = this.inferTermMonths(tenancy.start_date, tenancy.end_date);
-    this.tenancyForm.reset({
-      tenant_id: String(tenancy.tenant?.id ?? ''),
-      rent_amount: String(tenancy.rent_amount ?? ''),
-      rent_due_day: tenancy.rent_due_day,
-      start_date: tenancy.start_date,
-      duration_months: this.originalTermMonths,
-    });
     this.panel.set('edit-tenancy');
   }
 
   openAgreements(property: PropertyRecord): void {
+    this.agreementsOpen.set(true);
     this.selected.set(property);
     this.selectedTenancy.set(null);
     this.panel.set('agreements');
@@ -229,11 +242,48 @@ export class Properties implements OnInit {
     this.panel.set('renew');
   }
 
+  /** Close the top dialog: back to Agreements if it is open underneath, otherwise close everything. */
+  dismiss(): void {
+    if (this.agreementsOpen() && this.panel() !== 'agreements') {
+      this.selectedTenancy.set(null);
+      this.panel.set('agreements');
+      return;
+    }
+    this.closePanel();
+  }
+
+  /** Reload the agreements list in place, keeping the dialog and its scroll position. */
+  refreshAgreements(): void {
+    const property = this.selected();
+    if (!property) {
+      return;
+    }
+    this.portfolio.getProperty(property.id).subscribe({
+      next: (detail) => {
+        this.agreementsProperty.set(detail);
+        this.selected.set(detail);
+      },
+      error: (err) => this.notifyError(err),
+    });
+  }
+
+  /** After a tenancy is started, edited or renewed. */
+  onTenancySaved(): void {
+    this.reload();
+    if (this.agreementsOpen()) {
+      this.selectedTenancy.set(null);
+      this.panel.set('agreements');
+      this.refreshAgreements();
+    } else {
+      this.closePanel();
+    }
+  }
+
   closePanel(): void {
     this.panel.set('closed');
+    this.agreementsOpen.set(false);
     this.selected.set(null);
     this.selectedTenancy.set(null);
-    this.originalTermMonths = null;
     this.agreementsProperty.set(null);
     this.agreementsLoading.set(false);
   }
@@ -287,54 +337,6 @@ export class Properties implements OnInit {
     });
   }
 
-  saveTenancy(): void {
-    this.tenancyForm.markAllAsTouched();
-    const property = this.selected();
-    if (this.tenancyForm.invalid || !property || this.saving()) {
-      return;
-    }
-
-    const value = this.tenancyForm.getRawValue();
-    const editingId = this.panel() === 'edit-tenancy' ? this.selectedTenancy()?.id : null;
-    this.saving.set(true);
-
-    const termMonths = Number(value.duration_months) as TermMonths;
-    const request$ = editingId
-      ? this.portfolio.updateTenancy(editingId, {
-          tenant_id: Number(value.tenant_id),
-          rent_amount: Number(value.rent_amount),
-          rent_due_day: Number(value.rent_due_day),
-          start_date: value.start_date,
-          ...(termMonths !== this.originalTermMonths ? { duration_months: termMonths } : {}),
-        })
-      : this.portfolio.createTenancy({
-          property_id: property.id,
-          tenant_id: Number(value.tenant_id),
-          rent_amount: Number(value.rent_amount),
-          rent_due_day: Number(value.rent_due_day),
-          start_date: value.start_date,
-          duration_months: termMonths,
-        });
-
-    request$.subscribe({
-      next: () => {
-        this.saving.set(false);
-        this.toast.success(editingId ? 'Tenancy updated.' : 'Tenancy started.');
-        const current = this.selected();
-        this.reload();
-        if (current) {
-          this.openAgreements(current);
-        } else {
-          this.closePanel();
-        }
-      },
-      error: (err) => {
-        this.saving.set(false);
-        this.notifyError(err);
-      },
-    });
-  }
-
   saveRenew(): void {
     this.renewForm.markAllAsTouched();
     const tenancyId = this.selectedTenancy()?.id;
@@ -354,13 +356,7 @@ export class Properties implements OnInit {
         next: () => {
           this.saving.set(false);
           this.toast.success('Agreement renewed.');
-          const property = this.selected();
-          this.reload();
-          if (property) {
-            this.openAgreements(property);
-          } else {
-            this.closePanel();
-          }
+          this.onTenancySaved();
         },
         error: (err) => {
           this.saving.set(false);
@@ -369,16 +365,12 @@ export class Properties implements OnInit {
       });
   }
 
-  protected setTenancyTerm(months: TermMonths): void {
-    this.tenancyForm.controls.duration_months.setValue(months);
-  }
-
   protected setRenewTerm(months: TermMonths): void {
     this.renewForm.controls.duration_months.setValue(months);
   }
 
   protected computedEndDate(startDate: string, months: number): string {
-    const iso = this.endDateIso(startDate, months);
+    const iso = termEndIso(startDate, months);
     if (!iso) {
       return '—';
     }
@@ -388,43 +380,6 @@ export class Properties implements OnInit {
       month: 'short',
       year: 'numeric',
     });
-  }
-
-  protected inferTermMonths(startDate: string, endDate: string): TermMonths {
-    for (const months of [12, 6, 1] as TermMonths[]) {
-      if (this.endDateIso(startDate, months) === endDate) {
-        return months;
-      }
-    }
-    return 12;
-  }
-
-  private endDateIso(startDate: string, months: number): string | null {
-    if (!startDate || !months) {
-      return null;
-    }
-
-    const start = new Date(`${startDate}T00:00:00`);
-    if (Number.isNaN(start.getTime())) {
-      return null;
-    }
-
-    const end = new Date(start);
-    end.setMonth(end.getMonth() + months);
-    end.setDate(end.getDate() - 1);
-
-    return this.toIsoDate(end);
-  }
-
-  private todayIso(): string {
-    return this.toIsoDate(new Date());
-  }
-
-  private toIsoDate(date: Date): string {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
   }
 
   protected renewStartPreview(): string {
@@ -444,8 +399,7 @@ export class Properties implements OnInit {
   }
 
   async endTenancy(tenancy: ActiveTenancySummary | TenancyRecord): Promise<void> {
-    const tenantName =
-      'tenant' in tenancy && tenancy.tenant ? tenancy.tenant.name : 'this tenant';
+    const tenantName = 'tenant' in tenancy && tenancy.tenant ? tenancy.tenant.name : 'this tenant';
     const ok = await this.confirm.open({
       title: 'End tenancy',
       body: `End the active agreement for ${tenantName}? They will be marked as unassigned.`,
@@ -460,9 +414,8 @@ export class Properties implements OnInit {
       next: () => {
         this.toast.success('Tenancy ended.');
         this.reload();
-        const property = this.selected();
-        if (this.panel() === 'agreements' && property) {
-          this.openAgreements(property);
+        if (this.agreementsOpen()) {
+          this.refreshAgreements();
         }
       },
       error: (err) => this.notifyError(err),
@@ -474,7 +427,8 @@ export class Properties implements OnInit {
   }
 
   availableTenants(): TenantRecord[] {
-    const currentTenantId = this.panel() === 'edit-tenancy' ? this.selectedTenancy()?.tenant?.id : null;
+    const currentTenantId =
+      this.panel() === 'edit-tenancy' ? this.selectedTenancy()?.tenant?.id : null;
     return this.tenants().filter(
       (tenant) => !tenant.active_tenancy || tenant.id === currentTenantId,
     );
@@ -489,6 +443,14 @@ export class Properties implements OnInit {
       return value;
     }
     return `${value.slice(0, max - 1).trimEnd()}…`;
+  }
+
+  /** Why a new tenancy can't be started, for the button's tooltip. */
+  startTenancyBlocker(): string {
+    if (this.limits()?.can_add_tenancy === false) {
+      return 'Plan limit reached: end an agreement to start another';
+    }
+    return 'Every tenant already has an agreement: add a tenant first';
   }
 
   canStartTenancy(): boolean {
@@ -528,6 +490,76 @@ export class Properties implements OnInit {
             ? 'rd'
             : 'th';
     return `${day}${suffix}`;
+  }
+
+  initials(name: string | null | undefined): string {
+    const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
+    return (
+      (parts[0]?.[0] ?? '?') + (parts.length > 1 ? parts[parts.length - 1][0] : '')
+    ).toUpperCase();
+  }
+
+  /** Total monthly rent across a property's active agreements. */
+  monthlyRoll(property: PropertyRecord): number {
+    return property.active_tenancies.reduce((sum, t) => sum + Number(t.rent_amount || 0), 0);
+  }
+
+  /** Earliest end date among active agreements, as a short date. */
+  nextLeaseEnd(property: PropertyRecord): string | null {
+    const ends = property.active_tenancies
+      .map((t) => t.end_date)
+      .filter(Boolean)
+      .sort();
+    return ends.length ? this.shortDate(ends[0]) : null;
+  }
+
+  shortDate(iso: string | null | undefined): string {
+    if (!iso) {
+      return '—';
+    }
+    const date = new Date(`${iso}T00:00:00`);
+    if (Number.isNaN(date.getTime())) {
+      return iso;
+    }
+    return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  /** How far through its term an agreement is, 0 to 100. */
+  leaseProgress(tenancy: { start_date: string; end_date: string }): number {
+    const start = new Date(`${tenancy.start_date}T00:00:00`).getTime();
+    const end = new Date(`${tenancy.end_date}T00:00:00`).getTime();
+    if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
+      return 0;
+    }
+    return Math.min(100, Math.max(0, Math.round(((Date.now() - start) / (end - start)) * 100)));
+  }
+
+  daysLeftLabel(endDate: string): string {
+    const end = new Date(`${endDate}T00:00:00`);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const days = Math.ceil((end.getTime() - today.getTime()) / 86_400_000);
+    if (Number.isNaN(days)) {
+      return '';
+    }
+    if (days < 0) {
+      return `Ended ${Math.abs(days)} day${days === -1 ? '' : 's'} ago`;
+    }
+    if (days === 0) {
+      return 'Ends today';
+    }
+    if (days <= 60) {
+      return `${days} day${days === 1 ? '' : 's'} left`;
+    }
+    return `${Math.round(days / 30)} months left`;
+  }
+
+  /** Percentage of a plan limit in use, for the usage meters. */
+  usage(used: number, max: number | null | undefined): number {
+    if (!max) {
+      return 0;
+    }
+    return Math.min(100, Math.round((used / max) * 100));
   }
 
   statusLabel(status: string): string {

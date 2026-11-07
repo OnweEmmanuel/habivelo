@@ -1,252 +1,312 @@
-.auth-panel {
-  border: 1px solid var(--color-border);
-  border-radius: 1.25rem;
-  background: var(--color-surface);
-  box-shadow: var(--shadow-lift);
-  padding: 1.5rem 1.25rem;
-}
+// Form styles shared by login, signup and check-email (each @use's this file).
+// Tokens come from `.hv` in src/styles/brand.scss, which app-auth-shell provides.
 
-.eyebrow {
-  margin: 0 0 0.65rem;
-  color: var(--color-primary);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+.auth-panel {
+  display: grid;
+  gap: 0;
 }
 
 h1 {
-  margin: 0;
-  color: var(--color-ocean);
-  font-size: clamp(1.75rem, 4vw, 2.15rem);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
+  margin-top: 16px;
+  font-size: clamp(3rem, 6vw, 4.5rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+
+  .outline {
+    color: transparent;
+    -webkit-text-stroke: 2px var(--hv-ice);
+  }
 }
 
 .lede {
-  margin: 0.75rem 0 0;
-  color: var(--color-text-muted);
+  margin-top: 18px;
+  font-size: 1.0625rem;
   line-height: 1.6;
+  color: var(--hv-ice-muted);
+
+  strong {
+    font-weight: 700;
+    color: var(--hv-ice);
+  }
 }
 
 .auth-form {
   display: grid;
-  gap: 1rem;
-  margin-top: 1.5rem;
+  gap: 6px;
+  margin-top: 32px;
 }
 
 .field {
   display: grid;
-  gap: 0.4rem;
   align-content: start;
-  min-height: 5.75rem;
-}
+  gap: 8px;
+  min-width: 0;
 
-.field label {
-  font-size: 0.9rem;
-  font-weight: 600;
+  label {
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
 }
 
 .field-control {
   position: relative;
-  align-self: start;
-  width: 100%;
-}
+  display: flex;
+  align-items: center;
 
-.field-meta {
-  min-height: 1.1rem;
-}
+  > app-fa {
+    position: absolute;
+    left: 20px;
+    font-size: 15px;
+    color: var(--hv-ice-dim);
+    pointer-events: none;
+    transition: color 300ms var(--hv-ease);
+  }
 
-.field input {
-  width: 100%;
-  min-height: 2.85rem;
-  padding: 0.7rem 0.9rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.85rem;
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-}
+  &:focus-within > app-fa {
+    color: var(--hv-red-bright);
+  }
 
-.field input.has-toggle {
-  padding-right: 3.25rem;
-}
+  input {
+    width: 100%;
+    height: 56px;
+    padding: 0 20px 0 48px;
+    border: 2px solid var(--hv-line);
+    border-radius: 999px;
+    outline: none;
+    background: var(--hv-raised);
+    color: var(--hv-ice);
+    font: 500 1rem var(--hv-body);
+    transition:
+      border-color 300ms var(--hv-ease),
+      box-shadow 300ms var(--hv-ease),
+      background-color 300ms var(--hv-ease);
 
-.field input:focus {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-  border-color: var(--color-primary);
-}
+    &::placeholder {
+      color: var(--hv-ice-dim);
+    }
 
-.field input.is-invalid {
-  border-color: var(--color-danger);
-}
+    &:hover {
+      border-color: var(--hv-line-strong);
+    }
 
-.field input::placeholder {
-  color: #a8a29e;
+    &:focus {
+      border-color: var(--hv-red);
+      background: var(--hv-obsidian);
+      box-shadow: 0 0 0 5px var(--hv-red-tint);
+    }
+
+    &.has-toggle {
+      padding-right: 92px;
+    }
+
+    &.is-invalid {
+      border-color: var(--hv-red-bright);
+    }
+
+    // Keep browser autofill on brand instead of a pale yellow box.
+    &:-webkit-autofill {
+      -webkit-text-fill-color: var(--hv-ice);
+      box-shadow: 0 0 0 100px var(--hv-raised) inset;
+      caret-color: var(--hv-ice);
+    }
+  }
 }
 
 .toggle-password {
   position: absolute;
-  top: 50%;
-  right: 0.35rem;
-  transform: translateY(-50%);
-  min-height: 2.25rem;
-  padding: 0.35rem 0.65rem;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
   border: 0;
-  border-radius: 0.6rem;
-  background: transparent;
-  color: var(--color-text-muted);
-  font-size: 0.8rem;
-  font-weight: 600;
+  border-radius: 999px;
+  background: var(--hv-card);
+  color: var(--hv-ice-muted);
+  font: 700 0.8125rem var(--hv-body);
   cursor: pointer;
+  transition:
+    background-color 300ms var(--hv-ease),
+    color 300ms var(--hv-ease);
+
+  &:hover {
+    background: var(--hv-line);
+    color: var(--hv-ice);
+  }
 }
 
-.toggle-password:hover {
-  color: var(--color-text);
-  background: var(--color-paper-deep);
+.field-meta {
+  min-height: 22px;
+}
+
+.field-error,
+.field-hint {
+  min-height: 22px;
+  margin: 0;
+  padding-left: 20px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .field-error {
-  margin: 0;
-  color: var(--color-danger);
-  font-size: 0.8rem;
-  line-height: 1.35;
-  min-height: 1.1rem;
+  color: var(--hv-red-bright);
 }
 
 .field-hint {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: 0.8rem;
-  line-height: 1.35;
-  min-height: 1.1rem;
+  color: var(--hv-ice-muted);
+}
+
+.submit {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.text-button {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hv-ice-muted);
+  font: 600 0.9375rem var(--hv-body);
+  text-decoration: underline;
+  text-decoration-color: var(--hv-red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+  transition: color 300ms var(--hv-ease);
+
+  &:hover {
+    color: var(--hv-ice);
+  }
 }
 
 .field-actions {
   display: flex;
-  justify-content: flex-end;
-  margin-top: -0.35rem;
-  min-height: 1.5rem;
-}
-
-.field-actions.under-submit {
   justify-content: center;
-  margin-top: 0.15rem;
-}
-
-.text-button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-primary);
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
-}
-
-.text-button:hover {
-  color: #1d4ed8;
-}
-
-.submit {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 2.9rem;
-  margin-top: 0.25rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--color-primary);
-  border-radius: 0.85rem;
-  background: var(--color-primary);
-  color: var(--color-primary-foreground);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background-color 0.2s ease,
-    opacity 0.2s ease;
-}
-
-.submit:hover:not(:disabled) {
-  background: #1d4ed8;
-}
-
-.submit:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.form-note {
-  margin: 0.25rem 0 0;
-  color: var(--color-text-muted);
-  font-size: 0.85rem;
-  line-height: 1.5;
-  min-height: 1.3rem;
+  margin-top: 14px;
 }
 
 .status-message {
-  margin: 0.75rem 0 0;
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--color-sky-strong);
-  border-radius: 0.85rem;
-  background: var(--color-sky);
-  color: var(--color-ocean);
-  font-size: 0.9rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px 18px;
+  border: 1px solid var(--hv-line);
+  border-radius: 18px;
+  background: var(--hv-card);
+  font-size: 0.9375rem;
   line-height: 1.5;
-}
+  color: var(--hv-ice);
 
-.status-message.is-error {
-  border-color: color-mix(in srgb, var(--color-danger) 35%, var(--color-elevate));
-  background: color-mix(in srgb, var(--color-danger) 10%, var(--color-elevate));
-  color: var(--color-danger);
-}
+  app-fa {
+    margin-top: 3px;
+    color: var(--hv-ice-muted);
+  }
 
-.status-message.is-success {
-  border-color: color-mix(in srgb, var(--color-success) 35%, var(--color-elevate));
-  background: color-mix(in srgb, var(--color-success) 12%, var(--color-elevate));
-  color: var(--color-success);
+  &.is-success {
+    border-color: rgb(74 222 155 / 0.35);
+    background: var(--hv-paid-bg);
+
+    app-fa {
+      color: var(--hv-paid);
+    }
+  }
+
+  &.is-error {
+    border-color: rgb(255 77 99 / 0.35);
+    background: var(--hv-red-tint);
+
+    app-fa {
+      color: var(--hv-red-bright);
+    }
+  }
 }
 
 .resend-link {
-  display: inline-flex;
-  margin-top: 0.35rem;
-  text-align: left;
+  justify-self: center;
+  margin-top: 10px;
 }
 
 .switch-prompt {
-  margin: 1.25rem 0 0;
-  color: var(--color-text-muted);
-  font-size: 0.92rem;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hv-line);
+  font-size: 0.9375rem;
   text-align: center;
+  color: var(--hv-ice-muted);
+
+  a {
+    margin-left: 4px;
+    font-weight: 700;
+    color: var(--hv-ice);
+    text-decoration: underline;
+    text-decoration-color: var(--hv-red);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+
+    &:hover {
+      color: var(--hv-red-bright);
+    }
+  }
 }
 
-.switch-prompt a {
-  color: var(--color-primary);
-  font-weight: 600;
-  text-decoration: none;
+// Live password checklist; each rule turns green as it is met.
+.rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 6px;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 1px solid var(--hv-line);
+    border-radius: 999px;
+    background: var(--hv-raised);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--hv-ice-muted);
+    transition:
+      color 300ms var(--hv-ease),
+      background-color 300ms var(--hv-ease),
+      border-color 300ms var(--hv-ease);
+
+    app-fa {
+      font-size: 0.75rem;
+      color: var(--hv-ice-dim);
+      transition: color 300ms var(--hv-ease);
+    }
+
+    &.met {
+      border-color: rgb(74 222 155 / 0.3);
+      background: var(--hv-paid-bg);
+      color: var(--hv-ice);
+
+      app-fa {
+        color: var(--hv-paid);
+      }
+    }
+  }
 }
 
-.switch-prompt a:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.terms {
-  margin: 0.15rem 0 0;
-  color: var(--color-text-muted);
-  font-size: 0.82rem;
-  line-height: 1.55;
-  text-align: center;
-}
-
-@media (min-width: 768px) {
-  .auth-panel {
-    padding: 2rem;
+@media (max-width: 480px) {
+  h1 {
+    font-size: 2.75rem;
   }
 }

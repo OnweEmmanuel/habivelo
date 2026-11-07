@@ -1,46 +1,74 @@
-<div class="shell" [class.menu-open]="menuOpen()">
-  <aside class="sidebar" aria-label="Workspace navigation">
-    <div class="sidebar-top">
-      <a routerLink="/app" class="brand" (click)="closeMenu()" aria-label="Habivelo home">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <span class="brand-wordmark font-display" data-brand="habivelo">Habivelo</span>
+<div class="hv hv-app shell" [class.menu-open]="menuOpen()">
+  <a class="skip" href="#app-main">Skip to content</a>
+
+  <aside class="sidebar" id="app-sidebar" aria-label="Workspace navigation">
+    <div class="side-top">
+      <a routerLink="/app" class="brand" (click)="closeMenu()" aria-label="Habivelo dashboard">
+        <span class="mark"><app-fa [icon]="icons.home" /></span>
+        habivelo
       </a>
-      <button type="button" class="icon-btn close-mobile" aria-label="Close menu" (click)="closeMenu()">
-        <app-icon name="close" [size]="20" />
+      <button
+        type="button"
+        class="round-btn close-mobile"
+        aria-label="Close menu"
+        (click)="closeMenu()"
+      >
+        <app-fa [icon]="icons.close" />
       </button>
     </div>
 
-    <nav class="nav">
+    <nav class="nav" aria-label="Workspace">
+      <span class="nav-label">Workspace</span>
       @for (item of nav; track item.path) {
         <a
           [routerLink]="item.path"
           routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: item.path === '/app' }"
+          [routerLinkActiveOptions]="item.path === '/app' ? exactMatch : prefixMatch"
+          ariaCurrentWhenActive="page"
           (click)="closeMenu()"
         >
-          <app-icon [name]="item.icon" />
+          <span class="nav-ico"><app-fa [icon]="item.icon" /></span>
           <span>{{ item.label }}</span>
         </a>
       }
     </nav>
 
-    <div class="sidebar-foot">
-      @if (auth.user(); as user) {
-        <a
-          routerLink="/app/account"
-          routerLinkActive="active"
-          class="user-block"
-          (click)="closeMenu()"
-          aria-label="Open account settings"
-        >
-          <p class="user-name">{{ user.name }}</p>
-          <p class="user-email">{{ user.email }}</p>
-        </a>
+    <div class="side-foot">
+      @if (!isPro()) {
+        <div class="plan">
+          <span class="plan-badge">Free plan</span>
+          <p>One property and three tenants included. Pro is on its way for bigger portfolios.</p>
+          <button type="button" class="hv-btn hv-btn-primary hv-btn-sm" (click)="upgradeSoon()">
+            <app-fa [icon]="icons.crown" /> See Pro
+          </button>
+        </div>
       }
-      <button type="button" class="logout" (click)="logout()">
-        <app-icon name="logout" />
-        <span>Log out</span>
-      </button>
+
+      @if (auth.user(); as user) {
+        <div class="me">
+          <a
+            routerLink="/app/account"
+            class="me-link"
+            (click)="closeMenu()"
+            aria-label="Open account settings"
+          >
+            <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+            <span class="me-text">
+              <b>{{ user.name }}</b>
+              <span>{{ user.email }}</span>
+            </span>
+          </a>
+          <button
+            type="button"
+            class="round-btn"
+            (click)="logout()"
+            aria-label="Sign out"
+            title="Sign out"
+          >
+            <app-fa [icon]="icons.logout" />
+          </button>
+        </div>
+      }
     </div>
   </aside>
 
@@ -49,30 +77,46 @@
   }
 
   <div class="main">
-    <header class="topbar">
-      <button type="button" class="icon-btn menu-btn" aria-label="Open menu" (click)="toggleMenu()">
-        <app-icon name="menu" [size]="20" />
-      </button>
+    <div class="topbar-zone">
+      <header class="topbar">
+        <button
+          type="button"
+          class="round-btn menu-btn"
+          aria-label="Open menu"
+          aria-controls="app-sidebar"
+          [attr.aria-expanded]="menuOpen()"
+          (click)="toggleMenu()"
+        >
+          <app-fa [icon]="icons.menu" />
+        </button>
 
-      <div class="topbar-end">
-        @if (showUpgrade()) {
-          <button type="button" class="upgrade-btn" (click)="upgradeSoon()">
-            Upgrade to Pro
-          </button>
-        }
-        <app-currency-picker
-          [currencies]="currency.currencies()"
-          [value]="currency.displayCurrency()"
-          (currencyChange)="onCurrencyChange($event)"
-        />
-      </div>
-    </header>
+        <div class="where">
+          <span class="crumb">{{ section().label }}</span>
+          <span class="date">{{ today }}</span>
+        </div>
 
-    <main class="content">
+        <div class="topbar-end">
+          <app-currency-picker
+            [currencies]="currency.currencies()"
+            [value]="currency.displayCurrency()"
+            (currencyChange)="onCurrencyChange($event)"
+          />
+          <a
+            routerLink="/app/account"
+            class="avatar top-avatar"
+            aria-label="Account"
+            [title]="firstName()"
+            >{{ initials() }}</a
+          >
+        </div>
+      </header>
+    </div>
+
+    <main class="content" id="app-main" tabindex="-1">
       <router-outlet />
     </main>
   </div>
-</div>
 
-<app-toast-host />
-<app-confirm-dialog />
+  <app-toast-host />
+  <app-confirm-dialog />
+</div>

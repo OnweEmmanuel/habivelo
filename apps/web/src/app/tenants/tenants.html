@@ -1,216 +1,370 @@
-<div class="page-head">
-  <div>
-    <h1 class="font-display">Tenants</h1>
-    <p>
-      Free plan includes up to 3 tenants. Link them to your property from
-      <a routerLink="/app/properties">Properties</a> with an agreement.
-    </p>
-  </div>
-  <button
-    type="button"
-    class="btn btn-primary"
-    [disabled]="limits() && !limits()!.can_add"
-    (click)="openCreate()"
-  >
-    <app-icon name="users" [size]="16" />
-    Add tenant
-  </button>
+<div class="page">
+  <header class="hv-page-head">
+    <div class="hv-page-title">
+      <span class="hv-label">People</span>
+      <h1>Your <span class="hv-outline">tenants.</span></h1>
+      <p>
+        Everyone who rents from you. Unassigned tenants have a red link button to start their
+        agreement.
+      </p>
+    </div>
+    <div class="hv-page-actions">
+      <button
+        type="button"
+        class="hv-btn hv-btn-primary"
+        [disabled]="!!limits() && !limits()!.can_add"
+        (click)="openCreate()"
+      >
+        <app-fa [icon]="icons.addTenant" /> Add tenant
+      </button>
+    </div>
+  </header>
+
+  @if (limits(); as plan) {
+    @if (plan.plan !== 'pro') {
+      <section class="hv-card usage" aria-label="Free plan usage">
+        <div class="usage-intro">
+          <span class="hv-ico red"><app-fa [icon]="icons.crown" /></span>
+          <div>
+            <b>Free plan</b>
+            <span>Pro is coming soon for bigger portfolios.</span>
+          </div>
+        </div>
+        <div class="usage-meter">
+          <div class="usage-top">
+            <span>Tenants</span>
+            <b class="num">{{ tenants().length }} of {{ plan.max_tenants ?? 3 }}</b>
+          </div>
+          <div class="hv-meter" [class.ok]="plan.can_add">
+            <i [style.width.%]="usage(tenants().length, plan.max_tenants ?? 3)"></i>
+          </div>
+        </div>
+        <div class="usage-split">
+          <div>
+            <b class="num">{{ housedCount() }}</b>
+            <span>Housed</span>
+          </div>
+          <div>
+            <b class="num">{{ tenants().length - housedCount() }}</b>
+            <span>Unassigned</span>
+          </div>
+        </div>
+      </section>
+    }
+  }
+
+  @if (loading()) {
+    <div class="hv-card hv-table-card" aria-busy="true" aria-label="Loading tenants">
+      <div class="hv-skeleton" style="min-height: 260px; border-radius: 0"></div>
+    </div>
+  } @else if (tenants().length === 0) {
+    <section class="hv-card hv-empty">
+      <span class="hv-ico red"><app-fa [icon]="icons.tenants" /></span>
+      <h2>Add your first tenant</h2>
+      <p>Create a tenant profile, then link them to one of your properties.</p>
+      <button type="button" class="hv-btn hv-btn-primary" (click)="openCreate()">
+        <app-fa [icon]="icons.add" /> Add a tenant
+      </button>
+    </section>
+  } @else {
+    <section class="hv-card hv-table-card" aria-label="Tenants">
+      <div class="hv-table-tools">
+        <label class="hv-search">
+          <span class="sr-only">Search tenants</span>
+          <app-fa [icon]="icons.search" />
+          <input
+            class="hv-input"
+            type="search"
+            placeholder="Search tenants"
+            autocomplete="off"
+            [value]="table.query()"
+            (input)="table.search($any($event.target).value)"
+          />
+        </label>
+        <div class="hv-filters" role="group" aria-label="Filter tenants">
+          @for (f of filters; track f.id) {
+            <button
+              type="button"
+              class="hv-filter"
+              [class.on]="filter() === f.id"
+              [attr.aria-pressed]="filter() === f.id"
+              (click)="filter.set(f.id)"
+            >
+              {{ f.label }} <span class="num">{{ filterCount(f.id) }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="hv-table-scroll">
+        <table class="hv-table">
+          <thead>
+            <tr>
+              <th scope="col">Tenant</th>
+              <th scope="col">Property</th>
+              <th scope="col" class="end">Rent</th>
+              <th scope="col">Lease</th>
+              <th scope="col">Payment ref</th>
+              <th scope="col" class="end"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (tenant of table.visible(); track tenant.id) {
+              <tr>
+                <td>
+                  <div class="hv-cell-main">
+                    <span class="hv-avatar" [class.housed]="!!tenant.active_tenancy">{{
+                      initials(tenant.name)
+                    }}</span>
+                    <div>
+                      <button type="button" class="hv-cell-link" (click)="openEdit(tenant)">
+                        {{ tenant.name }}
+                      </button>
+                      <span>{{
+                        tenant.phone ? tenant.email + ' · ' + tenant.phone : tenant.email
+                      }}</span>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  @if (tenant.active_property; as property) {
+                    <span class="prop">{{ property.name }}</span>
+                  } @else {
+                    <span class="hv-chip idle">Unassigned</span>
+                  }
+                </td>
+                <td class="end">
+                  @if (tenant.active_tenancy; as tenancy) {
+                    <div class="rent">
+                      <b class="num">{{ money(tenancy.rent_amount) }}</b>
+                      <span>due the {{ dueLabel(tenancy.rent_due_day) }}</span>
+                    </div>
+                  } @else {
+                    <span class="muted">—</span>
+                  }
+                </td>
+                <td>
+                  @if (tenant.active_tenancy; as tenancy) {
+                    <div class="lease">
+                      <div class="hv-meter">
+                        <i [style.width.%]="leaseProgress(tenancy)"></i>
+                      </div>
+                      <span>Ends {{ shortDate(tenancy.end_date) }}</span>
+                    </div>
+                  } @else {
+                    <span class="muted">—</span>
+                  }
+                </td>
+                <td>
+                  @if (tenant.payment_reference) {
+                    <button
+                      type="button"
+                      class="ref"
+                      [attr.aria-label]="'Copy payment reference ' + tenant.payment_reference"
+                      appTip="Copy payment reference"
+                      (click)="copyPaymentReference(tenant)"
+                    >
+                      <span class="ref-code">{{ tenant.payment_reference }}</span>
+                      <app-fa [icon]="icons.copy" />
+                    </button>
+                  } @else {
+                    <span class="muted">—</span>
+                  }
+                </td>
+                <td>
+                  <div class="hv-row-actions">
+                    <!-- Their agreement: link to a property, or share the repair link -->
+                    <div class="hv-action-group" role="group" aria-label="Agreement">
+                      @if (!tenant.active_tenancy) {
+                        <button
+                          type="button"
+                          class="hv-icon-btn primary"
+                          aria-label="Link to a property"
+                          [appTip]="
+                            canAddTenancy()
+                              ? 'Link to a property: start their agreement'
+                              : 'Plan limit reached: end an agreement to start another'
+                          "
+                          (click)="openLink(tenant)"
+                        >
+                          <app-fa [icon]="icons.link" />
+                        </button>
+                      } @else {
+                        <button
+                          type="button"
+                          class="hv-icon-btn"
+                          aria-label="Copy maintenance report link"
+                          [attr.aria-disabled]="!tenant.request_url || null"
+                          [appTip]="
+                            tenant.request_url
+                              ? 'Copy their repair report link'
+                              : 'No repair link yet'
+                          "
+                          (click)="tenant.request_url && copyReportLink(tenant)"
+                        >
+                          <app-fa [icon]="icons.report" />
+                        </button>
+                      }
+                    </div>
+                    <!-- The tenant record -->
+                    <div class="hv-action-group" role="group" aria-label="Tenant">
+                      <button
+                        type="button"
+                        class="hv-icon-btn"
+                        aria-label="Edit tenant"
+                        appTip="Edit name, email or phone"
+                        (click)="openEdit(tenant)"
+                      >
+                        <app-fa [icon]="icons.edit" />
+                      </button>
+                      <button
+                        type="button"
+                        class="hv-icon-btn danger"
+                        aria-label="Delete tenant"
+                        appTip="Delete tenant"
+                        (click)="deleteTenant(tenant)"
+                      >
+                        <app-fa [icon]="icons.remove" />
+                      </button>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="hv-table-empty">
+                  @if (table.query()) {
+                    No tenants match “{{ table.query() }}”.
+                  } @else {
+                    No {{ filter() }} tenants right now.
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (table.pageCount() > 1) {
+        <div class="hv-pager">
+          <span>{{ table.rangeLabel() }}</span>
+          <div>
+            <button
+              type="button"
+              class="hv-icon-btn"
+              aria-label="Previous page"
+              [disabled]="table.page() === 0"
+              (click)="table.prev()"
+            >
+              <app-fa [icon]="icons.prev" />
+            </button>
+            <button
+              type="button"
+              class="hv-icon-btn"
+              aria-label="Next page"
+              [disabled]="table.page() >= table.pageCount() - 1"
+              (click)="table.next()"
+            >
+              <app-fa [icon]="icons.next" />
+            </button>
+          </div>
+        </div>
+      }
+    </section>
+  }
 </div>
 
-@if (limits(); as plan) {
-  @if (!plan.can_add) {
-    <p class="limit-banner" role="status">
-      Free plan includes up to {{ plan.max_tenants ?? 3 }} tenants. Upgrade to Pro to add more.
-    </p>
-  }
+@if (panel() === 'link' && selected(); as tenant) {
+  <app-tenancy-dialog
+    [tenant]="tenant"
+    [limitReached]="!canAddTenancy()"
+    [properties]="properties()"
+    [tenants]="tenants()"
+    (saved)="onLinked()"
+    (closed)="closePanel()"
+  />
 }
 
-@if (loading()) {
-  <p class="card-meta">Loading tenants…</p>
-} @else if (tenants().length === 0) {
-  <section class="panel empty">
-    <div class="empty-icon" aria-hidden="true">
-      <app-icon name="users" [size]="22" />
-    </div>
-    <h2 class="font-display">Add your first tenant</h2>
-    <p>Create a tenant profile, then start a tenancy from a property.</p>
-    <button type="button" class="btn btn-primary" style="margin-top: 1rem" (click)="openCreate()">
-      Add a tenant
-    </button>
-  </section>
-} @else {
-  <div class="table-wrap panel">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th scope="col">Tenant</th>
-          <th scope="col">Contact</th>
-          <th scope="col">Payment ref</th>
-          <th scope="col">Property</th>
-          <th scope="col">Agreement</th>
-          <th scope="col" class="col-actions">Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (tenant of tenants(); track tenant.id) {
-          <tr>
-            <td>
-              <p class="cell-title">{{ tenant.name }}</p>
-            </td>
-            <td>
-              <p class="cell-meta">{{ tenant.email }}</p>
-              @if (tenant.phone) {
-                <p class="cell-meta">{{ tenant.phone }}</p>
-              }
-            </td>
-            <td>
-              @if (tenant.payment_reference) {
-                <button
-                  type="button"
-                  class="ref-chip font-data"
-                  [attr.aria-label]="'Copy payment reference ' + tenant.payment_reference"
-                  data-tooltip="Copy payment reference"
-                  (click)="copyPaymentReference(tenant)"
-                >
-                  {{ tenant.payment_reference }}
-                </button>
-              } @else {
-                —
-              }
-            </td>
-            <td>
-              @if (tenant.active_property; as property) {
-                {{ property.name }}
-              } @else {
-                —
-              }
-            </td>
-            <td>
-              @if (tenant.active_tenancy; as tenancy) {
-                <p class="cell-meta font-data">{{ money(tenancy.rent_amount) }}/mo</p>
-                <p class="cell-meta">Ends {{ tenancy.end_date }}</p>
-              } @else {
-                <span class="chip muted">Unassigned</span>
-              }
-            </td>
-            <td class="col-actions">
-              <div class="row-actions">
-                <button
-                  type="button"
-                  class="icon-btn tone-edit"
-                  aria-label="Edit tenant"
-                  data-tooltip="Edit tenant"
-                  (click)="openEdit(tenant)"
-                >
-                  <app-icon name="pencil" [size]="16" />
-                </button>
-                @if (tenant.active_tenancy && tenant.request_url) {
-                  <button
-                    type="button"
-                    class="icon-btn tone-link"
-                    aria-label="Copy maintenance report link"
-                    data-tooltip="Copy report link"
-                    (click)="copyReportLink(tenant)"
-                  >
-                    <app-icon name="wrench" [size]="16" />
-                  </button>
-                }
-                @if (!tenant.active_tenancy) {
-                  <a
-                    class="icon-btn tone-link"
-                    routerLink="/app/properties"
-                    aria-label="Link to property"
-                    data-tooltip="Link to property"
-                  >
-                    <app-icon name="link" [size]="16" />
-                  </a>
-                }
-                <button
-                  type="button"
-                  class="icon-btn tone-danger"
-                  aria-label="Delete tenant"
-                  data-tooltip="Delete tenant"
-                  (click)="deleteTenant(tenant)"
-                >
-                  <app-icon name="trash" [size]="16" />
-                </button>
-              </div>
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
-}
-
-@if (panel() !== 'closed') {
-  <div class="modal-root" role="presentation">
-    <button type="button" class="modal-backdrop" aria-label="Close dialog" (click)="closePanel()"></button>
+@if (panel() === 'create' || panel() === 'edit') {
+  <div class="hv-modal" role="presentation">
+    <button
+      type="button"
+      class="hv-modal-backdrop"
+      aria-label="Close dialog"
+      (click)="closePanel()"
+    ></button>
     <div
-      class="modal-dialog"
+      class="hv-modal-dialog"
       role="dialog"
       aria-modal="true"
       aria-labelledby="tenant-modal-title"
     >
-      <div class="modal-head">
-        <h2 id="tenant-modal-title" class="font-display">
-          {{ panel() === 'edit' ? 'Edit tenant' : 'New tenant' }}
-        </h2>
-        <button
-          type="button"
-          class="icon-btn tone-edit"
-          aria-label="Close"
-          data-tooltip="Close"
-          (click)="closePanel()"
-        >
-          <app-icon name="close" [size]="16" />
+      <div class="hv-modal-head">
+        <div>
+          <span class="hv-label">{{ panel() === 'edit' ? 'Edit' : 'New' }}</span>
+          <h2 id="tenant-modal-title">{{ panel() === 'edit' ? 'Edit tenant' : 'Add a tenant' }}</h2>
+          <p>Rent reminders are sent to this email.</p>
+        </div>
+        <button type="button" class="hv-icon-btn" aria-label="Close" (click)="closePanel()">
+          <app-fa [icon]="icons.close" />
         </button>
       </div>
-      <form class="form-grid two" [formGroup]="form" (ngSubmit)="save()" novalidate>
-        <div class="field">
+
+      <form class="hv-form two" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <div class="hv-field span">
           <label for="tenant-name">Full name</label>
-          <input id="tenant-name" type="text" formControlName="name" placeholder="Ada Okafor" />
+          <input
+            id="tenant-name"
+            class="hv-input"
+            type="text"
+            formControlName="name"
+            placeholder="Ada Okafor"
+            autocomplete="off"
+          />
         </div>
-        <div class="field">
+        <div class="hv-field">
           <label for="tenant-email">Email</label>
           <input
             id="tenant-email"
+            class="hv-input"
             type="email"
             formControlName="email"
             placeholder="tenant@email.com"
+            autocomplete="off"
             required
           />
         </div>
-        <div class="field">
+        <div class="hv-field">
           <label for="tenant-phone">Phone</label>
-          <input id="tenant-phone" type="tel" formControlName="phone" placeholder="Optional" />
+          <input
+            id="tenant-phone"
+            class="hv-input"
+            type="tel"
+            formControlName="phone"
+            placeholder="Optional"
+            autocomplete="off"
+          />
         </div>
-        @if (panel() === 'edit' && selected()?.payment_reference) {
-          <div class="field">
-            <div class="field-label-row">
-              <label for="tenant-payment-ref">Payment reference</label>
-              <button
-                type="button"
-                class="info-tip"
-                data-tooltip="Tenants should use this reference when paying rent."
-                aria-label="Tenants should use this reference when paying rent."
-              >
-                <app-icon name="info" [size]="14" />
-              </button>
-            </div>
+        @if (panel() === 'edit' && selected()?.payment_reference; as reference) {
+          <div class="hv-field span">
+            <label for="tenant-payment-ref">Payment reference</label>
             <input
               id="tenant-payment-ref"
+              class="hv-input num"
               type="text"
-              [value]="selected()!.payment_reference"
+              [value]="reference"
               readonly
             />
+            <span class="hv-hint">Tenants should use this reference when they pay rent.</span>
           </div>
         }
-        <div class="form-actions">
-          <button class="btn btn-primary" type="submit" [disabled]="form.invalid || saving()">
+        <div class="hv-modal-actions span">
+          <button class="hv-btn hv-btn-primary" type="submit" [disabled]="form.invalid || saving()">
             {{ saving() ? 'Saving…' : 'Save tenant' }}
           </button>
-          <button class="btn btn-secondary" type="button" (click)="closePanel()">Cancel</button>
+          <button class="hv-btn hv-btn-secondary" type="button" (click)="closePanel()">
+            Cancel
+          </button>
         </div>
       </form>
     </div>

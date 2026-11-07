@@ -1,381 +1,419 @@
 @if (loading()) {
-  <div class="page-head">
-    <h1 class="font-display">Loading your portfolio…</h1>
-    <p>Fetching the latest overview.</p>
-  </div>
-  <div class="skeleton-grid" aria-hidden="true">
-    <div class="skeleton"></div>
-    <div class="skeleton"></div>
-    <div class="skeleton"></div>
-    <div class="skeleton"></div>
+  <div class="dash" aria-busy="true">
+    <div class="head">
+      <span class="hv-label">Loading</span>
+      <div class="sk sk-title"></div>
+    </div>
+    <div class="top-grid" aria-hidden="true">
+      <div class="sk sk-hero"></div>
+      <div class="sk"></div>
+      <div class="sk"></div>
+      <div class="sk"></div>
+    </div>
+    <div class="body-grid" aria-hidden="true">
+      <div class="sk sk-tall"></div>
+      <div class="sk sk-tall"></div>
+    </div>
   </div>
 } @else if (error(); as message) {
-  <div class="page-head">
-    <h1 class="font-display">Dashboard</h1>
-    <p class="error">{{ message }}</p>
+  <div class="dash">
+    <div class="head">
+      <span class="hv-label">Dashboard</span>
+      <h1>Something <span class="outline">slipped.</span></h1>
+    </div>
+    <div class="hv-card error-card" role="alert">
+      <span class="ico late"><app-fa [icon]="icons.alert" /></span>
+      <div>
+        <h2>We couldn't load your dashboard</h2>
+        <p>{{ message }}</p>
+      </div>
+      <button type="button" class="hv-btn hv-btn-secondary hv-btn-sm" (click)="retry()">
+        <app-fa [icon]="icons.retry" /> Try again
+      </button>
+    </div>
   </div>
 } @else if (stats(); as data) {
-  <div class="page-head">
-    <div class="page-head-copy">
-      <h1 class="font-display">{{ greeting() }}, {{ data.greeting_name }}</h1>
-      <p>
-        @if (data.empty) {
-          Let's get your portfolio set up.
+  <div class="dash">
+    <div class="head">
+      <span class="hv-label">{{ data.month_label }}</span>
+      <h1>
+        {{ greeting() }},<br />
+        <span class="outline">{{ firstName(data) }}.</span>
+      </h1>
+      <p class="lede">
+        @if (!data.setup.has_active_tenancy) {
+          Let's get your portfolio set up. It takes a couple of minutes.
         } @else {
-          {{ data.month_label }} rent at a glance.
+          Here's {{ data.month_label }} rent at a glance. Amounts in {{ amountsInLabel() }}.
         }
       </p>
     </div>
-    <p class="currency-note font-data">Amounts in {{ amountsInLabel() }}</p>
-  </div>
 
-  @if (data.empty) {
-    <section class="empty-state">
-      <div class="empty-icon" aria-hidden="true">
-        <app-icon name="building" [size]="22" />
-      </div>
-      <h2 class="font-display">{{ data.empty_cta.title }}</h2>
-      <p>{{ data.empty_cta.body }}</p>
-      <a class="cta" [routerLink]="data.empty_cta.action_path">
-        {{ data.empty_cta.action_label }}
-        <app-icon name="arrow-right" [size]="16" />
-      </a>
-    </section>
-
-    <div class="preview-note" role="note">
-      Once you add properties, this page will show collection progress, upcoming dues, and items that
-      need attention — all in {{ amountsInLabel() }}.
-    </div>
-  } @else if (!data.setup.has_tenants) {
-    <section class="empty-state">
-      <div class="empty-icon" aria-hidden="true">
-        <app-icon name="users" [size]="22" />
-      </div>
-      <h2 class="font-display">Add a tenant</h2>
-      <p>You have {{ data.property_count }} property. Next, add a tenant and start a tenancy agreement.</p>
-      <a class="cta" routerLink="/app/tenants">
-        Go to tenants
-        <app-icon name="arrow-right" [size]="16" />
-      </a>
-    </section>
-  } @else if (!data.setup.has_active_tenancy) {
-    <section class="empty-state">
-      <div class="empty-icon" aria-hidden="true">
-        <app-icon name="hand-coins" [size]="22" />
-      </div>
-      <h2 class="font-display">Start a tenancy</h2>
-      <p>Link a tenant to a property with rent amount, due day, and agreement dates.</p>
-      <a class="cta" routerLink="/app/properties">
-        Open properties
-        <app-icon name="arrow-right" [size]="16" />
-      </a>
-    </section>
-  } @else {
-    <section class="stat-grid" aria-label="This month's rent">
-      <article class="stat-card tone-expected">
-        <div class="stat-label">
-          <span class="stat-icon" aria-hidden="true">
-            <app-icon name="calendar" [size]="16" />
-          </span>
-          <span>Expected this month</span>
-        </div>
-        <p class="stat-value font-data">{{ money(data.expected) }}</p>
-        <p class="stat-hint">Due in {{ data.month_label }}</p>
-      </article>
-
-      <article class="stat-card tone-collected">
-        <div class="stat-label">
-          <span class="stat-icon" aria-hidden="true">
-            <app-icon name="hand-coins" [size]="16" />
-          </span>
-          <span>Collected</span>
-        </div>
-        <p class="stat-value font-data success">{{ money(data.collected) }}</p>
-        <p class="stat-hint">{{ collectedHint(data) }}</p>
-      </article>
-
-      <article class="stat-card tone-outstanding">
-        <div class="stat-label">
-          <span class="stat-icon" aria-hidden="true">
-            <app-icon name="wallet" [size]="16" />
-          </span>
-          <span>Outstanding</span>
-        </div>
-        <p class="stat-value font-data warning">{{ money(data.outstanding) }}</p>
-        <p class="stat-hint">Not yet marked paid</p>
-      </article>
-
-      <article class="stat-card tone-overdue">
-        <div class="stat-label">
-          <span class="stat-icon" aria-hidden="true">
-            <app-icon name="alert" [size]="16" />
-          </span>
-          <span>Overdue</span>
-        </div>
-        <p class="stat-value font-data" [class.danger]="data.overdue > 0">
-          {{ money(data.overdue) }}
-        </p>
-        <p class="stat-hint">{{ overdueHint(data) }}</p>
-      </article>
-    </section>
-
-    <div class="body-grid">
-      <section class="panel chart-panel collection-panel">
-        <div class="panel-head">
-          <div>
-            <h2 class="font-display">This month's collection</h2>
-            <p>{{ data.month_label }}</p>
-          </div>
-          <p class="collection-percent font-data">{{ data.collection.percent }}%</p>
-        </div>
-
-        @if (data.collection.expected_count <= 0) {
-          <p class="panel-empty">Collection progress appears once rent is due this month.</p>
-        } @else {
-          <div class="progress-track" aria-hidden="true">
-            <span class="progress-fill" [style.width.%]="data.collection.percent"></span>
-          </div>
-          <p class="collection-hint">{{ collectionHint(data) }}</p>
-
-          <div class="status-mix" aria-label="This month rent status">
-            <div class="mix-bar" aria-hidden="true">
-              <span
-                class="mix-slice paid"
-                [style.width.%]="
-                  mixPercent(data.collection.status_mix.paid.amount, data.collection.expected)
-                "
-              ></span>
-              <span
-                class="mix-slice outstanding"
-                [style.width.%]="
-                  mixPercent(data.collection.status_mix.outstanding.amount, data.collection.expected)
-                "
-              ></span>
-              <span
-                class="mix-slice overdue"
-                [style.width.%]="
-                  mixPercent(data.collection.status_mix.overdue.amount, data.collection.expected)
-                "
-              ></span>
+    @if (!data.setup.has_active_tenancy) {
+      <!-- Getting started -->
+      <section class="setup" aria-labelledby="setup-heading">
+        <div class="hv-card setup-card">
+          <div class="setup-head">
+            <div>
+              <span class="hv-label">Getting started</span>
+              <h2 id="setup-heading">{{ setupDone() }} of 3 done</h2>
             </div>
-            <ul class="mix-legend">
-              <li>
-                <i class="swatch paid"></i>
-                <span>Paid</span>
-                <strong class="font-data">{{ money(data.collection.status_mix.paid.amount) }}</strong>
-              </li>
-              <li>
-                <i class="swatch outstanding"></i>
-                <span>Outstanding</span>
-                <strong class="font-data">{{
-                  money(data.collection.status_mix.outstanding.amount)
-                }}</strong>
-              </li>
-              <li>
-                <i class="swatch overdue"></i>
-                <span>Overdue</span>
-                <strong class="font-data">{{ money(data.collection.status_mix.overdue.amount) }}</strong>
-              </li>
-            </ul>
+            <div class="setup-meter" aria-hidden="true">
+              <i [style.width.%]="(setupDone() / 3) * 100"></i>
+            </div>
           </div>
-        }
 
-        @if (data.show_history && data.series.length > 0) {
-          <div class="history-block">
-            <div class="panel-head compact">
-              <div>
-                <h3 class="font-display">Expected vs collected</h3>
-                <p>
-                  @if (data.series.length === 1) {
-                    {{ monthLabel(data.series[0].month) }}
+          <ol class="steps">
+            @for (step of setupSteps(); track step.label; let i = $index) {
+              <li [class.done]="step.done">
+                <span class="step-ico">
+                  @if (step.done) {
+                    <app-fa [icon]="icons.check" />
                   } @else {
-                    {{ monthLabel(data.series[0].month) }} – {{ monthLabel(data.series[data.series.length - 1].month) }}
+                    <app-fa [icon]="step.icon" />
                   }
+                </span>
+                <div class="step-text">
+                  <b>{{ step.label }}</b>
+                  <span>{{ step.done ? 'Done' : step.hint }}</span>
+                </div>
+                @if (!step.done) {
+                  <a class="hv-btn hv-btn-primary hv-btn-sm" [routerLink]="step.path">
+                    Start <app-fa class="hv-arrow" [icon]="icons.arrow" />
+                  </a>
+                }
+              </li>
+            }
+          </ol>
+        </div>
+
+        <div class="hv-card preview">
+          <span class="hv-label">What you'll see here</span>
+          <ul>
+            <li><app-fa [icon]="icons.collected" /> How much of this month's rent is in</li>
+            <li><app-fa [icon]="icons.calendar" /> Rent coming up and who it's from</li>
+            <li><app-fa [icon]="icons.alert" /> Anything overdue, ending soon or broken</li>
+          </ul>
+          <p>All shown in {{ amountsInLabel() }}. Change it any time from the top bar.</p>
+        </div>
+      </section>
+    } @else {
+      <!-- This month -->
+      <section class="top-grid" aria-label="This month's rent">
+        <article class="hv-card hero">
+          <span class="rings" aria-hidden="true"></span>
+          <div class="hero-top">
+            <span class="hero-label"><app-fa [icon]="icons.collected" /> Collected this month</span>
+            <span class="hero-pct num">{{ data.collection.percent }}%</span>
+          </div>
+          <p class="hero-value num">{{ money(data.collected) }}</p>
+          <div class="hero-track" aria-hidden="true">
+            <i [style.width.%]="data.collection.percent"></i>
+          </div>
+          <p class="hero-hint">{{ collectedHint(data) }}</p>
+        </article>
+
+        <article class="hv-card stat">
+          <span class="ico"><app-fa [icon]="icons.calendar" /></span>
+          <span class="stat-label">Expected</span>
+          <p class="stat-value num">{{ money(data.expected) }}</p>
+          <span class="stat-hint">Due in {{ data.month_label }}</span>
+        </article>
+
+        <article class="hv-card stat">
+          <span class="ico due"><app-fa [icon]="icons.wallet" /></span>
+          <span class="stat-label">Outstanding</span>
+          <p class="stat-value num">{{ money(data.outstanding) }}</p>
+          <span class="stat-hint">Not marked paid yet</span>
+        </article>
+
+        <article class="hv-card stat" [class.alert]="data.overdue > 0">
+          <span class="ico late"><app-fa [icon]="icons.alert" /></span>
+          <span class="stat-label">Overdue</span>
+          <p class="stat-value num">{{ money(data.overdue) }}</p>
+          <span class="stat-hint">{{ overdueHint(data) }}</span>
+        </article>
+      </section>
+
+      <div class="body-grid">
+        <!-- Collection performance -->
+        @if (performance(); as perf) {
+          <section class="hv-card panel" aria-labelledby="perf-heading">
+            <div class="panel-head">
+              <div>
+                <h2 id="perf-heading">Collection performance</h2>
+                <p>
+                  {{
+                    perf.since
+                      ? 'How much of the rent due came in, since ' + perf.since
+                      : 'How much of the rent due came in'
+                  }}
                 </p>
               </div>
-              <div class="legend">
-                <span><i class="swatch expected"></i> Expected</span>
-                <span><i class="swatch collected"></i> Collected</span>
-              </div>
+              <a routerLink="/app/rent" class="hv-btn hv-btn-ghost hv-btn-sm">
+                Rent roll <app-fa [icon]="icons.arrow" />
+              </a>
             </div>
-            <div class="chart" aria-hidden="true">
-              @for (row of data.series; track row.month) {
-                <div class="bar-group">
-                  <div class="bars">
+
+            <dl class="kpis">
+              <div class="kpi">
+                <dt>Collection rate</dt>
+                <dd>
+                  <b class="num">{{ perf.thisRate }}%</b>
+                  @if (perf.delta !== null) {
                     <span
-                      class="bar expected"
-                      [style.height.%]="barHeight(row.expected, seriesMax(data))"
-                      [attr.title]="
-                        monthLabel(row.month) +
-                        ': expected ' +
-                        money(row.expected) +
-                        ', collected ' +
-                        money(row.collected)
-                      "
-                    ></span>
-                    <span
-                      class="bar collected"
-                      [style.height.%]="barHeight(row.collected, seriesMax(data))"
-                    ></span>
-                  </div>
-                  <span class="bar-label font-data">{{ monthLabel(row.month) }}</span>
+                      class="delta"
+                      [class.up]="perf.delta > 0"
+                      [class.down]="perf.delta < 0"
+                      [attr.title]="'Compared with ' + perf.previousLabel"
+                    >
+                      <app-fa [icon]="perf.delta >= 0 ? icons.up : icons.down" />
+                      {{ perf.delta > 0 ? '+' : '' }}{{ perf.delta }} pts
+                    </span>
+                  }
+                </dd>
+                <span class="kpi-hint">
+                  This month so far{{ perf.previousLabel ? ', vs ' + perf.previousLabel : '' }}
+                </span>
+              </div>
+              <div class="kpi">
+                <dt>Average rate</dt>
+                <dd>
+                  <b class="num">{{ perf.averageRate }}%</b>
+                </dd>
+                <span class="kpi-hint">Across every month shown</span>
+              </div>
+              <div class="kpi">
+                <dt>Collected</dt>
+                <dd>
+                  <b class="num">{{ money(perf.collectedTotal) }}</b>
+                </dd>
+                <span class="kpi-hint">Since {{ perf.since || data.month_label }}</span>
+              </div>
+              <div class="kpi" [class.alert]="perf.arrears > 0">
+                <dt>Arrears</dt>
+                <dd>
+                  <b class="num">{{ money(perf.arrears) }}</b>
+                </dd>
+                <span class="kpi-hint">Unpaid from earlier months</span>
+              </div>
+            </dl>
+
+            @if (data.show_history && history().length > 0) {
+              <div class="chart-wrap">
+                <div class="key">
+                  <span><i class="expected"></i> Expected</span>
+                  <span><i class="collected"></i> Collected</span>
                 </div>
+                <div
+                  class="chart"
+                  role="img"
+                  [attr.aria-label]="'Expected and collected rent from ' + perf.since"
+                >
+                  <div class="axis" aria-hidden="true">
+                    @for (tick of chartScale().ticks; track $index) {
+                      <span>{{ compact(tick) }}</span>
+                    }
+                  </div>
+                  <div class="plot">
+                    <div class="grid-lines" aria-hidden="true">
+                      @for (tick of chartScale().ticks; track $index) {
+                        <i></i>
+                      }
+                    </div>
+                    @for (row of history(); track row.month) {
+                      <div class="col" [class.current]="row.current">
+                        <div class="bar-slot">
+                          @if (row.expected > 0) {
+                            <span
+                              class="rate num"
+                              [class.full]="row.rate >= 100"
+                              [style.bottom]="'calc(' + heightOf(row.expected) + '% + 6px)'"
+                              >{{ row.rate }}%</span
+                            >
+                          }
+                          <span
+                            class="bar expected"
+                            [style.height.%]="heightOf(row.expected)"
+                            [attr.title]="row.label + ' expected ' + money(row.expected)"
+                          >
+                            <span
+                              class="bar collected"
+                              [style.height.%]="
+                                row.expected > 0
+                                  ? Math.min(100, (row.collected / row.expected) * 100)
+                                  : 0
+                              "
+                              [attr.title]="row.label + ' collected ' + money(row.collected)"
+                            ></span>
+                          </span>
+                        </div>
+                        <span class="col-label">{{ row.label }}</span>
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          </section>
+        }
+
+        <div class="side">
+          <!-- Portfolio counts -->
+          <section class="counts" aria-label="Portfolio">
+            <a routerLink="/app/properties" class="hv-card count">
+              <span class="ico"><app-fa [icon]="icons.property" /></span>
+              <b class="num">{{ data.property_count }}</b>
+              <span>{{ data.property_count === 1 ? 'Property' : 'Properties' }}</span>
+            </a>
+            <a routerLink="/app/tenants" class="hv-card count">
+              <span class="ico"><app-fa [icon]="icons.tenants" /></span>
+              <b class="num">{{ data.tenant_count }}</b>
+              <span>{{ data.tenant_count === 1 ? 'Tenant' : 'Tenants' }}</span>
+            </a>
+            <a
+              routerLink="/app/maintenance"
+              class="hv-card count"
+              [class.alert]="data.open_repairs > 0"
+            >
+              <span class="ico"><app-fa [icon]="icons.repair" /></span>
+              <b class="num">{{ data.open_repairs }}</b>
+              <span>Open {{ data.open_repairs === 1 ? 'repair' : 'repairs' }}</span>
+            </a>
+          </section>
+
+          <!-- Coming up -->
+          <section class="hv-card panel" aria-labelledby="upcoming-heading">
+            <div class="panel-head">
+              <div>
+                <h2 id="upcoming-heading">Coming up</h2>
+                <p>Unpaid rent due soon</p>
+              </div>
+              <a class="hv-btn hv-btn-ghost hv-btn-sm" routerLink="/app/rent"
+                ><span class="hv-underline">All rent</span>
+                <app-fa class="hv-arrow" [icon]="icons.arrow"
+              /></a>
+            </div>
+            @if (data.upcoming.length === 0) {
+              <p class="muted all-clear">
+                <app-fa [icon]="icons.done" /> Nothing due soon. You're all caught up.
+              </p>
+            } @else {
+              <ul class="rows">
+                @for (
+                  row of data.upcoming;
+                  track row.tenant + row.property + (row.due_date || '')
+                ) {
+                  <li>
+                    <div class="who">
+                      <b>{{ row.tenant }}</b>
+                      <span
+                        >{{ row.property }}
+                        @if (row.due_date) {
+                          · due {{ shortDate(row.due_date) }}
+                        }
+                      </span>
+                    </div>
+                    <div class="end">
+                      <span class="num">{{ money(row.amount) }}</span>
+                      <span class="hv-chip" [class]="'hv-chip status-' + row.status">{{
+                        statusLabel(row.status)
+                      }}</span>
+                    </div>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        </div>
+      </div>
+
+      <!-- Needs attention -->
+      <section class="hv-card panel attention" aria-labelledby="attention-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="attention-heading">Needs attention</h2>
+            <p>Overdue rent, leases ending in the next 30 days and open repairs</p>
+          </div>
+        </div>
+
+        @if (!hasAttention()) {
+          <p class="muted all-clear">
+            <app-fa [icon]="icons.done" /> Nothing needs your attention right now.
+          </p>
+        } @else {
+          <div class="att-grid">
+            <div class="att">
+              <h3>
+                <span class="ico late"><app-fa [icon]="icons.alert" /></span> Overdue rent
+              </h3>
+              @if (data.attention.overdue.length === 0) {
+                <p class="muted">None</p>
+              } @else {
+                <ul class="rows">
+                  @for (row of data.attention.overdue; track row.title + row.subtitle) {
+                    <li>
+                      <div class="who">
+                        <b>{{ row.title }}</b
+                        ><span>{{ withShortDates(row.subtitle) }}</span>
+                      </div>
+                      @if (row.amount !== undefined && row.amount !== null) {
+                        <span class="num late-amount">{{ money(row.amount) }}</span>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
+
+            <div class="att">
+              <h3>
+                <span class="ico due"><app-fa [icon]="icons.lease" /></span> Leases ending soon
+              </h3>
+              @if (data.attention.expiring.length === 0) {
+                <p class="muted">None in the next 30 days</p>
+              } @else {
+                <ul class="rows">
+                  @for (row of data.attention.expiring; track row.title + row.subtitle) {
+                    <li>
+                      <div class="who">
+                        <b>{{ row.title }}</b
+                        ><span>{{ withShortDates(row.subtitle) }}</span>
+                      </div>
+                      @if (row.meta) {
+                        <span class="hv-chip due">{{ row.meta }}</span>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
+
+            <div class="att">
+              <h3>
+                <span class="ico"><app-fa [icon]="icons.repair" /></span> Open repairs
+              </h3>
+              @if (data.attention.repairs.length === 0) {
+                <p class="muted">None open</p>
+              } @else {
+                <ul class="rows">
+                  @for (row of data.attention.repairs; track row.title + row.subtitle) {
+                    <li>
+                      <div class="who">
+                        <b>{{ row.title }}</b
+                        ><span>{{ withShortDates(row.subtitle) }}</span>
+                      </div>
+                      @if (row.status) {
+                        <span class="hv-chip neutral">{{ row.status }}</span>
+                      }
+                    </li>
+                  }
+                </ul>
               }
             </div>
           </div>
         }
       </section>
-
-      <div class="side-stack">
-        <section class="panel pulse-panel" aria-label="Portfolio pulse">
-          <h2 class="font-display pulse-title">Portfolio</h2>
-          <div class="pulse-grid">
-            <article class="pulse-tile tone-sky">
-              <span class="pulse-icon" aria-hidden="true">
-                <app-icon name="building" [size]="16" />
-              </span>
-              <p class="count-value font-data">{{ data.property_count }}</p>
-              <p class="count-label">Properties</p>
-              <p class="count-hint">Active units</p>
-            </article>
-            <article class="pulse-tile tone-sage">
-              <span class="pulse-icon" aria-hidden="true">
-                <app-icon name="users" [size]="16" />
-              </span>
-              <p class="count-value font-data">{{ data.tenant_count }}</p>
-              <p class="count-label">Tenants</p>
-              <p class="count-hint">Linked people</p>
-            </article>
-            <a routerLink="/app/maintenance" class="pulse-tile tone-warm pulse-link">
-              <span class="pulse-icon" aria-hidden="true">
-                <app-icon name="wrench" [size]="16" />
-              </span>
-              <p class="count-value font-data">{{ data.open_repairs }}</p>
-              <p class="count-label">Open repairs</p>
-              <p class="count-hint">Needs attention</p>
-            </a>
-          </div>
-        </section>
-
-        <section class="panel list-panel">
-          <div class="panel-head compact">
-            <div>
-              <h2 class="font-display">Coming up</h2>
-              <p><a routerLink="/app/rent">Open rent workspace</a></p>
-            </div>
-          </div>
-          @if (data.upcoming.length === 0) {
-            <p class="muted">No unpaid rent due soon.</p>
-          } @else {
-            <ul>
-              @for (row of data.upcoming; track row.tenant + row.property + (row.due_date || '')) {
-                <li>
-                  <div>
-                    <p class="title">{{ row.tenant }}</p>
-                    <p class="meta">
-                      {{ row.property }}
-                      @if (row.due_date) {
-                        · due {{ row.due_date }}
-                      }
-                    </p>
-                  </div>
-                  <div class="row-end">
-                    <span class="amount font-data">{{ money(row.amount) }}</span>
-                    <span class="chip" [attr.data-status]="row.status">{{ row.status }}</span>
-                  </div>
-                </li>
-              }
-            </ul>
-          }
-        </section>
-      </div>
-    </div>
-
-    <section class="panel attention-panel" aria-labelledby="attention-heading">
-      <div class="panel-head">
-        <div>
-          <h2 id="attention-heading" class="font-display">Needs attention</h2>
-          <p>Overdue rent, leases ending soon, and open repairs</p>
-        </div>
-      </div>
-
-      @if (!hasAttention()) {
-        <p class="muted">Nothing needs attention right now.</p>
-      } @else {
-        <div class="attention-grid">
-          <div class="attention-block tone-overdue">
-            <h3>
-              <app-icon name="alert" [size]="15" />
-              Overdue rent
-            </h3>
-            @if (data.attention.overdue.length === 0) {
-              <p class="muted">None</p>
-            } @else {
-              <ul>
-                @for (row of data.attention.overdue; track row.title + row.subtitle) {
-                  <li>
-                    <div>
-                      <p class="title">{{ row.title }}</p>
-                      <p class="meta">{{ row.subtitle }}</p>
-                    </div>
-                    @if (row.amount !== undefined && row.amount !== null) {
-                      <span class="amount font-data">{{ money(row.amount) }}</span>
-                    }
-                  </li>
-                }
-              </ul>
-            }
-          </div>
-
-          <div class="attention-block tone-outstanding">
-            <h3>
-              <app-icon name="clock" [size]="15" />
-              Expiring leases
-            </h3>
-            @if (data.attention.expiring.length === 0) {
-              <p class="muted">None in the next 30 days</p>
-            } @else {
-              <ul>
-                @for (row of data.attention.expiring; track row.title + row.subtitle) {
-                  <li>
-                    <div>
-                      <p class="title">{{ row.title }}</p>
-                      <p class="meta">{{ row.subtitle }}</p>
-                    </div>
-                    @if (row.meta) {
-                      <span class="chip sky">{{ row.meta }}</span>
-                    }
-                  </li>
-                }
-              </ul>
-            }
-          </div>
-
-          <div class="attention-block tone-sky">
-            <h3>
-              <app-icon name="wrench" [size]="15" />
-              Open repairs
-            </h3>
-            @if (data.attention.repairs.length === 0) {
-              <p class="muted">None open</p>
-            } @else {
-              <ul>
-                @for (row of data.attention.repairs; track row.title + row.subtitle) {
-                  <li>
-                    <div>
-                      <p class="title">{{ row.title }}</p>
-                      <p class="meta">{{ row.subtitle }}</p>
-                    </div>
-                    @if (row.status) {
-                      <span class="chip sky">{{ row.status }}</span>
-                    }
-                  </li>
-                }
-              </ul>
-            }
-          </div>
-        </div>
-      }
-    </section>
-  }
+    }
+  </div>
 }

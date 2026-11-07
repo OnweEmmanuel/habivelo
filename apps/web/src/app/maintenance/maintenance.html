@@ -1,218 +1,329 @@
-<div class="page-head">
-  <div>
-    <h1 class="font-display">Maintenance</h1>
-    <p>
-      Tenants can log issues with their share link. You can also create requests yourself and move them
-      from queued to done.
-    </p>
-  </div>
-  <button type="button" class="btn btn-primary" (click)="openCreate()">
-    <app-icon name="plus" [size]="16" />
-    Log request
-  </button>
-</div>
-
-<div class="filter-row" role="tablist" aria-label="Filter maintenance requests">
-  <button type="button" class="filter-chip" [class.active]="filter() === 'open'" (click)="setFilter('open')">
-    Open ({{ openCount() }})
-  </button>
-  <button type="button" class="filter-chip" [class.active]="filter() === 'queued'" (click)="setFilter('queued')">
-    Queued
-  </button>
-  <button
-    type="button"
-    class="filter-chip"
-    [class.active]="filter() === 'in_progress'"
-    (click)="setFilter('in_progress')"
-  >
-    In progress
-  </button>
-  <button type="button" class="filter-chip" [class.active]="filter() === 'done'" (click)="setFilter('done')">
-    Done
-  </button>
-  <button type="button" class="filter-chip" [class.active]="filter() === 'all'" (click)="setFilter('all')">
-    All
-  </button>
-</div>
-
-@if (loading()) {
-  <p class="card-meta">Loading requests…</p>
-} @else if (requests().length === 0) {
-  <section class="panel empty">
-    <div class="empty-icon" aria-hidden="true">
-      <app-icon name="wrench" [size]="22" />
+<div class="page">
+  <header class="hv-page-head">
+    <div class="hv-page-title">
+      <span class="hv-label">Repairs</span>
+      <h1>Fix <span class="hv-outline">list.</span></h1>
+      <p>
+        Tenants report issues with their own link from <a routerLink="/app/tenants">Tenants</a>. You
+        can log requests yourself too, then move them from queued to done.
+      </p>
     </div>
-    <h2 class="font-display">No maintenance requests yet</h2>
-    <p>
-      Share a tenant report link from
-      <a routerLink="/app/tenants">Tenants</a>
-      , or log the first issue yourself.
-    </p>
-    <button type="button" class="btn btn-primary" style="margin-top: 1rem" (click)="openCreate()">
-      Log request
-    </button>
-  </section>
-} @else {
-  <div class="table-wrap panel">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th scope="col">Issue</th>
-          <th scope="col">Property</th>
-          <th scope="col">Tenant</th>
-          <th scope="col">Priority</th>
-          <th scope="col">Status</th>
-          <th scope="col">Source</th>
-          <th scope="col" class="col-actions">Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (row of requests(); track row.id) {
-          <tr>
-            <td>
-              <p class="cell-title">{{ row.title }}</p>
-              @if (row.description) {
-                <p class="cell-meta" [attr.title]="row.description">{{ row.description }}</p>
+    <div class="hv-page-actions">
+      <button type="button" class="hv-btn hv-btn-primary" (click)="openCreate()">
+        <app-fa [icon]="icons.add" /> Log request
+      </button>
+    </div>
+  </header>
+
+  @if (loading() && requests().length === 0) {
+    <div class="hv-card hv-table-card" aria-busy="true" aria-label="Loading requests">
+      <div class="hv-skeleton" style="min-height: 240px; border-radius: 0"></div>
+    </div>
+  } @else {
+    <section class="hv-card hv-table-card" aria-label="Maintenance requests">
+      <div class="hv-table-tools">
+        <label class="hv-search">
+          <span class="sr-only">Search requests</span>
+          <app-fa [icon]="icons.search" />
+          <input
+            class="hv-input"
+            type="search"
+            placeholder="Search issue, property or tenant"
+            autocomplete="off"
+            [value]="table.query()"
+            (input)="table.search($any($event.target).value)"
+          />
+        </label>
+        <div class="hv-filters" role="group" aria-label="Filter maintenance requests">
+          @for (f of filters; track f.id) {
+            <button
+              type="button"
+              class="hv-filter"
+              [class.on]="filter() === f.id"
+              [attr.aria-pressed]="filter() === f.id"
+              (click)="setFilter(f.id)"
+            >
+              {{ f.label }}
+              @if (f.id === 'open') {
+                <span class="num">{{ openCount() }}</span>
               }
-            </td>
-            <td>
-              <p class="cell-meta">{{ row.property?.name || '—' }}</p>
-            </td>
-            <td>
-              <p class="cell-meta">{{ row.tenant?.name || '—' }}</p>
-            </td>
-            <td>
-              <span class="chip chip-priority" [attr.data-priority]="row.priority">{{ row.priority }}</span>
-            </td>
-            <td>
-              <span class="chip chip-status" [attr.data-status]="row.status">{{ statusLabel(row.status) }}</span>
-            </td>
-            <td>
-              <span class="chip chip-source" [attr.data-source]="row.source">{{ row.source }}</span>
-            </td>
-            <td class="col-actions">
-              <div class="row-actions">
-                @if (row.status === 'queued') {
-                  <button
-                    type="button"
-                    class="icon-btn tone-success"
-                    aria-label="Start work"
-                    data-tooltip="Start work"
-                    (click)="setStatus(row, 'in_progress')"
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="hv-table-scroll" [class.busy]="loading()">
+        <table class="hv-table">
+          <thead>
+            <tr>
+              <th scope="col">Issue</th>
+              <th scope="col">Where</th>
+              <th scope="col">Priority</th>
+              <th scope="col">Progress</th>
+              <th scope="col">Logged</th>
+              <th scope="col" class="end"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of table.visible(); track row.id) {
+              <tr [attr.data-priority]="row.priority" [attr.data-status]="row.status">
+                <td>
+                  <div class="issue">
+                    <button type="button" class="hv-cell-link" (click)="openEdit(row)">
+                      {{ row.title }}
+                    </button>
+                    @if (row.description) {
+                      <span [attr.title]="row.description">{{ row.description }}</span>
+                    }
+                  </div>
+                </td>
+                <td>
+                  <div class="where">
+                    <b>{{ row.property?.name || 'No property' }}</b>
+                    <span>
+                      {{ row.tenant?.name || 'No tenant' }} ·
+                      {{ row.source === 'tenant' ? 'reported by tenant' : 'logged by you' }}
+                    </span>
+                  </div>
+                </td>
+                <td>
+                  <span class="prio"
+                    ><i aria-hidden="true"></i>{{ statusLabel(row.priority) }}</span
                   >
-                    <app-icon name="refresh" [size]="16" />
-                  </button>
-                }
-                @if (row.status === 'queued' || row.status === 'in_progress') {
-                  <button
-                    type="button"
-                    class="icon-btn tone-link"
-                    aria-label="Mark done"
-                    data-tooltip="Mark done"
-                    (click)="setStatus(row, 'done')"
-                  >
-                    <app-icon name="check" [size]="16" />
-                  </button>
-                }
-                <button
-                  type="button"
-                  class="icon-btn tone-edit"
-                  aria-label="Edit request"
-                  data-tooltip="Edit request"
-                  (click)="openEdit(row)"
-                >
-                  <app-icon name="pencil" [size]="16" />
-                </button>
-                <button
-                  type="button"
-                  class="icon-btn tone-danger"
-                  aria-label="Delete request"
-                  data-tooltip="Delete request"
-                  (click)="deleteRequest(row)"
-                >
-                  <app-icon name="trash" [size]="16" />
-                </button>
-              </div>
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
-}
+                </td>
+                <td>
+                  @if (row.status === 'cancelled') {
+                    <span class="hv-chip idle">Cancelled</span>
+                  } @else {
+                    <ol class="track" [attr.aria-label]="'Status: ' + statusLabel(row.status)">
+                      @for (step of steps; track step.id; let i = $index) {
+                        <li
+                          [class.reached]="i <= stepIndex(row.status)"
+                          [class.current]="i === stepIndex(row.status)"
+                        >
+                          <span class="node" aria-hidden="true"></span>
+                          <span class="step-label">{{ step.label }}</span>
+                        </li>
+                      }
+                    </ol>
+                  }
+                </td>
+                <td class="muted nowrap">{{ ago(row.created_at) }}</td>
+                <td>
+                  <div class="hv-row-actions">
+                    <div class="hv-action-group" role="group" aria-label="Progress">
+                      @if (row.status === 'queued') {
+                        <button
+                          type="button"
+                          class="hv-icon-btn primary"
+                          aria-label="Start work"
+                          appTip="Start work: move to in progress"
+                          (click)="setStatus(row, 'in_progress')"
+                        >
+                          <app-fa [icon]="icons.start" />
+                        </button>
+                      }
+                      @if (row.status === 'queued' || row.status === 'in_progress') {
+                        <button
+                          type="button"
+                          class="hv-icon-btn pay"
+                          aria-label="Mark done"
+                          appTip="Mark done: the repair is finished"
+                          (click)="setStatus(row, 'done')"
+                        >
+                          <app-fa [icon]="icons.done" />
+                        </button>
+                      } @else {
+                        <button
+                          type="button"
+                          class="hv-icon-btn"
+                          aria-label="Reopen request"
+                          appTip="Reopen: move back to queued"
+                          (click)="setStatus(row, 'queued')"
+                        >
+                          <app-fa [icon]="icons.reopen" />
+                        </button>
+                      }
+                    </div>
+                    <div class="hv-action-group" role="group" aria-label="Request">
+                      <button
+                        type="button"
+                        class="hv-icon-btn"
+                        aria-label="Edit request"
+                        appTip="Edit details, priority or status"
+                        (click)="openEdit(row)"
+                      >
+                        <app-fa [icon]="icons.edit" />
+                      </button>
+                      <button
+                        type="button"
+                        class="hv-icon-btn danger"
+                        aria-label="Delete request"
+                        appTip="Delete request"
+                        (click)="deleteRequest(row)"
+                      >
+                        <app-fa [icon]="icons.remove" />
+                      </button>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="hv-table-empty">
+                  @if (table.query()) {
+                    No requests match “{{ table.query() }}”.
+                  } @else if (filter() === 'open' || filter() === 'all') {
+                    <div class="all-clear">
+                      <span class="hv-ico red"><app-fa [icon]="icons.wrench" /></span>
+                      <b>All clear</b>
+                      <span>
+                        No open repairs. Tenants can report issues with the link you share from
+                        <a routerLink="/app/tenants">Tenants</a>.
+                      </span>
+                    </div>
+                  } @else {
+                    No requests are {{ statusLabel(filter()).toLowerCase() }} right now.
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (table.pageCount() > 1) {
+        <div class="hv-pager">
+          <span>{{ table.rangeLabel() }}</span>
+          <div>
+            <button
+              type="button"
+              class="hv-icon-btn"
+              aria-label="Previous page"
+              [disabled]="table.page() === 0"
+              (click)="table.prev()"
+            >
+              <app-fa [icon]="icons.prev" />
+            </button>
+            <button
+              type="button"
+              class="hv-icon-btn"
+              aria-label="Next page"
+              [disabled]="table.page() >= table.pageCount() - 1"
+              (click)="table.next()"
+            >
+              <app-fa [icon]="icons.next" />
+            </button>
+          </div>
+        </div>
+      }
+    </section>
+  }
+</div>
 
 @if (panel() !== 'closed') {
-  <div class="modal-root" role="presentation">
-    <button type="button" class="modal-backdrop" aria-label="Close dialog" (click)="closePanel()"></button>
-    <div class="modal-dialog wide" role="dialog" aria-modal="true" aria-labelledby="maint-modal-title">
-      <div class="modal-head">
-        <h2 id="maint-modal-title" class="font-display">
-          {{ panel() === 'edit' ? 'Edit request' : 'Log maintenance request' }}
-        </h2>
-        <button
-          type="button"
-          class="icon-btn tone-edit"
-          aria-label="Close"
-          data-tooltip="Close"
-          (click)="closePanel()"
-        >
-          <app-icon name="close" [size]="16" />
+  <div class="hv-modal" role="presentation">
+    <button
+      type="button"
+      class="hv-modal-backdrop"
+      aria-label="Close dialog"
+      (click)="closePanel()"
+    ></button>
+    <div
+      class="hv-modal-dialog wide"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="maint-modal-title"
+    >
+      <div class="hv-modal-head">
+        <div>
+          <span class="hv-label">{{ panel() === 'edit' ? 'Edit' : 'New' }}</span>
+          <h2 id="maint-modal-title">
+            {{ panel() === 'edit' ? 'Edit request' : 'Log a repair' }}
+          </h2>
+          <p>Note what's wrong and where, so it's easy to brief whoever fixes it.</p>
+        </div>
+        <button type="button" class="hv-icon-btn" aria-label="Close" (click)="closePanel()">
+          <app-fa [icon]="icons.close" />
         </button>
       </div>
 
-      <form class="form-grid two" [formGroup]="form" (ngSubmit)="save()" novalidate>
-        <div class="field">
+      <form class="hv-form two" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <div class="hv-field">
           <label for="maint-property">Property</label>
-          <select id="maint-property" formControlName="property_id">
+          <select id="maint-property" class="hv-input" formControlName="property_id">
             <option value="" disabled>Select property</option>
             @for (property of properties(); track property.id) {
               <option [value]="property.id">{{ property.name }}</option>
             }
           </select>
         </div>
-        <div class="field">
+        <div class="hv-field">
           <label for="maint-tenant">Tenant (optional)</label>
-          <select id="maint-tenant" formControlName="tenant_id">
+          <select id="maint-tenant" class="hv-input" formControlName="tenant_id">
             <option value="">No tenant</option>
             @for (tenant of tenants(); track tenant.id) {
               <option [value]="tenant.id">{{ tenant.name }}</option>
             }
           </select>
         </div>
-        <div class="field field-span">
-          <label for="maint-title">Title</label>
-          <input id="maint-title" type="text" formControlName="title" placeholder="e.g. Leaking tap in kitchen" />
+        <div class="hv-field span">
+          <label for="maint-title">What needs fixing?</label>
+          <input
+            id="maint-title"
+            class="hv-input"
+            type="text"
+            formControlName="title"
+            placeholder="Leaking tap in the kitchen"
+            autocomplete="off"
+          />
         </div>
-        <div class="field field-span">
+        <div class="hv-field span">
           <label for="maint-description">Details</label>
           <textarea
             id="maint-description"
+            class="hv-input"
             formControlName="description"
-            placeholder="What happened, where, and how urgent it feels."
+            placeholder="What happened, where, and anything a handyman should know."
           ></textarea>
         </div>
-        <div class="field">
-          <label for="maint-priority">Priority</label>
-          <select id="maint-priority" formControlName="priority">
-            <option value="low">Low</option>
-            <option value="medium">Medium</option>
-            <option value="high">High</option>
-          </select>
+        <div class="hv-field span">
+          <span class="hv-field-label" id="maint-priority-label">Priority</span>
+          <div class="hv-choices" role="radiogroup" aria-labelledby="maint-priority-label">
+            @for (p of priorities; track p.id) {
+              <button
+                type="button"
+                class="hv-choice prio-choice"
+                role="radio"
+                [attr.data-priority]="p.id"
+                [class.selected]="form.controls.priority.value === p.id"
+                [attr.aria-checked]="form.controls.priority.value === p.id"
+                (click)="setPriority(p.id)"
+              >
+                <b><i aria-hidden="true"></i>{{ p.label }}</b>
+                <span>{{ p.hint }}</span>
+              </button>
+            }
+          </div>
         </div>
-        <div class="field">
-          <label for="maint-status">Status</label>
-          <select id="maint-status" formControlName="status">
-            <option value="queued">Queued</option>
-            <option value="in_progress">In progress</option>
-            <option value="done">Done</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
-        </div>
-        <div class="form-actions">
-          <button class="btn btn-primary" type="submit" [disabled]="form.invalid || saving()">
-            {{ saving() ? 'Saving…' : panel() === 'edit' ? 'Save changes' : 'Create request' }}
+        @if (panel() === 'edit') {
+          <div class="hv-field span">
+            <label for="maint-status">Status</label>
+            <select id="maint-status" class="hv-input" formControlName="status">
+              <option value="queued">Queued</option>
+              <option value="in_progress">In progress</option>
+              <option value="done">Done</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+        }
+        <div class="hv-modal-actions span">
+          <button class="hv-btn hv-btn-primary" type="submit" [disabled]="form.invalid || saving()">
+            {{ saving() ? 'Saving…' : panel() === 'edit' ? 'Save changes' : 'Log request' }}
           </button>
-          <button class="btn btn-secondary" type="button" (click)="closePanel()">Cancel</button>
+          <button class="hv-btn hv-btn-secondary" type="button" (click)="closePanel()">
+            Cancel
+          </button>
         </div>
       </form>
     </div>

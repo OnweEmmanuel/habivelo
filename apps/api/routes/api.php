@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\MaintenanceRequestController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\RentChargeController;
 use App\Http\Controllers\SchedulerTriggerController;
@@ -25,6 +26,10 @@ Route::post('/internal/scheduler/run', [SchedulerTriggerController::class, 'sche
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 Route::post('/email/resend', [EmailVerificationController::class, 'resend'])->middleware('throttle:6,1');
+
+Route::post('/password/code', [PasswordResetController::class, 'send'])->middleware('throttle:5,1');
+Route::post('/password/verify', [PasswordResetController::class, 'verify'])->middleware('throttle:10,1');
+Route::post('/password/reset', [PasswordResetController::class, 'reset'])->middleware('throttle:10,1');
 
 Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
     ->middleware(['signed', 'throttle:20,1'])

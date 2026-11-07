@@ -1,107 +1,165 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  OnInit,
+  afterNextRender,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
+import { faAsterisk } from '@fortawesome/free-solid-svg-icons';
 
-import { SiteFooter } from '../shared/site-footer';
-import { DashboardPreview } from './dashboard-preview';
-import { EarthScene } from './earth-scene';
+import { FaIcon } from '../shared/fa-icon';
 import { LandingHeader } from './landing-header';
-import { RevealDirective } from './reveal.directive';
+import type { LandingMotion } from './landing-motion';
+import { LandingCta } from './sections/landing-cta';
+import { LandingFaq } from './sections/landing-faq';
+import { LandingFeatures } from './sections/landing-features';
+import { LandingFooter } from './sections/landing-footer';
+import { LandingHero } from './sections/landing-hero';
+import { LandingPricing } from './sections/landing-pricing';
+import { LandingSteps } from './sections/landing-steps';
+import { LandingStory } from './sections/landing-story';
+
+const NAV_SECTIONS = ['features', 'how', 'pricing', 'faq'] as const;
 
 @Component({
   selector: 'app-landing',
-  imports: [LandingHeader, EarthScene, DashboardPreview, RevealDirective, RouterLink, SiteFooter],
+  imports: [
+    FaIcon,
+    LandingHeader,
+    LandingHero,
+    LandingStory,
+    LandingFeatures,
+    LandingSteps,
+    LandingPricing,
+    LandingFaq,
+    LandingCta,
+    LandingFooter,
+  ],
   templateUrl: './landing.html',
   styleUrl: './landing.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Landing implements OnInit {
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
   private readonly document = inject(DOCUMENT);
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly root = viewChild.required<ElementRef<HTMLElement>>('root');
 
-  protected readonly benefits = [
-    {
-      title: 'Know what rent is due',
-      copy: 'See upcoming and overdue rent at a glance, without digging through spreadsheets.',
-      icon: 'rent' as const,
-    },
-    {
-      title: 'Keep every tenant organised',
-      copy: 'Keep tenant details, leases, and notes in one calm place you can trust.',
-      icon: 'tenants' as const,
-    },
-    {
-      title: 'Stay on top of maintenance',
-      copy: 'Capture requests early and follow them through without losing the thread.',
-      icon: 'maintenance' as const,
-    },
-  ] as const;
+  private motion: LandingMotion | null = null;
 
-  protected readonly features = [
-    {
-      title: 'Rent tracking',
-      copy: 'Mark payments, spot what is due, and keep a clear history for every unit.',
-      kind: 'rent' as const,
-    },
-    {
-      title: 'Tenant management',
-      copy: 'Store contacts, lease dates, and notes so you always know who is where.',
-      kind: 'tenants' as const,
-    },
-    {
-      title: 'Property overview',
-      copy: 'See your small portfolio in one view—occupancy, rent status, and open work.',
-      kind: 'property' as const,
-    },
-    {
-      title: 'Maintenance requests',
-      copy: 'Log issues as they arrive and keep progress visible from open to done.',
-      kind: 'maintenance' as const,
-    },
-  ] as const;
+  protected readonly navSolid = signal(false);
+  protected readonly activeSection = signal<string | null>(null);
+  protected readonly asterisk = faAsterisk;
+  protected readonly tickerItems = [
+    'Rent tracked',
+    'Reminders sent',
+    'Repairs logged',
+    'Leases renewed',
+  ];
+  protected readonly lineWords = 'Fewer awkward rent conversations. More months that close'.split(
+    ' ',
+  );
+  protected readonly lineRedWords = ['in', 'full.'];
 
-  protected readonly steps = [
-    {
-      step: '01',
-      title: 'Add your property',
-      copy: 'Start with the places you already manage. No setup marathon required.',
-    },
-    {
-      step: '02',
-      title: 'Add your tenant',
-      copy: 'Capture the people and lease details that matter for day-to-day decisions.',
-    },
-    {
-      step: '03',
-      title: 'Stay on top of rent and maintenance',
-      copy: 'Use one calm workspace to track what is due and what still needs attention.',
-    },
-  ] as const;
+  constructor() {
+    afterNextRender(() => this.start());
+  }
 
   ngOnInit(): void {
-    this.title.setTitle('Habivelo — Calm rental management for independent landlords');
+    this.title.setTitle('Habivelo | Rent tracking for independent landlords');
     this.meta.updateTag({
       name: 'description',
       content:
-        'Habivelo helps independent landlords track properties, rent, tenants, and maintenance in one calm, reliable workspace.',
+        'Habivelo tracks every lease, payment and repair for independent landlords, and emails tenants a reminder before rent is due. Free for your first property.',
     });
+  }
 
-    const fragment = this.route.snapshot.fragment;
-    if (fragment) {
-      queueMicrotask(() => this.scrollToFragment(fragment));
+  protected scrollToSection(id: string): void {
+    const target = id === 'top' ? null : this.document.getElementById(id);
+    if (this.motion) {
+      this.motion.scrollTo(target ?? 'top');
+    } else if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  }
-
-  protected scrollTo(fragment: string, event: Event): void {
-    event.preventDefault();
-    this.scrollToFragment(fragment);
-  }
-
-  private scrollToFragment(fragment: string): void {
-    const target = this.document.getElementById(fragment);
-    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     target?.focus({ preventScroll: true });
+  }
+
+  protected onMenuToggled(open: boolean): void {
+    this.motion?.setPaused(open);
+  }
+
+  private start(): void {
+    const body = this.document.body;
+    body.classList.add('hv-page');
+    const observers = this.observeSections();
+    let destroyed = false;
+
+    // GSAP and Lenis load in their own chunk, so the page paints first and other routes never pay for them.
+    void import('./landing-motion')
+      .then(({ setupLandingMotion }) => {
+        if (!destroyed) {
+          this.motion = setupLandingMotion(this.root().nativeElement);
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        const fragment = this.route.snapshot.fragment;
+        if (fragment && !destroyed) {
+          setTimeout(() => this.scrollToSection(fragment), 50);
+        }
+      });
+
+    this.destroyRef.onDestroy(() => {
+      destroyed = true;
+      observers.forEach((observer) => observer.disconnect());
+      this.motion?.destroy();
+      this.motion = null;
+      body.classList.remove('hv-page');
+      body.style.overflow = '';
+    });
+  }
+
+  private observeSections(): IntersectionObserver[] {
+    if (typeof IntersectionObserver === 'undefined') {
+      return [];
+    }
+    const root = this.root().nativeElement;
+
+    // Solid nav once the hero kicker has passed under it.
+    const kicker = root.querySelector('.kicker');
+    const navObserver = new IntersectionObserver(
+      ([entry]) => this.navSolid.set(!entry.isIntersecting),
+      { rootMargin: '-90px 0px 0px 0px' },
+    );
+    if (kicker) {
+      navObserver.observe(kicker);
+    }
+
+    // Current nav item follows the section in the middle of the screen.
+    const sectionObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const id = entry.target.id;
+            this.activeSection.set((NAV_SECTIONS as readonly string[]).includes(id) ? id : null);
+          }
+        }
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    root.querySelectorAll('main > [id]').forEach((section) => sectionObserver.observe(section));
+
+    return [navObserver, sectionObserver];
   }
 }

@@ -1,43 +1,22 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import {
-  AbstractControl,
-  FormBuilder,
-  ReactiveFormsModule,
-  ValidationErrors,
-  Validators,
-} from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../core/auth.service';
+import { FaIcon } from '../shared/fa-icon';
+import { AUTH_ICONS } from './auth-icons';
 import { AuthShell } from './auth-shell';
-
-function passwordsMatch(group: AbstractControl): ValidationErrors | null {
-  const password = group.get('password')?.value;
-  const confirmPassword = group.get('confirmPassword')?.value;
-  if (!password || !confirmPassword) {
-    return null;
-  }
-  return password === confirmPassword ? null : { mismatch: true };
-}
-
-function securePassword(control: AbstractControl): ValidationErrors | null {
-  const value = String(control.value ?? '');
-  if (!value) {
-    return null;
-  }
-  const ok =
-    value.length >= 8 && /[a-z]/.test(value) && /[A-Z]/.test(value) && /\d/.test(value);
-  return ok ? null : { insecure: true };
-}
+import { passwordRules, passwordsMatch, securePassword } from './password-rules';
 
 @Component({
   selector: 'app-signup',
-  imports: [AuthShell, ReactiveFormsModule, RouterLink],
+  imports: [AuthShell, FaIcon, ReactiveFormsModule, RouterLink],
   templateUrl: './signup.html',
   styleUrl: './signup.scss',
 })
 export class Signup implements OnInit {
+  protected readonly icons = AUTH_ICONS;
   private readonly fb = inject(FormBuilder);
   private readonly title = inject(Title);
   private readonly auth = inject(AuthService);
@@ -60,6 +39,12 @@ export class Signup implements OnInit {
 
   ngOnInit(): void {
     this.title.setTitle('Create account | Habivelo');
+
+    // The landing page signup form passes the email through navigation state.
+    const email: unknown = typeof history !== 'undefined' ? history.state?.email : undefined;
+    if (typeof email === 'string' && email) {
+      this.form.controls.email.setValue(email);
+    }
   }
 
   togglePassword(): void {
@@ -130,16 +115,16 @@ export class Signup implements OnInit {
     if (control.hasError('required') && (control.touched || control.dirty)) {
       return 'Password is required.';
     }
-    // Strength rules after blur/submit; while typing we show the hint instead.
+    // Strength error after blur/submit; while typing the rules checklist shows progress instead.
     if (control.hasError('insecure') && control.touched) {
       return 'Use at least 8 characters with upper, lower, and a number.';
     }
     return null;
   }
 
-  showPasswordHint(): boolean {
-    const control = this.form.controls.password;
-    return control.dirty && !!control.value && control.invalid && !this.passwordError();
+  /** Live checklist under the password fields. */
+  passwordRules() {
+    return passwordRules(this.form.controls.password.value);
   }
 
   confirmPasswordError(): string | null {

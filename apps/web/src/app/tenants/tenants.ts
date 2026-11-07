@@ -1,21 +1,48 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, HostListener, OnInit, effect, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
 
 import { AuthService } from '../core/auth.service';
 import { CurrencyService } from '../core/currency.service';
-import { PlanLimitsInfo, PortfolioService, TenantRecord } from '../core/portfolio.service';
+import {
+  PlanLimitsInfo,
+  PortfolioService,
+  PropertyRecord,
+  TenantRecord,
+} from '../core/portfolio.service';
 import { ConfirmService } from '../shared/confirm.service';
-import { Icon } from '../shared/icons';
+import {
+  faBuilding,
+  faChevronLeft,
+  faChevronRight,
+  faCopy,
+  faCrown,
+  faEnvelope,
+  faLink,
+  faMagnifyingGlass,
+  faPen,
+  faPhone,
+  faPlus,
+  faTrashCan,
+  faUserPlus,
+  faUsers,
+  faWrench,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons';
+
+import { FaIcon } from '../shared/fa-icon';
+import { createTableState } from '../shared/table-state';
+import { TenancyDialog } from '../shared/tenancy-dialog';
+import { Tooltip } from '../shared/tooltip';
 import { ToastService } from '../shared/toast.service';
 
-type PanelMode = 'closed' | 'create' | 'edit';
+type PanelMode = 'closed' | 'create' | 'edit' | 'link';
+type TenantFilter = 'all' | 'housed' | 'unassigned';
 
 @Component({
   selector: 'app-tenants',
-  imports: [ReactiveFormsModule, RouterLink, Icon],
+  imports: [ReactiveFormsModule, FaIcon, TenancyDialog, Tooltip],
   templateUrl: './tenants.html',
   styleUrl: './tenants.scss',
 })
@@ -28,12 +55,54 @@ export class Tenants implements OnInit {
   private readonly confirm = inject(ConfirmService);
   protected readonly currency = inject(CurrencyService);
 
+  protected readonly icons = {
+    property: faBuilding,
+    copy: faCopy,
+    crown: faCrown,
+    email: faEnvelope,
+    link: faLink,
+    edit: faPen,
+    phone: faPhone,
+    add: faPlus,
+    remove: faTrashCan,
+    addTenant: faUserPlus,
+    tenants: faUsers,
+    report: faWrench,
+    close: faXmark,
+    prev: faChevronLeft,
+    next: faChevronRight,
+    search: faMagnifyingGlass,
+  };
+
   readonly loading = signal(true);
   readonly tenants = signal<TenantRecord[]>([]);
   readonly limits = signal<PlanLimitsInfo | null>(null);
   readonly panel = signal<PanelMode>('closed');
   readonly selected = signal<TenantRecord | null>(null);
   readonly saving = signal(false);
+  readonly properties = signal<PropertyRecord[]>([]);
+  /** Whether another active agreement fits in the plan (from the properties endpoint). */
+  readonly canAddTenancy = signal(true);
+  readonly filter = signal<TenantFilter>('all');
+
+  readonly filtered = computed(() => {
+    const filter = this.filter();
+    return this.tenants().filter((t) =>
+      filter === 'all' ? true : filter === 'housed' ? !!t.active_tenancy : !t.active_tenancy,
+    );
+  });
+
+  readonly table = createTableState(
+    this.filtered,
+    (t) =>
+      `${t.name} ${t.email} ${t.phone ?? ''} ${t.active_property?.name ?? ''} ${t.payment_reference ?? ''}`,
+  );
+
+  readonly filters: { id: TenantFilter; label: string }[] = [
+    { id: 'all', label: 'All' },
+    { id: 'housed', label: 'Housed' },
+    { id: 'unassigned', label: 'Unassigned' },
+  ];
 
   readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(255)]],
@@ -61,6 +130,37 @@ export class Tenants implements OnInit {
   ngOnInit(): void {
     this.title.setTitle('Tenants | Habivelo');
     this.reload();
+    this.loadProperties();
+  }
+
+  private loadProperties(): void {
+    this.portfolio.listProperties().subscribe({
+      next: (response) => {
+        this.properties.set(response.properties);
+        this.canAddTenancy.set(response.limits.can_add_tenancy !== false);
+      },
+      error: () => undefined,
+    });
+  }
+
+  /** Start an agreement for this tenant right here, picking the property in the dialog. */
+  openLink(tenant: TenantRecord): void {
+    this.selected.set(tenant);
+    this.panel.set('link');
+  }
+
+  onLinked(): void {
+    this.closePanel();
+    this.reload();
+    this.loadProperties();
+  }
+
+  filterCount(filter: TenantFilter): number {
+    return filter === 'all'
+      ? this.tenants().length
+      : filter === 'housed'
+        ? this.housedCount()
+        : this.tenants().length - this.housedCount();
   }
 
   reload(): void {
@@ -182,6 +282,49 @@ export class Tenants implements OnInit {
 
   money(amountNgn: number): string {
     return this.currency.formatFromNgn(amountNgn);
+  }
+
+  initials(name: string | null | undefined): string {
+    const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
+    return (
+      (parts[0]?.[0] ?? '?') + (parts.length > 1 ? parts[parts.length - 1][0] : '')
+    ).toUpperCase();
+  }
+
+  housedCount(): number {
+    return this.tenants().filter((t) => t.active_tenancy).length;
+  }
+
+  dueLabel(day: number): string {
+    const teen = day % 100 >= 11 && day % 100 <= 13;
+    const suffix = teen ? 'th' : (['th', 'st', 'nd', 'rd'][day % 10] ?? 'th');
+    return `${day}${suffix}`;
+  }
+
+  shortDate(iso: string | null | undefined): string {
+    if (!iso) {
+      return '—';
+    }
+    const date = new Date(`${iso}T00:00:00`);
+    if (Number.isNaN(date.getTime())) {
+      return iso;
+    }
+    return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  /** How far through its term an agreement is, 0 to 100. */
+  leaseProgress(tenancy: { start_date: string; end_date: string }): number {
+    const start = new Date(`${tenancy.start_date}T00:00:00`).getTime();
+    const end = new Date(`${tenancy.end_date}T00:00:00`).getTime();
+    if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
+      return 0;
+    }
+    return Math.min(100, Math.max(0, Math.round(((Date.now() - start) / (end - start)) * 100)));
+  }
+
+  /** Percentage of a plan limit in use, for the usage meter. */
+  usage(used: number, max: number | null | undefined): number {
+    return max ? Math.min(100, Math.round((used / max) * 100)) : 0;
   }
 
   private notifyError(error: unknown): void {
