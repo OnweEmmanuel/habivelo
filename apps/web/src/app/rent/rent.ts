@@ -181,6 +181,9 @@ export class Rent implements OnInit {
     if (bank?.payment_note) {
       lines.push(bank.payment_note);
     }
+    if (tenant?.request_url) {
+      lines.push(`If anything needs fixing, report it here: ${tenant.request_url}`);
+    }
     lines.push('Thank you.');
     return lines.join(' ');
   }

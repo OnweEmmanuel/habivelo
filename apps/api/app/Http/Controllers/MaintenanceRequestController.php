@@ -15,6 +15,9 @@ use Illuminate\Validation\Rule;
 
 class MaintenanceRequestController extends Controller
 {
+    /** How many of a tenant's past reports the public page shows. */
+    private const PUBLIC_RECENT_LIMIT = 5;
+
     public function __construct(private readonly TenancyService $tenancies) {}
 
     public function index(Request $request): JsonResponse
@@ -157,6 +160,13 @@ class MaintenanceRequestController extends Controller
             ->with('property:id,name,address')
             ->first();
 
+        // Only this tenant's own reports, newest first, so they can see what happened to them.
+        $recent = MaintenanceRequest::query()
+            ->where('tenant_id', $tenant->id)
+            ->latest()
+            ->limit(self::PUBLIC_RECENT_LIMIT)
+            ->get(['id', 'title', 'status', 'priority', 'created_at', 'updated_at']);
+
         return response()->json([
             'tenant' => [
                 'name' => $tenant->name,
@@ -166,6 +176,14 @@ class MaintenanceRequestController extends Controller
                 'address' => $active->property->address,
             ] : null,
             'can_submit' => $active !== null,
+            'recent_requests' => $recent->map(fn (MaintenanceRequest $row) => [
+                'id' => $row->id,
+                'title' => $row->title,
+                'status' => $row->status,
+                'priority' => $row->priority,
+                'created_at' => $row->created_at?->toIso8601String(),
+                'updated_at' => $row->updated_at?->toIso8601String(),
+            ])->values(),
         ]);
     }
 

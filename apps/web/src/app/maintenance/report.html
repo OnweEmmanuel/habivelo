@@ -1,82 +1,165 @@
-<div class="report-shell paper-grain">
-  <header class="report-header">
+<div class="hv report">
+  <header class="top">
     <a class="brand" routerLink="/" aria-label="Habivelo home">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span class="brand-wordmark font-display" data-brand="habivelo">Habivelo</span>
+      <span class="mark"><app-fa [icon]="icons.home" /></span>
+      habivelo
     </a>
+    <span class="top-label">Repairs</span>
   </header>
 
-  <main class="report-main">
+  <main class="wrap">
     @if (loading()) {
-      <section class="report-card">
-        <p class="muted">Loading report form…</p>
-      </section>
+      <div class="hv-skeleton" style="min-height: 120px"></div>
+      <div class="hv-skeleton" style="min-height: 360px"></div>
     } @else if (error() && !context()) {
-      <section class="report-card">
-        <h1 class="font-display">Link unavailable</h1>
-        <p class="lede">{{ error() }}</p>
-      </section>
-    } @else if (submitted()) {
-      <section class="report-card">
-        <p class="eyebrow font-data">Request received</p>
-        <h1 class="font-display">Thanks — it’s with your landlord</h1>
-        <p class="lede">{{ successMessage() }}</p>
+      <section class="hv-card dead-end">
+        <span class="hv-ico red"><app-fa [icon]="icons.warn" /></span>
+        <h1>Link not working</h1>
+        <p>{{ error() }}</p>
       </section>
     } @else if (context(); as data) {
-      <section class="report-card">
-        <p class="eyebrow font-data">Maintenance request</p>
-        <h1 class="font-display">Report an issue</h1>
-        <p class="lede">
-          Hi {{ data.tenant.name }}
-          @if (data.property) {
-            , for {{ data.property.name }}
-          }
-          . Tell your landlord what’s wrong and they’ll see it in Habivelo.
-        </p>
+      <section class="intro">
+        <span class="hv-label">Hi {{ firstName(data.tenant.name) }}</span>
+        <h1>Something <span class="hv-outline">broken?</span></h1>
+        <p>Tell your landlord here. They see it straight away and you can follow it below.</p>
+        @if (data.property; as home) {
+          <div class="home">
+            <span class="hv-ico"><app-fa [icon]="icons.home" /></span>
+            <div>
+              <b>{{ home.name }}</b>
+              @if (home.address) {
+                <span><app-fa [icon]="icons.pin" /> {{ home.address }}</span>
+              }
+            </div>
+          </div>
+        }
+      </section>
 
-        @if (!data.can_submit) {
-          <p class="banner" role="status">
-            There’s no active agreement on file for this tenant, so requests can’t be submitted
-            right now.
+      @if (!data.can_submit) {
+        <section class="hv-card notice">
+          <app-fa [icon]="icons.warn" />
+          <p>
+            There's no current tenancy on this link, so new requests can't be sent. If you still
+            live there, ask your landlord to check your agreement in Habivelo.
           </p>
-        } @else {
-          <form class="report-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-            <div class="field">
-              <label for="report-title">What’s the issue?</label>
+        </section>
+      } @else if (justSent(); as sentTitle) {
+        <section class="hv-card sent" role="status">
+          <span class="sent-ico"><app-fa [icon]="icons.done" /></span>
+          <h2>Sent to your landlord</h2>
+          <p>
+            “{{ sentTitle }}” is in their list now. You'll see it move along under
+            <b>Your requests</b>.
+          </p>
+          <button type="button" class="hv-btn hv-btn-secondary" (click)="reportAnother()">
+            Report something else
+          </button>
+        </section>
+      } @else {
+        <section class="hv-card form-card" aria-labelledby="report-heading">
+          <h2 id="report-heading">What needs fixing?</h2>
+          <form class="hv-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+            <div class="hv-field">
+              <label for="report-title">The problem</label>
               <input
                 id="report-title"
+                class="hv-input"
                 type="text"
                 formControlName="title"
-                placeholder="e.g. Water leaking under the kitchen sink"
+                placeholder="e.g. Kitchen sink is leaking"
+                autocomplete="off"
+                enterkeyhint="next"
               />
+              @if (form.controls.title.touched && form.controls.title.invalid) {
+                <span class="hv-hint error">Add a few words about what's wrong.</span>
+              }
             </div>
-            <div class="field">
-              <label for="report-description">More detail (optional)</label>
+
+            <div class="hv-field">
+              <label for="report-description">Details <span class="optional">optional</span></label>
               <textarea
                 id="report-description"
+                class="hv-input"
                 formControlName="description"
-                placeholder="When it started, where it is, and anything else that helps."
+                placeholder="Where it is, when it started, and anything that helps."
               ></textarea>
             </div>
-            <div class="field">
-              <label for="report-priority">How urgent is it?</label>
-              <select id="report-priority" formControlName="priority">
-                <option value="low">Low — can wait a bit</option>
-                <option value="medium">Medium — needs attention soon</option>
-                <option value="high">High — urgent</option>
-              </select>
+
+            <div class="hv-field">
+              <span class="hv-field-label" id="report-urgency">How urgent?</span>
+              <div class="hv-choices" role="radiogroup" aria-labelledby="report-urgency">
+                @for (u of urgency; track u.id) {
+                  <button
+                    type="button"
+                    class="hv-choice urgency"
+                    role="radio"
+                    [attr.data-priority]="u.id"
+                    [class.selected]="form.controls.priority.value === u.id"
+                    [attr.aria-checked]="form.controls.priority.value === u.id"
+                    (click)="setPriority(u.id)"
+                  >
+                    <b><i aria-hidden="true"></i>{{ u.label }}</b>
+                    <span>{{ u.hint }}</span>
+                  </button>
+                }
+              </div>
             </div>
 
             @if (error()) {
-              <p class="form-error" role="alert">{{ error() }}</p>
+              <p class="hv-hint error" role="alert">{{ error() }}</p>
             }
 
-            <button class="submit" type="submit" [disabled]="form.invalid || submitting()">
-              {{ submitting() ? 'Sending…' : 'Submit request' }}
+            <button
+              class="hv-btn hv-btn-primary hv-btn-lg send"
+              type="submit"
+              [disabled]="submitting()"
+              [attr.aria-busy]="submitting() ? 'true' : null"
+            >
+              <app-fa [icon]="icons.send" /> {{ submitting() ? 'Sending…' : 'Send to landlord' }}
             </button>
           </form>
-        }
-      </section>
+        </section>
+      }
+
+      @if (data.recent_requests?.length) {
+        <section class="hv-card history" aria-labelledby="history-heading">
+          <h2 id="history-heading">Your requests</h2>
+          <ul>
+            @for (item of data.recent_requests; track item.id) {
+              <li>
+                <div class="item-top">
+                  <b>{{ item.title }}</b>
+                  <span class="when">{{ when(item.created_at) }}</span>
+                </div>
+                @if (item.status === 'cancelled') {
+                  <span class="hv-chip idle">Closed by your landlord</span>
+                } @else {
+                  <ol
+                    class="track"
+                    [attr.aria-label]="'Status: ' + steps[stepIndex(item.status)].label"
+                  >
+                    @for (step of steps; track step.id; let i = $index) {
+                      <li
+                        [class.reached]="i <= stepIndex(item.status)"
+                        [class.current]="i === stepIndex(item.status)"
+                      >
+                        <span class="node" aria-hidden="true"></span>
+                        <span class="step-label">{{ step.label }}</span>
+                      </li>
+                    }
+                  </ol>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      <p class="keep">
+        <app-fa [icon]="icons.bookmark" />
+        This link is just for you. Bookmark it or add it to your home screen to report or check on
+        repairs any time.
+      </p>
     }
   </main>
 </div>

@@ -1,151 +1,349 @@
-.report-shell {
+// Public repair page a tenant opens from their link. Phone first; shared form pieces come
+// from src/styles/workspace.scss.
+
+.report {
   min-height: 100dvh;
-  color: var(--color-text);
+  padding: 0 16px 48px;
 }
 
-.report-header {
-  max-width: 40rem;
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 640px;
   margin: 0 auto;
-  padding: 1rem 1rem 0;
+  padding: 20px 0;
 }
 
 .brand {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.65rem;
-  color: inherit;
-  text-decoration: none;
-}
-
-.brand-wordmark {
-  font-size: 1.2rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.report-main {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 1.25rem 1rem 2.5rem;
-}
-
-.report-card {
-  padding: 1.4rem 1.25rem;
-  border: 1px solid var(--color-border);
-  border-radius: 1.25rem;
-  background: var(--color-surface);
-  box-shadow: var(--shadow-lift);
-}
-
-.eyebrow {
-  margin: 0 0 0.55rem;
-  color: var(--color-primary);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
+  gap: 10px;
+  font-family: var(--hv-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
   text-transform: uppercase;
+  text-decoration: none;
+  color: var(--hv-ice);
 }
 
-h1 {
-  margin: 0;
-  color: var(--color-ocean);
-  font-size: clamp(1.7rem, 4vw, 2.1rem);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
-}
-
-.lede,
-.muted {
-  margin: 0.75rem 0 0;
-  color: var(--color-text-muted);
-  line-height: 1.6;
-}
-
-.banner {
-  margin: 1.25rem 0 0;
-  padding: 0.85rem 1rem;
-  border-radius: 0.85rem;
-  border: 1px solid color-mix(in srgb, var(--color-warning) 35%, var(--color-elevate));
-  background: color-mix(in srgb, var(--color-warning) 12%, var(--color-elevate));
-  color: var(--color-warning);
-  font-size: 0.9rem;
-}
-
-.report-form {
+.mark {
   display: grid;
-  gap: 0.95rem;
-  margin-top: 1.35rem;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--hv-radius);
+  background: var(--hv-red);
+  color: #fff;
+  font-size: 14px;
+  transform: rotate(-6deg);
 }
 
-.field {
+.top-label {
+  padding: 4px 10px;
+  border: 1px solid var(--hv-line);
+  border-radius: var(--hv-radius-xs);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--hv-ice-muted);
+}
+
+.wrap {
   display: grid;
-  gap: 0.35rem;
+  gap: 16px;
+  max-width: 640px;
+  margin: 0 auto;
+  animation: hv-rise 600ms var(--hv-ease) both;
+}
 
-  label {
-    font-size: 0.9rem;
-    font-weight: 600;
+/* Greeting and home */
+.intro {
+  display: grid;
+  gap: 12px;
+  padding: 12px 4px 8px;
+
+  h1 {
+    font-size: clamp(2.5rem, 11vw, 4rem);
+    font-weight: 800;
+    line-height: 0.92;
+    letter-spacing: -0.05em;
+    text-transform: uppercase;
   }
 
-  input,
-  select,
-  textarea {
-    width: 100%;
-    min-height: 2.75rem;
-    padding: 0.7rem 0.9rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.85rem;
-    background: var(--color-surface);
-    color: var(--color-text);
-    font: inherit;
-  }
-
-  select {
-    appearance: none;
-    padding-right: 2.5rem;
-    background-color: var(--color-surface);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 0.85rem center;
-    background-size: 0.95rem;
-  }
-
-  textarea {
-    min-height: 6rem;
-    resize: vertical;
-  }
-
-  input:focus,
-  select:focus,
-  textarea:focus {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
-    border-color: var(--color-primary);
+  > p {
+    font-size: 1.0625rem;
+    color: var(--hv-ice-muted);
   }
 }
 
-.form-error {
-  margin: 0;
-  color: var(--color-danger);
-  font-size: 0.88rem;
+.home {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--hv-line);
+  border-radius: var(--hv-radius-lg);
+  background: var(--hv-raised);
+
+  div {
+    display: grid;
+    min-width: 0;
+    line-height: 1.35;
+  }
+
+  span:not(.hv-ico) {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 0.875rem;
+    color: var(--hv-ice-muted);
+  }
 }
 
-.submit {
+/* Form */
+.form-card,
+.history,
+.sent {
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+
+  h2 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+  }
+}
+
+.optional {
+  margin-left: 4px;
+  font-weight: 500;
+  color: var(--hv-ice-dim);
+}
+
+.hv-hint.error {
+  color: var(--hv-red-bright);
+}
+
+[data-priority='low'] {
+  --prio: var(--hv-paid);
+  --prio-bg: var(--hv-paid-bg);
+}
+
+[data-priority='medium'] {
+  --prio: var(--hv-due);
+  --prio-bg: var(--hv-due-bg);
+}
+
+[data-priority='high'] {
+  --prio: var(--hv-red-bright);
+  --prio-bg: var(--hv-red-tint);
+}
+
+.urgency b {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-height: 2.85rem;
-  padding: 0.7rem 1.1rem;
-  border: 1px solid var(--color-primary);
-  border-radius: 0.85rem;
-  background: var(--color-primary);
-  color: var(--color-primary-foreground);
-  font: inherit;
-  font-weight: 650;
-  cursor: pointer;
+  gap: 8px;
 
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+  i {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--prio);
+  }
+}
+
+.urgency.selected {
+  border-color: var(--prio);
+  background: var(--prio-bg);
+}
+
+.send {
+  width: 100%;
+}
+
+/* Confirmation */
+.sent {
+  justify-items: start;
+
+  p {
+    color: var(--hv-ice-muted);
+  }
+}
+
+.sent-ico {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--hv-radius-lg);
+  background: var(--hv-paid-bg);
+  color: var(--hv-paid);
+  font-size: 22px;
+}
+
+/* Links that no longer work */
+.dead-end {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 28px;
+
+  h1 {
+    font-size: 2rem;
+    text-transform: uppercase;
+  }
+
+  p {
+    color: var(--hv-ice-muted);
+  }
+}
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 20px;
+  border-color: rgb(255 194 75 / 0.35);
+  background: var(--hv-due-bg);
+
+  app-fa {
+    margin-top: 3px;
+    color: var(--hv-due);
+  }
+}
+
+/* History with the same tracker landlords see */
+.history ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    display: grid;
+    gap: 12px;
+    padding: 14px 0;
+
+    & + li {
+      border-top: 1px solid var(--hv-line);
+    }
+  }
+}
+
+.item-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+
+  b {
+    overflow-wrap: anywhere;
+  }
+}
+
+.when {
+  flex: none;
+  font-size: 0.8125rem;
+  color: var(--hv-ice-muted);
+}
+
+.track {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    display: grid;
+    flex: 1;
+    justify-items: start;
+    gap: 6px;
+
+    &:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 5px;
+      left: 14px;
+      right: 4px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--hv-line);
+    }
+
+    &.reached:not(.current)::after {
+      background: var(--hv-paid);
+    }
+  }
+
+  .node {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--hv-line-strong);
+    border-radius: 999px;
+    background: var(--hv-card);
+  }
+
+  .reached .node {
+    border-color: var(--hv-paid);
+    background: var(--hv-paid);
+  }
+
+  .current .node {
+    box-shadow: 0 0 0 4px var(--hv-paid-bg);
+  }
+
+  .step-label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--hv-ice-dim);
+  }
+
+  .current .step-label {
+    color: var(--hv-ice);
+  }
+}
+
+.keep {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 4px;
+  font-size: 0.875rem;
+  color: var(--hv-ice-muted);
+
+  app-fa {
+    color: var(--hv-red-bright);
+  }
+}
+
+@keyframes hv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (max-width: 560px) {
+  .form-card,
+  .history,
+  .sent {
+    padding: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrap {
+    animation: none;
   }
 }
