@@ -23,9 +23,20 @@ If a container stays in `created` or exits immediately, another process is alrea
 
 PostgreSQL can take longer than the API image on a cold start. `make setup` waits for `pg_isready` and then for `http://localhost:8000/api/health` before migrating. If that wait ends with an error, run `make logs` and `make status`. A slow first boot is normal. Run `make setup` again after Docker has finished starting; it will not recreate `.env` or wipe the database volume.
 
+## Seeding the local database
+
+The included seeder creates a verified local user (`test@example.com` / `password`):
+
+```bash
+make seed
+# or: docker compose exec api php artisan db:seed --force --no-interaction
+```
+
+API tests use an in-memory SQLite database configured in `apps/api/phpunit.xml` and never touch the Compose PostgreSQL data.
+
 ## Auth and email verification
 
-Signup creates an account with a bcrypt-hashed password and sends a signed verification link. Open Mailpit at `http://localhost:8025`, click the Habivelo verification email, then sign in at `/login`. Unverified accounts cannot log in. After sign-in, the landlord dashboard is at `/app`. Display currency defaults to NGN; rates are loaded from a free exchange API via `GET /api/currency/rates`.
+Signup creates an account with a bcrypt-hashed password and sends a signed verification link. Open Mailpit at `http://localhost:8025`, click the Habivelo verification email, then sign in at `/login`. Unverified accounts cannot log in. After sign-in, the landlord dashboard is at `/app`. Display currency defaults to NGN; rates are loaded from the optional exchange-rate API via `GET /api/currency/rates`, with built-in fallback rates if it is unavailable.
 
 ## Rent due reminder emails
 
@@ -35,9 +46,7 @@ Local mail uses Mailpit (`MAIL_MAILER=smtp`, host `mailpit`). The `scheduler` Co
 docker compose exec api php artisan habivelo:send-rent-due-reminders
 ```
 
-Then open Mailpit at `http://localhost:8025`. Each email includes the tenant payment reference, landlord bank details (or demo placeholders), and the maintenance report link.
-
-For production, use Resend SMTP (see `apps/api/.env.example` and `docs/deployment.md`). Keep Mailpit for local development. On free Render hosting there is no Compose `scheduler`; use the secured HTTP trigger documented in the deployment guide.
+Then open Mailpit at `http://localhost:8025`. Each email includes the tenant payment reference, landlord bank details (or demo placeholders), and the maintenance report link. No external mail service or credentials are required locally.
 
 ## Logs
 

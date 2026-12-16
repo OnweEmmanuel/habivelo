@@ -1,2 +1,2 @@
-# Render Static Site SPA fallback (PathLocationStrategy).
+# SPA fallback for static hosting (PathLocationStrategy).
 /*    /index.html   200

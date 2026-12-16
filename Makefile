@@ -1,4 +1,4 @@
-.PHONY: setup up down logs status lint test key migrate wait-ready
+.PHONY: setup up down logs status lint test key migrate seed wait-ready
 
 setup:
 	@if [ ! -f .env ]; then cp .env.example .env; echo "Created .env from .env.example"; else echo "Using existing .env"; fi
@@ -38,6 +38,9 @@ key:
 
 migrate:
 	docker compose exec -T api php artisan migrate --force --no-interaction
+
+seed:
+	docker compose exec -T api php artisan db:seed --force --no-interaction
 
 wait-ready:
 	@echo "Waiting for PostgreSQL..."

@@ -123,6 +123,13 @@ class AuthTest extends TestCase
         });
     }
 
+    public function test_protected_api_routes_require_a_valid_token(): void
+    {
+        $this->getJson('/api/dashboard')->assertUnauthorized();
+        $this->getJson('/api/properties')->assertUnauthorized();
+        $this->withToken('not-a-real-token')->getJson('/api/user')->assertUnauthorized();
+    }
+
     public function test_weak_password_is_rejected(): void
     {
         $this->postJson('/api/register', [

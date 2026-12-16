@@ -16,9 +16,5 @@
 /phpunit.xml
 /.phpunit.cache
 /Dockerfile
-/Dockerfile.prod
-/docker/entrypoint.sh
 README.md
-AGENTS.md
-CLAUDE.md
 

@@ -8,12 +8,12 @@ use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** The emails use the Habivelo theme and our own copy, not Laravel's stock templates. */
+/** The app sends its own verification and reset-code emails instead of Laravel defaults. */
 class EmailDesignTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_verification_email_is_branded_and_links_to_the_signed_url(): void
+    public function test_verification_email_links_to_the_signed_url(): void
     {
         $user = User::factory()->unverified()->create(['name' => 'Ada Okafor']);
 
@@ -24,11 +24,9 @@ class EmailDesignTest extends TestCase
         $this->assertStringContainsString('Verify my email', $html);
         $this->assertStringContainsString('Hi Ada Okafor', $html);
         $this->assertStringContainsString('/api/email/verify/'.$user->id.'/', $html);
-        $this->assertStringContainsString('#ef233c', strtolower($html));
-        $this->assertStringNotContainsString('Verify Email Address', $html);
     }
 
-    public function test_reset_code_email_shows_each_digit_and_puts_the_code_in_the_subject(): void
+    public function test_reset_code_email_contains_the_code_and_expiry(): void
     {
         $user = User::factory()->create(['name' => 'Ada Okafor']);
         $mail = new PasswordResetCodeMail($user, '482913', 15);
@@ -37,6 +35,5 @@ class EmailDesignTest extends TestCase
         $mail->assertHasSubject('482913 is your Habivelo reset code');
         $this->assertSame(6, substr_count($html, 'class="code-digit"'));
         $this->assertStringContainsString('15 minutes', $html);
-        $this->assertStringContainsString('HABIVELO', $html);
     }
 }

@@ -92,6 +92,7 @@ services:
       MAIL_PORT: 1025
       MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-hello@habivelo.test}
       MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Habivelo}
+      EXCHANGE_RATE_API_URL: ${EXCHANGE_RATE_API_URL:-https://open.er-api.com/v6/latest}
     entrypoint: ["php", "artisan", "schedule:work"]
     depends_on:
       api:

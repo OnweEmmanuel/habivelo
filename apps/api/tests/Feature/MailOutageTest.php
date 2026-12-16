@@ -11,8 +11,7 @@ use RuntimeException;
 use Tests\TestCase;
 
 /**
- * When the mail provider is down or blocked (e.g. a host that blocks SMTP), requests must
- * still succeed instead of hanging into a 502.
+ * When the mail transport is unavailable, requests must still succeed and degrade gracefully.
  */
 class MailOutageTest extends TestCase
 {

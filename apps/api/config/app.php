@@ -19,19 +19,6 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Cron / scheduler trigger secret
-    |--------------------------------------------------------------------------
-    |
-    | Shared secret for POST /api/internal/scheduler/* when a persistent
-    | scheduler process is unavailable (e.g. free Render). Leave empty to
-    | disable those endpoints (they respond 404).
-    |
-    */
-
-    'cron_secret' => env('CRON_SECRET'),
-
-    /*
-    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |

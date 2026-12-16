@@ -1,3 +1,4 @@
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 
@@ -7,8 +8,9 @@ describe('Auth routes', () => {
   let router: Router;
 
   beforeEach(async () => {
+    sessionStorage.clear();
     await TestBed.configureTestingModule({
-      providers: [provideRouter(routes)],
+      providers: [provideRouter(routes), provideHttpClient()],
     }).compileComponents();
 
     router = TestBed.inject(Router);
@@ -27,5 +29,10 @@ describe('Auth routes', () => {
   it('keeps the development health route available', async () => {
     await router.navigateByUrl('/_dev/health');
     expect(router.url).toBe('/_dev/health');
+  });
+
+  it('redirects unauthenticated visitors from the workspace to login', async () => {
+    await router.navigateByUrl('/app');
+    expect(router.url).toBe('/login');
   });
 });
